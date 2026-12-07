@@ -10,6 +10,9 @@ import TransparentFees from "../../Components/TransparentFees/TransparentFees";
 import MedicalCareSection from "../../Components/MedicalCareSection/MedicalCareSection";
 import PrivacySection from "../../Components/PrivacySection/PrivacySection";
 import DoctorsSection from "../../Components/DoctorsSection/DoctorsSection";
+import FAQSection from "../../Components/FAQSection/FAQSection";
+import SupportSection from "../../Components/SupportSection/SupportSection";
+import Footer from "../../Components/Footer/Footer";
 function LandingPage() {
   return (
     <>
@@ -27,6 +30,9 @@ function LandingPage() {
         <MedicalCareSection />
         <PrivacySection />
         <DoctorsSection />
+        <FAQSection />
+        <SupportSection />
+        <Footer />
       </main>
     </>
   );

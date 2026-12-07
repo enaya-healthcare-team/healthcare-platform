@@ -1,37 +1,64 @@
 import { useState, type FormEvent } from "react";
 import { Box, Button, TextField, Typography } from "@mui/material";
+import SupportInfoCard from "./SupportInfoCard";
+
+const colors = {
+  primary: "#006C4E",
+  primaryHover: "#075540",
+  title: "#0F241E",
+  text: "#3D5A52",
+  light: "#EBF3F1",
+  border: "#D5E2DE",
+  white: "#FFFFFF",
+};
+
+const inputStyles = {
+  "& .MuiOutlinedInput-root": {
+    bgcolor: colors.light,
+    borderRadius: "12px",
+    fontSize: "14px",
+    "& fieldset": {
+      borderColor: colors.border,
+    },
+    "&:hover fieldset": {
+      borderColor: colors.primary,
+    },
+    "&.Mui-focused fieldset": {
+      borderColor: colors.primary,
+    },
+  },
+};
+
+const helperTextStyles = {
+  color: colors.text,
+  fontSize: "11px",
+  mt: 0.5,
+  textAlign: "start",
+} as const;
 
 function SupportSection() {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [message, setMessage] = useState("");
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    message: "",
+  });
+
+  const [showNotice, setShowNotice] = useState(false);
+
+  const handleChange = (field: keyof typeof formData, value: string) => {
+    setFormData((prev) => ({
+      ...prev,
+      [field]: value,
+    }));
+
+    setShowNotice(false);
+  };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    // النموذج تجريبي لحين ربطه مع Backend
-    if (!name.trim() || !email.trim() || !message.trim()) {
-      return;
-    }
-
-    // لا نرسل أو نخزن بيانات فعلية حالياً
-  };
-
-  const fieldStyle = {
-    "& .MuiOutlinedInput-root": {
-      backgroundColor: "#EBF3F1",
-      borderRadius: "12px",
-      fontSize: "14px",
-      "& fieldset": {
-        borderColor: "#D5E2DE",
-      },
-      "&:hover fieldset": {
-        borderColor: "#006C4E",
-      },
-      "&.Mui-focused fieldset": {
-        borderColor: "#006C4E",
-      },
-    },
+    // النموذج تجريبي حالياً ولا يرسل البيانات
+    setShowNotice(true);
   };
 
   return (
@@ -47,16 +74,16 @@ function SupportSection() {
     >
       <Box
         sx={{
-          backgroundColor: "#FFFFFF",
+          bgcolor: colors.white,
           borderRadius: "16px",
           p: { xs: 2, md: 3 },
         }}
       >
-        {/* العنوان والوصف */}
+        {/* عنوان القسم */}
         <Typography
           component="h2"
           sx={{
-            color: "#0F241E",
+            color: colors.title,
             fontSize: { xs: "20px", md: "24px" },
             fontWeight: 700,
             textAlign: "start",
@@ -68,7 +95,7 @@ function SupportSection() {
 
         <Typography
           sx={{
-            color: "#3D5A52",
+            color: colors.text,
             fontSize: "13px",
             textAlign: "start",
             mb: 3,
@@ -78,7 +105,7 @@ function SupportSection() {
           البريد.
         </Typography>
 
-        {/* توزيع النموذج والمعلومات */}
+        {/* النموذج على اليمين والكارد على اليسار */}
         <Box
           sx={{
             display: "grid",
@@ -91,15 +118,13 @@ function SupportSection() {
             direction: "ltr",
           }}
         >
-          {/* نموذج التواصل */}
           <Box
             component="form"
+            dir="rtl"
             onSubmit={handleSubmit}
-            sx={{
-              minWidth: 0,
-            }}
+            sx={{ minWidth: 0 }}
           >
-            {/* البريد والاسم */}
+            {/* حقول البريد والاسم */}
             <Box
               sx={{
                 display: "grid",
@@ -111,14 +136,12 @@ function SupportSection() {
                 mb: 2,
               }}
             >
-              {/* البريد الإلكتروني */}
               <Box>
                 <Typography
                   sx={{
-                    color: "#0F241E",
+                    color: colors.title,
                     fontSize: "13px",
                     fontWeight: 600,
-                    textAlign: "start",
                     mb: 1,
                   }}
                 >
@@ -130,36 +153,25 @@ function SupportSection() {
                   required
                   type="email"
                   placeholder="name@example.com"
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  sx={fieldStyle}
+                  value={formData.email}
+                  onChange={(e) => handleChange("email", e.target.value)}
+                  sx={inputStyles}
                   slotProps={{
-                    htmlInput: {
-                      dir: "ltr",
-                    },
+                    htmlInput: { dir: "ltr" },
                   }}
                 />
 
-                <Typography
-                  sx={{
-                    color: "#3D5A52",
-                    fontSize: "11px",
-                    textAlign: "start",
-                    mt: 0.5,
-                  }}
-                >
+                <Typography sx={helperTextStyles}>
                   سنرسل الرد إلى هذا البريد.
                 </Typography>
               </Box>
 
-              {/* الاسم الكامل */}
               <Box>
                 <Typography
                   sx={{
-                    color: "#0F241E",
+                    color: colors.title,
                     fontSize: "13px",
                     fontWeight: 600,
-                    textAlign: "start",
                     mb: 1,
                   }}
                 >
@@ -170,31 +182,23 @@ function SupportSection() {
                   fullWidth
                   required
                   placeholder="اكتب اسمك"
-                  value={name}
-                  onChange={(event) => setName(event.target.value)}
-                  sx={fieldStyle}
+                  value={formData.name}
+                  onChange={(e) => handleChange("name", e.target.value)}
+                  sx={inputStyles}
                 />
 
-                <Typography
-                  sx={{
-                    color: "#3D5A52",
-                    fontSize: "11px",
-                    textAlign: "start",
-                    mt: 0.5,
-                  }}
-                >
+                <Typography sx={helperTextStyles}>
                   الاسم الذي تفضل أن نناديك به.
                 </Typography>
               </Box>
             </Box>
 
-            {/* نص الرسالة */}
+            {/* حقل الرسالة */}
             <Typography
               sx={{
-                color: "#0F241E",
+                color: colors.title,
                 fontSize: "13px",
                 fontWeight: 700,
-                textAlign: "start",
                 mb: 1,
               }}
             >
@@ -207,9 +211,9 @@ function SupportSection() {
               multiline
               rows={4}
               placeholder="كيف يمكننا مساعدتك؟"
-              value={message}
-              onChange={(event) => setMessage(event.target.value)}
-              sx={fieldStyle}
+              value={formData.message}
+              onChange={(e) => handleChange("message", e.target.value)}
+              sx={inputStyles}
             />
 
             {/* زر الإرسال */}
@@ -225,15 +229,15 @@ function SupportSection() {
                 variant="contained"
                 disableElevation
                 sx={{
-                  backgroundColor: "#006C4E",
-                  color: "#FFFFFF",
+                  bgcolor: colors.primary,
+                  color: colors.white,
                   borderRadius: "10px",
                   minWidth: "155px",
                   py: 1.5,
                   fontSize: "13px",
                   fontWeight: 700,
                   "&:hover": {
-                    backgroundColor: "#075540",
+                    bgcolor: colors.primaryHover,
                   },
                 }}
               >
@@ -241,12 +245,24 @@ function SupportSection() {
               </Button>
             </Box>
 
-            {/* ملاحظة الموافقة */}
+            {showNotice && (
+              <Typography
+                role="status"
+                sx={{
+                  color: colors.primary,
+                  fontSize: "12px",
+                  mt: 1,
+                }}
+              >
+                النموذج تجريبي حالياً، ولم يتم إرسال الرسالة.
+              </Typography>
+            )}
+
+            {/* ملاحظة الخصوصية */}
             <Typography
               sx={{
-                color: "#3D5A52",
+                color: colors.text,
                 fontSize: "11px",
-                textAlign: "start",
                 mt: 2,
               }}
             >
@@ -254,79 +270,8 @@ function SupportSection() {
             </Typography>
           </Box>
 
-          {/* كارد معلومات الدعم */}
-          <Box
-            sx={{
-              backgroundColor: "#EBF3F1",
-              borderRadius: "16px",
-              p: 3,
-              textAlign: "start",
-            }}
-          >
-            <Typography
-              sx={{
-                color: "#0F241E",
-                fontSize: "18px",
-                fontWeight: 700,
-                mb: 2,
-              }}
-            >
-              يسعدنا سماعك
-            </Typography>
-
-            <Typography
-              sx={{
-                color: "#3D5A52",
-                fontSize: "13px",
-                mb: 1,
-              }}
-            >
-              البريد الإلكتروني للدعم
-            </Typography>
-
-            <Typography
-              sx={{
-                color: "#006C4E",
-                fontSize: "15px",
-                fontWeight: 700,
-                mb: 2,
-                overflowWrap: "anywhere",
-              }}
-            >
-              support@enaya.sa
-            </Typography>
-
-            <Typography
-              sx={{
-                color: "#3D5A52",
-                fontSize: "13px",
-                mb: 1,
-              }}
-            >
-              أوقات عمل الدعم
-            </Typography>
-
-            <Typography
-              sx={{
-                color: "#0F241E",
-                fontSize: "13px",
-                mb: 2,
-              }}
-            >
-              يومياً 8:00 ص - 11:00 م
-            </Typography>
-
-            <Typography
-              sx={{
-                color: "#3D5A52",
-                fontSize: "12px",
-                lineHeight: 1.8,
-              }}
-            >
-              للطوارئ الطبية، اتصل بالإسعاف على 997. نموذج الدعم ليس مخصصاً
-              للحالات الطارئة.
-            </Typography>
-          </Box>
+          {/* الكارد الأخضر المستقل */}
+          <SupportInfoCard />
         </Box>
       </Box>
     </Box>

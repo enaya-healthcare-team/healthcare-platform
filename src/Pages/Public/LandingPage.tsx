@@ -1,5 +1,15 @@
+
+import Navbar from "../../Components/Navbar/Navbar";
+
 function LandingPage() {
-  return <main>{/* Landing Page sections will be added here */}</main>;
+  return (
+    <>
+      <Navbar />
+      <main>
+        {/* Landing Page sections */}
+      </main>
+    </>
+  );
 }
 
 export default LandingPage;

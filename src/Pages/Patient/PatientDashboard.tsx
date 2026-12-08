@@ -2,6 +2,12 @@ import { Box, Button, Typography } from "@mui/material";
 
 import PatientLayout from "../../Layouts/PatientLayout";
 
+import PatientServiceCard from "../../Components/Patient/PatientServiceCard";
+
+import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
+import EventAvailableOutlinedIcon from "@mui/icons-material/EventAvailableOutlined";
+import FolderSharedOutlinedIcon from "@mui/icons-material/FolderSharedOutlined";
+
 function PatientDashboard() {
   return (
     <PatientLayout>
@@ -139,6 +145,46 @@ function PatientDashboard() {
             احجز موعداً
           </Button>
         </Box>
+      </Box>
+
+      {/* بطاقات الخدمات */}
+      <Box
+        sx={{
+          width: "100%",
+          display: "grid",
+          direction: "ltr",
+          gridTemplateColumns: {
+            xs: "minmax(0, 1fr)",
+            sm: "repeat(2, minmax(0, 1fr))",
+            lg: "repeat(3, minmax(0, 1fr))",
+          },
+          gap: "12px",
+          mb: 3,
+        }}
+      >
+        <PatientServiceCard
+          title="ملفي الصحي"
+          description="تقاريرك ووصفاتك محفوظة بأمان"
+          actionText="عرض السجل الطبي"
+          icon={<FolderSharedOutlinedIcon />}
+          path="/patient/medical-record"
+        />
+
+        <PatientServiceCard
+          title="موعد في العيادة"
+          description="اختر الوقت والمكان الأنسب لك"
+          actionText="استعرض المواعيد"
+          icon={<EventAvailableOutlinedIcon />}
+          path="/patient/doctors"
+        />
+
+        <PatientServiceCard
+          title="زيارة منزلية فورية"
+          description="أطباء متاحون الآن بالقرب منك"
+          actionText="اطلب طبيباً الآن"
+          icon={<HomeOutlinedIcon />}
+          path="/patient/doctors"
+        />
       </Box>
     </PatientLayout>
   );

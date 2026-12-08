@@ -50,7 +50,7 @@ function RegisterPage() {
   };
 
   return (
-    <AuthLayout variant="register">
+    <AuthLayout variant="register" role={role}>
       <Typography variant="h5" sx={{ fontWeight: 700, mb: 0.5 }}>
         إنشاء حساب جديد
       </Typography>

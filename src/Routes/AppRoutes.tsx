@@ -6,6 +6,7 @@ import RegisterPage from "../Pages/Auth/RegisterPage";
 import VerifyOtpPage from "../Pages/Auth/VerifyOtpPage";
 import ForgotPasswordPage from "../Pages/Auth/ForgotPasswordPage";
 import ResetPasswordPage from "../Pages/Auth/ResetPasswordPage";
+import SessionExpiredPage from "../Pages/Auth/SessionExpiredPage";
 function AppRoutes() {
   return (
     <Routes>
@@ -15,6 +16,7 @@ function AppRoutes() {
       <Route path="/verify-otp" element={<VerifyOtpPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
+      <Route path="/session-expired" element={<SessionExpiredPage />} />
 
     </Routes>
   );

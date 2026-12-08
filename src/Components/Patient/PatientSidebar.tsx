@@ -1,0 +1,235 @@
+import {
+  Box,
+  Divider,
+  List,
+  ListItemButton,
+  ListItemIcon,
+  ListItemText,
+  Typography,
+} from "@mui/material";
+
+import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
+import SmartToyOutlinedIcon from "@mui/icons-material/SmartToyOutlined";
+import EventNoteOutlinedIcon from "@mui/icons-material/EventNoteOutlined";
+import ChatBubbleOutlineIcon from "@mui/icons-material/ChatBubbleOutlineOutlined";
+import MedicalInformationOutlinedIcon from "@mui/icons-material/MedicalInformationOutlined";
+import RateReviewOutlinedIcon from "@mui/icons-material/RateReviewOutlined";
+import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
+import LogoutOutlinedIcon from "@mui/icons-material/LogoutOutlined";
+import HelpOutlineIcon from "@mui/icons-material/HelpOutlineOutlined";
+const menuItems = [
+  {
+    label: "الرئيسية",
+    icon: <HomeOutlinedIcon />,
+    path: "/patient/dashboard",
+  },
+  {
+    label: "المساعد الذكي",
+    icon: <SmartToyOutlinedIcon />,
+    path: "/patient/assistant",
+  },
+  {
+    label: "حجوزاتي ومدفوعاتي",
+    icon: <EventNoteOutlinedIcon />,
+    path: "/patient/bookings",
+  },
+  {
+    label: "الرسائل",
+    icon: <ChatBubbleOutlineIcon />,
+    path: "/patient/messages",
+  },
+  {
+    label: "السجل الطبي",
+    icon: <MedicalInformationOutlinedIcon />,
+    path: "/patient/medical-record",
+  },
+  {
+    label: "التقييمات والدعم",
+    icon: <RateReviewOutlinedIcon />,
+    path: "/patient/support",
+  },
+  {
+    label: "الإعدادات والخصوصية",
+    icon: <SettingsOutlinedIcon />,
+    path: "/patient/settings",
+  },
+];
+
+type PatientSidebarProps = {
+  activePath?: string;
+};
+
+function PatientSidebar({
+  activePath = "/patient/dashboard",
+}: PatientSidebarProps) {
+  return (
+    <Box
+      component="aside"
+      dir="rtl"
+      sx={{
+        width: "250px",
+        minHeight: "100vh",
+        bgcolor: "#FFFFFF",
+        borderLeft: "1px solid #D5E2DE",
+        p: 2,
+        flexShrink: 0,
+      }}
+    >
+      {/* عنوان القائمة */}
+
+      <Box
+        dir="rtl"
+        sx={{
+          width: "100%",
+          display: "flex",
+          justifyContent: "flex-start",
+          alignItems: "center",
+          mb: 3,
+          px: 1.5,
+        }}
+      >
+        <Typography
+          sx={{
+            color: "#0F241E",
+            fontSize: "18px",
+            fontWeight: 700,
+            fontFamily: "Tajawal, sans-serif",
+            textAlign: "start",
+          }}
+        >
+          بوابة المريض
+        </Typography>
+      </Box>
+
+      {/* روابط التنقل */}
+      <List disablePadding>
+        {menuItems.map((item) => {
+          const isActive = activePath === item.path;
+
+          return (
+            <ListItemButton
+              key={item.path}
+              selected={isActive}
+              sx={{
+                borderRadius: "8px",
+                mb: 0.5,
+                gap: 1.5,
+                "&.Mui-selected": {
+                  bgcolor: "#D1FAE5",
+                  color: "#006C4E",
+                },
+                "&.Mui-selected:hover": {
+                  bgcolor: "#D1FAE5",
+                },
+                "&:hover": {
+                  bgcolor: "#EBF3F1",
+                },
+              }}
+            >
+              <ListItemIcon
+                sx={{
+                  minWidth: "auto",
+                  color: isActive ? "#006C4E" : "#3D5A52",
+                }}
+              >
+                {item.icon}
+              </ListItemIcon>
+
+              <ListItemText
+                primary={item.label}
+                slotProps={{
+                  primary: {
+                    sx: {
+                      fontSize: "14px",
+                      fontWeight: isActive ? 700 : 500,
+                      textAlign: "right",
+                    },
+                  },
+                }}
+              />
+            </ListItemButton>
+          );
+        })}
+
+        <Divider sx={{ my: 2 }} />
+
+        <ListItemButton
+          sx={{
+            borderRadius: "8px",
+            gap: 1.5,
+          }}
+        >
+          <ListItemIcon sx={{ minWidth: "auto", color: "#3D5A52" }}>
+            <LogoutOutlinedIcon />
+          </ListItemIcon>
+
+          <ListItemText
+            primary="تسجيل الخروج"
+            slotProps={{
+              primary: {
+                sx: {
+                  fontSize: "14px",
+                  textAlign: "right",
+                },
+              },
+            }}
+          />
+        </ListItemButton>
+      </List>
+
+      {/* كارد المساعدة */}
+      <Box
+        sx={{
+          bgcolor: "#EBF3F1",
+          borderRadius: "12px",
+          p: 2,
+          mt: 4,
+          textAlign: "right",
+        }}
+      >
+        <Typography
+          sx={{
+            color: "#006C4E",
+            fontSize: "15px",
+            fontWeight: 700,
+            mb: 1,
+          }}
+        >
+          معك في كل خطوة
+        </Typography>
+
+        <Typography
+          sx={{
+            color: "#3D5A52",
+            fontSize: "12px",
+            mb: 2,
+          }}
+        >
+          مركز المساعدة والدعم متاح على مدار الساعة.
+        </Typography>
+
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            gap: 1,
+            color: "#006C4E",
+          }}
+        >
+          <HelpOutlineIcon fontSize="small" />
+
+          <Typography
+            sx={{
+              fontSize: "13px",
+              fontWeight: 700,
+            }}
+          >
+            مركز المساعدة
+          </Typography>
+        </Box>
+      </Box>
+    </Box>
+  );
+}
+
+export default PatientSidebar;

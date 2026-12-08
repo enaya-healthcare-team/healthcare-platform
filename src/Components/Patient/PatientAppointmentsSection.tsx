@@ -1,6 +1,7 @@
 import { Box, Button, Typography } from "@mui/material";
 import { useNavigate } from "react-router";
 import PhoneOutlinedIcon from "@mui/icons-material/PhoneOutlined";
+import { Link as RouterLink } from "react-router";
 
 function PatientAppointmentsSection() {
   const navigate = useNavigate();
@@ -165,6 +166,8 @@ function PatientAppointmentsSection() {
           >
             {/* اليسار: مراسلة الطبيبة */}
             <Box
+              component={RouterLink}
+              to="/patient/messages"
               sx={{
                 bgcolor: "#EBF3F1",
                 color: "#075540",
@@ -175,6 +178,16 @@ function PatientAppointmentsSection() {
                 alignItems: "center",
                 fontWeight: 700,
                 fontSize: "15px",
+                textDecoration: "none",
+                cursor: "pointer",
+                "&:hover": {
+                  bgcolor: "#EBF3F1",
+                  textDecoration: "none",
+                },
+                "&:focus-visible": {
+                  outline: "2px solid #006C4E",
+                  outlineOffset: "2px",
+                },
               }}
             >
               مراسلة الطبيبة
@@ -182,6 +195,8 @@ function PatientAppointmentsSection() {
 
             {/* اليمين: تفاصيل الحجز */}
             <Box
+              component={RouterLink}
+              to="/patient/bookings"
               sx={{
                 bgcolor: "#006C4E",
                 color: "#FFFFFF",
@@ -192,6 +207,16 @@ function PatientAppointmentsSection() {
                 alignItems: "center",
                 fontWeight: 700,
                 fontSize: "15px",
+                textDecoration: "none",
+                cursor: "pointer",
+                "&:hover": {
+                  bgcolor: "#006C4E",
+                  textDecoration: "none",
+                },
+                "&:focus-visible": {
+                  outline: "2px solid #006C4E",
+                  outlineOffset: "2px",
+                },
               }}
             >
               تفاصيل الحجز

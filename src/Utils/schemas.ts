@@ -53,6 +53,21 @@ export const otpSchema = z.object({
   code: z.string().regex(/^\d{6}$/, "أدخل 6 أرقام."),
 });
 
+// Doctor verification documents: PDF, JPG or PNG only, up to 10 MB each
+const MAX_DOCUMENT_SIZE = 10 * 1024 * 1024;
+const ALLOWED_DOCUMENT_TYPES = ["application/pdf", "image/jpeg", "image/png"];
+
+export const documentFileSchema = z
+  .custom<File>((value) => value instanceof File, "أرفق ملفًا صحيحًا.")
+  .refine(
+    (file) => ALLOWED_DOCUMENT_TYPES.includes(file.type),
+    "يُسمح بملفات PDF أو JPG أو PNG فقط.",
+  )
+  .refine(
+    (file) => file.size <= MAX_DOCUMENT_SIZE,
+    "يجب ألا يتجاوز حجم الملف 10 ميجابايت.",
+  );
+
 export type LoginForm = z.infer<typeof loginSchema>;
 export type RegisterForm = z.infer<typeof registerSchema>;
 export type ForgotForm = z.infer<typeof forgotSchema>;

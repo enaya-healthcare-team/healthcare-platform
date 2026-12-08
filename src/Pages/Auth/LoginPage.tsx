@@ -37,7 +37,7 @@ function LoginPage() {
     // TODO: replace this fake delay with the real login API call
     await new Promise((r) => setTimeout(r, 800));
     console.log("login", { role, ...data });
-    navigate(role === "patient" ? "/patient" : "/doctor");
+    navigate(role === "patient" ? "/patient" : "/doctor/dashboard");
   };
 
   return (

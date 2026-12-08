@@ -46,7 +46,7 @@ function RegisterPage() {
     await new Promise((r) => setTimeout(r, 800));
     console.log("register", { role, ...data });
     // Next step: verify the account with an OTP code (pass the role along)
-    navigate("/verify-otp", { state: { role } });
+    navigate("/verify-otp", { state: { role, email: data.email } });
   };
 
   return (

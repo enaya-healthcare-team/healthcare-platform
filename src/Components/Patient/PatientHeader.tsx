@@ -1,7 +1,7 @@
 import { Avatar, Box, Button, Typography } from "@mui/material";
 
 import MedicalServicesOutlinedIcon from "@mui/icons-material/MedicalServicesOutlined";
-
+import patientAvatar from "../../assets/Images/patient-avatar.png";
 import logoMark from "../../assets/Images/Logo mark.svg";
 
 function PatientHeader() {
@@ -74,16 +74,14 @@ function PatientHeader() {
           }}
         >
           <Avatar
+            src={patientAvatar}
+            alt="الصورة الشخصية للمريض"
             sx={{
-              width: 36,
-              height: 36,
-              bgcolor: "#EBF3F1",
-              color: "#006C4E",
-              fontSize: "14px",
+              width: 40,
+              height: 40,
+              objectFit: "cover",
             }}
-          >
-            أ
-          </Avatar>
+          />
 
           <Box>
             <Typography

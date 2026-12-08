@@ -179,12 +179,16 @@ function PatientSidebar({
 
       {/* كارد المساعدة */}
       <Box
+        dir="rtl"
         sx={{
           bgcolor: "#EBF3F1",
           borderRadius: "12px",
           p: 2,
           mt: 4,
-          textAlign: "right",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "flex-start",
+          gap: 1,
         }}
       >
         <Typography
@@ -192,7 +196,6 @@ function PatientSidebar({
             color: "#006C4E",
             fontSize: "15px",
             fontWeight: 700,
-            mb: 1,
           }}
         >
           معك في كل خطوة
@@ -202,7 +205,7 @@ function PatientSidebar({
           sx={{
             color: "#3D5A52",
             fontSize: "12px",
-            mb: 2,
+            lineHeight: 1.7,
           }}
         >
           مركز المساعدة والدعم متاح على مدار الساعة.
@@ -213,6 +216,7 @@ function PatientSidebar({
             display: "flex",
             alignItems: "center",
             gap: 1,
+            mt: 1,
             color: "#006C4E",
           }}
         >

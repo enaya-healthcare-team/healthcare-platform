@@ -7,6 +7,9 @@ import PatientServiceCard from "../../Components/Patient/PatientServiceCard";
 import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
 import EventAvailableOutlinedIcon from "@mui/icons-material/EventAvailableOutlined";
 import FolderSharedOutlinedIcon from "@mui/icons-material/FolderSharedOutlined";
+import PatientAppointmentsSection from "../../Components/Patient/PatientAppointmentsSection";
+
+import PatientActivitySection from "../../Components/Patient/PatientActivitySection";
 
 function PatientDashboard() {
   return (
@@ -186,6 +189,10 @@ function PatientDashboard() {
           path="/patient/doctors"
         />
       </Box>
+      <PatientAppointmentsSection />
+
+      {/* قسم نظرة على النشاط */}
+      <PatientActivitySection />
     </PatientLayout>
   );
 }

@@ -15,11 +15,13 @@ import AuthLayout from "../../Components/Auth/AuthLayout";
 import RoleTabs from "../../Components/Auth/RoleTabs";
 import type { Role } from "../../Components/Auth/RoleTabs";
 import PasswordField from "../../Components/Auth/PasswordField";
+import { useAuth } from "../../Hooks/useAuth";
 import { loginSchema } from "../../Utils/schemas";
 import type { LoginForm } from "../../Utils/schemas";
 
 function LoginPage() {
   const navigate = useNavigate();
+  const { login } = useAuth();
   const [role, setRole] = useState<Role>("patient");
 
   // Form state and validation (react-hook-form + zod)
@@ -37,7 +39,9 @@ function LoginPage() {
     // TODO: replace this fake delay with the real login API call
     await new Promise((r) => setTimeout(r, 800));
     console.log("login", { role, ...data });
-    navigate(role === "patient" ? "/patient" : "/doctor");
+    // TODO: use the real user returned by the login API
+    login({ id: "mock-user", name: data.email, role });
+    navigate(role === "patient" ? "/patient" : "/doctor/dashboard");
   };
 
   return (

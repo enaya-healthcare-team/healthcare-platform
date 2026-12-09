@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -15,11 +16,13 @@ import AuthLayout from "../../Components/Auth/AuthLayout";
 import RoleTabs from "../../Components/Auth/RoleTabs";
 import type { Role } from "../../Components/Auth/RoleTabs";
 import PasswordField from "../../Components/Auth/PasswordField";
+import { useAuth } from "../../Hooks/useAuth";
 import { loginSchema } from "../../Utils/schemas";
 import type { LoginForm } from "../../Utils/schemas";
 
 function LoginPage() {
   const navigate = useNavigate();
+  const { login } = useAuth();
   const [role, setRole] = useState<Role>("patient");
 
   // Form state and validation (react-hook-form + zod)
@@ -33,16 +36,14 @@ function LoginPage() {
     mode: "onTouched",
   });
 
-  const onSubmit = async () => {
-    // محاكاة تسجيل الدخول مؤقتاً لحين ربط Spring Boot API
-    await new Promise((resolve) => setTimeout(resolve, 800));
+  const onSubmit = async (data: LoginForm) => {
+    // TODO: replace this fake delay with the real login API call
+    await new Promise((r) => setTimeout(r, 800));
 
-    if (role === "patient") {
-      navigate("/patient/dashboard");
-    } else {
-      // واجهة الطبيب لم تُربط بعد
-      console.log("Doctor Dashboard is not ready yet");
-    }
+    // TODO: use the real user returned by the login API
+    login({ id: "mock-user", name: data.email, role });
+
+    navigate(role === "patient" ? "/patient/dashboard" : "/doctor/dashboard");
   };
 
   return (
@@ -50,6 +51,7 @@ function LoginPage() {
       <Typography variant="h5" gutterBottom sx={{ fontWeight: 700 }}>
         تسجيل الدخول
       </Typography>
+
       <Typography sx={{ mb: 3, color: "text.secondary" }}>
         أدخل بياناتك للمتابعة إلى حسابك.
       </Typography>
@@ -121,6 +123,7 @@ function LoginPage() {
               />
             )}
           />
+
           <Link component={RouterLink} to="/forgot-password" underline="hover">
             نسيت كلمة المرور؟
           </Link>

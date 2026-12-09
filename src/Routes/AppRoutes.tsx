@@ -17,6 +17,7 @@ import DoctorProfile from "../Pages/Patient/DoctorProfile";
 import VisitAddress from "../Pages/Patient/VisitAddress";
 import DocumentUpdatePage from "../Pages/Doctor/DocumentUpdatePage";
 import BookingReview from "../Pages/Patient/BookingReview";
+import ElectronicPayment from "../Pages/Patient/ElectronicPayment";
 function AppRoutes() {
   return (
     <AuthProvider>
@@ -42,6 +43,7 @@ function AppRoutes() {
           />
           <Route path="/patient/visit-address" element={<VisitAddress />} />
           <Route path="/patient/booking-review" element={<BookingReview />} />
+          <Route path="/patient/payment" element={<ElectronicPayment />} />
         </Route>
 
         {/* Doctor portal: doctors only */}

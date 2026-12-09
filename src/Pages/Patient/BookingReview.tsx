@@ -203,7 +203,15 @@ function BookingReview() {
                   fullWidth
                   variant="contained"
                   sx={greenButton}
-                  onClick={() => setMessageOpen(true)}
+                  onClick={() =>
+                    navigate(`/patient/payment?doctor=${doctorId}`, {
+                      state: {
+                        address,
+                        visitType,
+                        selectedTime,
+                      },
+                    })
+                  }
                 >
                   تأكيد الحجز
                 </Button>

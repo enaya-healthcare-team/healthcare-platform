@@ -13,7 +13,10 @@ import SessionExpiredPage from "../Pages/Auth/SessionExpiredPage";
 import DoctorLayout from "../Components/Doctor/DoctorLayout";
 import DoctorDashboardPage from "../Pages/Doctor/DoctorDashboardPage";
 import VerificationPage from "../Pages/Doctor/VerificationPage";
+import DoctorProfile from "../Pages/Patient/DoctorProfile";
+import VisitAddress from "../Pages/Patient/VisitAddress";
 import DocumentUpdatePage from "../Pages/Doctor/DocumentUpdatePage";
+import BookingReview from "../Pages/Patient/BookingReview";
 function AppRoutes() {
   return (
     <AuthProvider>
@@ -33,6 +36,12 @@ function AppRoutes() {
         <Route element={<ProtectedRoute allowedRoles={["patient"]} />}>
           <Route path="/patient/dashboard" element={<PatientDashboard />} />
           <Route path="/patient/doctors" element={<DoctorDirectory />} />
+          <Route
+            path="/patient/doctors/:doctorId"
+            element={<DoctorProfile />}
+          />
+          <Route path="/patient/visit-address" element={<VisitAddress />} />
+          <Route path="/patient/booking-review" element={<BookingReview />} />
         </Route>
 
         {/* Doctor portal: doctors only */}
@@ -41,7 +50,10 @@ function AppRoutes() {
             <Route index element={<Navigate to="dashboard" replace />} />
             <Route path="dashboard" element={<DoctorDashboardPage />} />
             <Route path="verification" element={<VerificationPage />} />
-            <Route path="verification/update" element={<DocumentUpdatePage />} />
+            <Route
+              path="verification/update"
+              element={<DocumentUpdatePage />}
+            />
           </Route>
         </Route>
       </Routes>

@@ -21,15 +21,9 @@ interface AuthProviderProps {
   children: ReactNode;
 }
 
-// TODO: temporary mock session - replace with the real authenticated user from the API
-const MOCK_DOCTOR: AuthUser = {
-  id: "doctor-1",
-  name: "د. ليلى الحربي",
-  role: "doctor",
-};
-
 function AuthProvider({ children }: AuthProviderProps) {
-  const [user, setUser] = useState<AuthUser | null>(MOCK_DOCTOR);
+  // TODO: temporary mock session - replace with the real authenticated user from the API
+  const [user, setUser] = useState<AuthUser | null>(null);
 
   const value = useMemo<AuthContextValue>(
     () => ({

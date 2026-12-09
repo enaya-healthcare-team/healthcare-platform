@@ -13,7 +13,7 @@ import SessionExpiredPage from "../Pages/Auth/SessionExpiredPage";
 import DoctorLayout from "../Components/Doctor/DoctorLayout";
 import DoctorDashboardPage from "../Pages/Doctor/DoctorDashboardPage";
 import VerificationPage from "../Pages/Doctor/VerificationPage";
-
+import DocumentUpdatePage from "../Pages/Doctor/DocumentUpdatePage";
 function AppRoutes() {
   return (
     <AuthProvider>
@@ -29,9 +29,11 @@ function AppRoutes() {
         <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/session-expired" element={<SessionExpiredPage />} />
 
-        {/* Patient Pages */}
-        <Route path="/patient/dashboard" element={<PatientDashboard />} />
-        <Route path="/patient/doctors" element={<DoctorDirectory />} />
+        {/* Patient pages: patients only */}
+        <Route element={<ProtectedRoute allowedRoles={["patient"]} />}>
+          <Route path="/patient/dashboard" element={<PatientDashboard />} />
+          <Route path="/patient/doctors" element={<DoctorDirectory />} />
+        </Route>
 
         {/* Doctor portal: doctors only */}
         <Route element={<ProtectedRoute allowedRoles={["doctor"]} />}>
@@ -39,6 +41,7 @@ function AppRoutes() {
             <Route index element={<Navigate to="dashboard" replace />} />
             <Route path="dashboard" element={<DoctorDashboardPage />} />
             <Route path="verification" element={<VerificationPage />} />
+            <Route path="verification/update" element={<DocumentUpdatePage />} />
           </Route>
         </Route>
       </Routes>

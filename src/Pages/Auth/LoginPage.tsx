@@ -41,7 +41,7 @@ function LoginPage() {
     console.log("login", { role, ...data });
     // TODO: use the real user returned by the login API
     login({ id: "mock-user", name: data.email, role });
-    navigate(role === "patient" ? "/patient" : "/doctor/dashboard");
+  navigate(role === "patient" ? "/patient/dashboard" : "/doctor/dashboard");
   };
 
   return (

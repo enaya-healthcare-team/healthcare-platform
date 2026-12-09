@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -38,10 +39,11 @@ function LoginPage() {
   const onSubmit = async (data: LoginForm) => {
     // TODO: replace this fake delay with the real login API call
     await new Promise((r) => setTimeout(r, 800));
-    console.log("login", { role, ...data });
+
     // TODO: use the real user returned by the login API
     login({ id: "mock-user", name: data.email, role });
-  navigate(role === "patient" ? "/patient/dashboard" : "/doctor/dashboard");
+
+    navigate(role === "patient" ? "/patient/dashboard" : "/doctor/dashboard");
   };
 
   return (
@@ -49,6 +51,7 @@ function LoginPage() {
       <Typography variant="h5" gutterBottom sx={{ fontWeight: 700 }}>
         تسجيل الدخول
       </Typography>
+
       <Typography sx={{ mb: 3, color: "text.secondary" }}>
         أدخل بياناتك للمتابعة إلى حسابك.
       </Typography>
@@ -69,7 +72,8 @@ function LoginPage() {
               placeholder="name@example.com"
               error={!!errors.email}
               helperText={
-                errors.email?.message || "أدخل بريدًا صحيحًا مثل name@example.com."
+                errors.email?.message ||
+                "أدخل بريدًا صحيحًا مثل name@example.com."
               }
               sx={{ mb: 2.5 }}
             />
@@ -87,7 +91,8 @@ function LoginPage() {
               label="كلمة المرور *"
               error={!!errors.password}
               helperText={
-                errors.password?.message || "8 أحرف على الأقل، تتضمن حرفًا ورقمًا."
+                errors.password?.message ||
+                "8 أحرف على الأقل، تتضمن حرفًا ورقمًا."
               }
               sx={{ mb: 1 }}
             />
@@ -118,6 +123,7 @@ function LoginPage() {
               />
             )}
           />
+
           <Link component={RouterLink} to="/forgot-password" underline="hover">
             نسيت كلمة المرور؟
           </Link>

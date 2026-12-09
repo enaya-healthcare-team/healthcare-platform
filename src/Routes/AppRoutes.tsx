@@ -1,9 +1,8 @@
-
 import { Routes, Route } from "react-router";
 
 import LandingPage from "../Pages/Public/LandingPage";
 import PatientDashboard from "../Pages/Patient/PatientDashboard";
-
+import DoctorDirectory from "../Pages/Patient/DoctorDirectory";
 import LoginPage from "../Pages/Auth/LoginPage";
 import RegisterPage from "../Pages/Auth/RegisterPage";
 import VerifyOtpPage from "../Pages/Auth/VerifyOtpPage";
@@ -26,10 +25,10 @@ function AppRoutes() {
       <Route path="/session-expired" element={<SessionExpiredPage />} />
 
       {/* Patient Pages */}
-      <Route
-        path="/patient/dashboard"
-        element={<PatientDashboard />}
-      />
+      <Route path="/patient/dashboard" element={<PatientDashboard />} />
+
+      {/* Doctor Directory - البحث عن الأطباء */}
+      <Route path="/patient/doctors" element={<DoctorDirectory />} />
     </Routes>
   );
 }

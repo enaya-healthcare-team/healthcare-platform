@@ -46,7 +46,7 @@ const ROLE_CONTENT: Record<Role, Record<"login" | "register", PanelContent>> = {
   },
   doctor: {
     login: {
-      title: "أهلاً بعودتك دكتور.",
+      title: "أهلاً بعودتك.",
       subtitle:
         "تابع مواعيدك ومرضاك بسهولة، وأدر عيادتك الرقمية بكل احترافية وأمان.",
       features: [

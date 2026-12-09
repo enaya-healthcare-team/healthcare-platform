@@ -33,11 +33,16 @@ function LoginPage() {
     mode: "onTouched",
   });
 
-  const onSubmit = async (data: LoginForm) => {
-    // TODO: replace this fake delay with the real login API call
-    await new Promise((r) => setTimeout(r, 800));
-    console.log("login", { role, ...data });
-    navigate(role === "patient" ? "/patient" : "/doctor");
+  const onSubmit = async () => {
+    // محاكاة تسجيل الدخول مؤقتاً لحين ربط Spring Boot API
+    await new Promise((resolve) => setTimeout(resolve, 800));
+
+    if (role === "patient") {
+      navigate("/patient/dashboard");
+    } else {
+      // واجهة الطبيب لم تُربط بعد
+      console.log("Doctor Dashboard is not ready yet");
+    }
   };
 
   return (
@@ -65,7 +70,8 @@ function LoginPage() {
               placeholder="name@example.com"
               error={!!errors.email}
               helperText={
-                errors.email?.message || "أدخل بريدًا صحيحًا مثل name@example.com."
+                errors.email?.message ||
+                "أدخل بريدًا صحيحًا مثل name@example.com."
               }
               sx={{ mb: 2.5 }}
             />
@@ -83,7 +89,8 @@ function LoginPage() {
               label="كلمة المرور *"
               error={!!errors.password}
               helperText={
-                errors.password?.message || "8 أحرف على الأقل، تتضمن حرفًا ورقمًا."
+                errors.password?.message ||
+                "8 أحرف على الأقل، تتضمن حرفًا ورقمًا."
               }
               sx={{ mb: 1 }}
             />

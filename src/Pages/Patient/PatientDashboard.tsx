@@ -3,15 +3,16 @@ import { Box, Button, Typography } from "@mui/material";
 import PatientLayout from "../../Layouts/PatientLayout";
 
 import PatientServiceCard from "../../Components/Patient/PatientServiceCard";
-
+import { useNavigate } from "react-router";
 import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
 import EventAvailableOutlinedIcon from "@mui/icons-material/EventAvailableOutlined";
 import FolderSharedOutlinedIcon from "@mui/icons-material/FolderSharedOutlined";
 import PatientAppointmentsSection from "../../Components/Patient/PatientAppointmentsSection";
-
 import PatientActivitySection from "../../Components/Patient/PatientActivitySection";
 
 function PatientDashboard() {
+  const navigate = useNavigate();
+
   return (
     <PatientLayout>
       <Box
@@ -111,6 +112,7 @@ function PatientDashboard() {
           }}
         >
           <Button
+            
             variant="contained"
             sx={{
               bgcolor: "#006C4E",
@@ -130,6 +132,7 @@ function PatientDashboard() {
           </Button>
 
           <Button
+          onClick={() => navigate("/patient/doctors")}
             variant="contained"
             sx={{
               bgcolor: "#006C4E",

@@ -21,6 +21,8 @@ import ElectronicPayment from "../Pages/Patient/ElectronicPayment";
 import PaymentSuccess from "../Pages/Patient/PaymentSuccess";
 import PaymentFailure from "../Pages/Patient/PaymentFailure";
 import BookingsPayments from "../Pages/Patient/BookingsPayments";
+import DoctorRequestsPage from "../Pages/Doctor/DoctorRequestsPage";
+import DoctorVisitDetailsPage from "../Pages/Doctor/DoctorVisitDetailsPage";
 import AwaitingDoctorAcceptance from "../Pages/Patient/AwaitingDoctorAcceptance";
 
 function AppRoutes() {
@@ -66,6 +68,8 @@ function AppRoutes() {
           <Route path="/doctor" element={<DoctorLayout />}>
             <Route index element={<Navigate to="dashboard" replace />} />
             <Route path="dashboard" element={<DoctorDashboardPage />} />
+            <Route path="requests" element={<DoctorRequestsPage />} />
+            <Route path="requests/:id" element={<DoctorVisitDetailsPage />} />
             <Route path="verification" element={<VerificationPage />} />
             <Route
               path="verification/update"

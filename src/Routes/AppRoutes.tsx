@@ -18,6 +18,11 @@ import VisitAddress from "../Pages/Patient/VisitAddress";
 import DocumentUpdatePage from "../Pages/Doctor/DocumentUpdatePage";
 import BookingReview from "../Pages/Patient/BookingReview";
 import ElectronicPayment from "../Pages/Patient/ElectronicPayment";
+import PaymentSuccess from "../Pages/Patient/PaymentSuccess";
+import PaymentFailure from "../Pages/Patient/PaymentFailure";
+import BookingsPayments from "../Pages/Patient/BookingsPayments";
+import AwaitingDoctorAcceptance from "../Pages/Patient/AwaitingDoctorAcceptance";
+
 function AppRoutes() {
   return (
     <AuthProvider>
@@ -44,6 +49,16 @@ function AppRoutes() {
           <Route path="/patient/visit-address" element={<VisitAddress />} />
           <Route path="/patient/booking-review" element={<BookingReview />} />
           <Route path="/patient/payment" element={<ElectronicPayment />} />
+          <Route path="/patient/payment-success" element={<PaymentSuccess />} />
+          <Route path="/patient/payment-failure" element={<PaymentFailure />} />
+          <Route
+            path="/patient/bookings-payments"
+            element={<BookingsPayments />}
+          />
+          <Route
+            path="/patient/awaiting-doctor"
+            element={<AwaitingDoctorAcceptance />}
+          />
         </Route>
 
         {/* Doctor portal: doctors only */}

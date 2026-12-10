@@ -1,16 +1,6 @@
-
 import { useState } from "react";
-import {
-  useLocation,
-  useNavigate,
-  useSearchParams,
-} from "react-router";
-import {
-  Box,
-  Button,
-  Snackbar,
-  Typography,
-} from "@mui/material";
+import { useLocation, useNavigate, useSearchParams } from "react-router";
+import { Box, Button, Snackbar, Typography } from "@mui/material";
 
 import PatientLayout from "../../Layouts/PatientLayout";
 
@@ -87,47 +77,47 @@ function ElectronicPayment() {
   const doctorId = searchParams.get("doctor") || "sara";
 
   const doctorName =
-    doctors[doctorId as keyof typeof doctors] ||
-    "الطبيب المختار";
+    doctors[doctorId as keyof typeof doctors] || "الطبيب المختار";
 
   const bookingState = location.state as BookingState | null;
 
   const visitType =
-    bookingState?.visitType === "clinic"
-      ? "موعد في العيادة"
-      : "زيارة منزلية";
+    bookingState?.visitType === "clinic" ? "موعد في العيادة" : "زيارة منزلية";
 
-  const [message, setMessage] = useState("");
+  const [message] = useState("");
   const [messageOpen, setMessageOpen] = useState(false);
 
-  // إظهار رسالة تجريبية
-  const showMessage = (text: string) => {
-    setMessage(text);
-    setMessageOpen(true);
-  };
-
-  // محاكاة نجاح الدفع
   const handlePayment = () => {
-    showMessage(
-      "تمت محاكاة نجاح الدفع. لم يتم خصم أي مبلغ."
-    );
+    // محاكاة نجاح الدفع فقط
+    // لا يتم خصم أي مبلغ أو الاتصال ببوابة دفع
+
+    navigate(`/patient/payment-success?doctor=${doctorId}`, {
+      state: {
+        ...bookingState,
+        doctorId,
+        doctorName,
+        simulatedSuccess: true,
+      },
+    });
   };
 
-  // محاكاة تعذر الدفع
   const handlePaymentFailure = () => {
-    showMessage(
-      "تعذّر الدفع (محاكاة). لم يتم خصم أي مبلغ."
-    );
+    // محاكاة فشل الدفع دون أي عملية مالية حقيقية
+    navigate(`/patient/payment-failure?doctor=${doctorId}`, {
+      state: {
+        ...bookingState,
+        doctorId,
+        doctorName,
+        simulatedFailure: true,
+      },
+    });
   };
 
   // العودة لمراجعة الحجز
   const handleBack = () => {
-    navigate(
-      `/patient/booking-review?doctor=${doctorId}`,
-      {
-        state: bookingState,
-      }
-    );
+    navigate(`/patient/booking-review?doctor=${doctorId}`, {
+      state: bookingState,
+    });
   };
 
   return (

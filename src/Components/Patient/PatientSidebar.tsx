@@ -8,6 +8,8 @@ import {
   Typography,
 } from "@mui/material";
 
+import { Link as RouterLink, useLocation } from "react-router";
+
 import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
 import SmartToyOutlinedIcon from "@mui/icons-material/SmartToyOutlined";
 import EventNoteOutlinedIcon from "@mui/icons-material/EventNoteOutlined";
@@ -17,6 +19,7 @@ import RateReviewOutlinedIcon from "@mui/icons-material/RateReviewOutlined";
 import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
 import LogoutOutlinedIcon from "@mui/icons-material/LogoutOutlined";
 import HelpOutlineIcon from "@mui/icons-material/HelpOutlineOutlined";
+
 const menuItems = [
   {
     label: "الرئيسية",
@@ -31,7 +34,7 @@ const menuItems = [
   {
     label: "حجوزاتي ومدفوعاتي",
     icon: <EventNoteOutlinedIcon />,
-    path: "/patient/bookings",
+    path: "/patient/bookings-payments",
   },
   {
     label: "الرسائل",
@@ -59,9 +62,12 @@ type PatientSidebarProps = {
   activePath?: string;
 };
 
-function PatientSidebar({
-  activePath = "/patient/dashboard",
-}: PatientSidebarProps) {
+function PatientSidebar({ activePath }: PatientSidebarProps) {
+  const { pathname } = useLocation();
+
+  const currentPath =
+    pathname === "/patient" && activePath ? activePath : pathname;
+
   return (
     <Box
       component="aside"
@@ -76,7 +82,6 @@ function PatientSidebar({
       }}
     >
       {/* عنوان القائمة */}
-
       <Box
         dir="rtl"
         sx={{
@@ -104,23 +109,29 @@ function PatientSidebar({
       {/* روابط التنقل */}
       <List disablePadding>
         {menuItems.map((item) => {
-          const isActive = activePath === item.path;
+          const isActive = currentPath === item.path;
 
           return (
             <ListItemButton
               key={item.path}
+              component={RouterLink}
+              to={item.path}
               selected={isActive}
               sx={{
                 borderRadius: "8px",
                 mb: 0.5,
                 gap: 1.5,
+                color: isActive ? "#006C4E" : "#0F241E",
+
                 "&.Mui-selected": {
                   bgcolor: "#D1FAE5",
                   color: "#006C4E",
                 },
+
                 "&.Mui-selected:hover": {
                   bgcolor: "#D1FAE5",
                 },
+
                 "&:hover": {
                   bgcolor: "#EBF3F1",
                 },
@@ -153,13 +164,19 @@ function PatientSidebar({
 
         <Divider sx={{ my: 2 }} />
 
+        {/* تسجيل الخروج - سنربطه بمنطق Auth لاحقاً */}
         <ListItemButton
           sx={{
             borderRadius: "8px",
             gap: 1.5,
           }}
         >
-          <ListItemIcon sx={{ minWidth: "auto", color: "#3D5A52" }}>
+          <ListItemIcon
+            sx={{
+              minWidth: "auto",
+              color: "#3D5A52",
+            }}
+          >
             <LogoutOutlinedIcon />
           </ListItemIcon>
 

@@ -1,34 +1,42 @@
 import { useState } from "react";
-import { Box, Switch, Typography } from "@mui/material";
-import EventAvailableOutlinedIcon from "@mui/icons-material/EventAvailableOutlined";
+import { Avatar, Box, Breadcrumbs, Button, Link, TextField, Typography } from "@mui/material";
+import { Link as RouterLink, useNavigate } from "react-router";
+import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
+import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import { currentDoctor } from "../../Utils/doctorMock";
+import { BarChart, DonutChart, LineChart } from "../../Components/Doctor/DashboardCharts";
+import { toArabic } from "../../Utils/format";
 
-interface StatItem {
-  label: string;
-  value: string;
-}
+const money = (n: number) => `${n.toLocaleString("ar-EG")} ر.س`;
 
-// TODO: replace these mock earnings figures with real values from the API
-const STATS: StatItem[] = [
-  { label: "أرباح اليوم", value: "675 ر.س" },
-  { label: "صافي أرباح الشهر", value: "10,800 ر.س" },
-  { label: "رصيد المحفظة", value: "5,400 ر.س" },
+// TODO: replace all the mock figures below with real values from the API
+const STATS = [
+  { label: "أرباح اليوم", value: money(675), note: "٣ زيارات مكتملة" },
+  { label: "صافي أرباح الشهر", value: money(10800), note: "٤٨ زيارة مكتملة" },
+  { label: "رصيد المحفظة", value: money(5400), note: "متاح للتحويل" },
 ];
 
-// TODO: replace these mock appointments with the real schedule from the API
-const TODAY_APPOINTMENTS: { time: string; patient: string; type: string }[] = [
-  { time: "09:30 ص", patient: "سارة العتيبي", type: "زيارة عيادة" },
-  { time: "11:00 ص", patient: "عمر الحربي", type: "استشارة فيديو" },
-  { time: "01:15 م", patient: "نورة القحطاني", type: "زيارة عيادة" },
-  { time: "03:45 م", patient: "خالد الدوسري", type: "متابعة" },
+const WALLET = { visits: 12000, commissionRate: 10, commission: 1200, net: 10800 };
+const LAST_TRANSFER = { amount: 5400, date: "١ نوفمبر ٢٠٢٦", account: "٠٨٤١" };
+
+const SCHEDULE_DAYS = "الإثنين، الأربعاء، السبت";
+const CLINIC_BOOKINGS = [
+  { time: "١١:٣٠ ص", patient: "ليلى حسن", type: "حجز عيادة" },
+  { time: "١٢:٣٠ م", patient: "خالد محمود", type: "حجز عيادة" },
 ];
 
-// TODO: replace these mock activity counts with real values from the API
-const ACTIVITY: StatItem[] = [
-  { label: "الطلبات", value: "12" },
-  { label: "الزيارات", value: "48" },
-  { label: "مرضى تمت معالجتهم", value: "36" },
-  { label: "مرضى تحت المتابعة", value: "18" },
+const ACTIVITY = [
+  { label: "الطلبات", value: "١٢", note: "طلبات اليوم", icon: <CalendarMonthOutlinedIcon /> },
+  { label: "الزيارات", value: "٤٨", note: "زيارات هذا الشهر", icon: <CalendarMonthOutlinedIcon /> },
+  { label: "مرضى تم معالجتهم", value: "٣٦", note: "هذا الشهر", icon: <PersonOutlineOutlinedIcon /> },
+  { label: "مرضى تحت المتابعة", value: "١٨", note: "متابعة مستمرة", icon: <PersonOutlineOutlinedIcon /> },
 ];
+
+// Shown left to right, as the charts are drawn
+const WEEK_LABELS = ["الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد", "الإثنين"];
+const WEEK_VISITS = [4, 7, 5, 10, 7, 11, 8];
+const TREND_VISITS = [3, 5, 4, 8, 6, 9, 12];
 
 const cardSx = {
   p: 3,
@@ -38,23 +46,62 @@ const cardSx = {
   borderColor: "divider",
 } as const;
 
+const toMinutes = (time: string) => {
+  const [h, m] = time.split(":").map(Number);
+  return h * 60 + m;
+};
+
 function DoctorDashboardPage() {
+  const navigate = useNavigate();
   const [available, setAvailable] = useState(true);
+  const [from, setFrom] = useState("09:00");
+  const [to, setTo] = useState("14:00");
+
+  const hoursInvalid = !from || !to || toMinutes(to) <= toMinutes(from);
 
   return (
     <Box sx={{ width: "100%" }}>
+      <Breadcrumbs aria-label="مسار التنقل" sx={{ fontSize: 13, mb: 2 }}>
+        <Link component={RouterLink} to="/doctor/dashboard" underline="hover" color="inherit">
+          بوابة الطبيب
+        </Link>
+        <Typography sx={{ fontSize: 13 }}>لوحة الطبيب والمحفظة</Typography>
+      </Breadcrumbs>
+
       <Typography variant="h5" sx={{ fontWeight: 700, mb: 0.5 }}>
         لوحة الطبيب والمحفظة
       </Typography>
-      <Typography sx={{ color: "text.secondary", mb: 3 }}>
-        نظرة واضحة على يومك المهني
-      </Typography>
+      <Typography sx={{ color: "text.secondary", mb: 3 }}>نظرة واضحة على يومك المهني</Typography>
+
+      {/* Doctor profile */}
+      <Box sx={{ ...cardSx, mb: 3, display: "flex", alignItems: "center", gap: 3 }}>
+        <Avatar
+          variant="rounded"
+          src={currentDoctor.photo}
+          alt={currentDoctor.name}
+          sx={{ width: 108, height: 108, borderRadius: 3 }}
+        />
+        <Box>
+          <Typography variant="h6" sx={{ fontWeight: 700, mb: 0.5 }}>
+            {currentDoctor.name} · {currentDoctor.specialty}
+          </Typography>
+          <Typography variant="body2" sx={{ color: "text.secondary", mb: 1 }}>
+            {toArabic(currentDoctor.yearsExperience)} سنوات خبرة · التقييم {toArabic(currentDoctor.rating.toString().replace(".", "٫"))} من ٥
+          </Typography>
+          <Typography variant="body2" sx={{ fontWeight: 700 }}>
+            {available ? "متاحة للزيارات المنزلية" : "غير متاحة للزيارات المنزلية حاليًا"}
+          </Typography>
+        </Box>
+      </Box>
 
       {/* Welcome banner with availability toggle */}
       <Box
         sx={{
-          ...cardSx,
           mb: 3,
+          p: 3,
+          borderRadius: 4,
+          bgcolor: "primary.dark",
+          color: "primary.contrastText",
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
@@ -63,136 +110,171 @@ function DoctorDashboardPage() {
         }}
       >
         <Box>
-          <Typography variant="h6" sx={{ fontWeight: 700, mb: 0.5 }}>
-            مرحبًا بك، يومك المهني جاهز
+          <Typography variant="h5" sx={{ fontWeight: 700, mb: 1 }}>
+            مرحبًا د. {currentDoctor.firstName}، يوم مهني موفق
           </Typography>
-          <Typography variant="body2" sx={{ color: "text.secondary" }}>
-            {available
-              ? "أنت متاحة الآن لاستقبال طلبات الحجز."
-              : "توافرك متوقف مؤقتًا ولن تصلك طلبات جديدة."}
+          <Typography variant="body2" sx={{ opacity: 0.9 }}>
+            التوافر للزيارات المنزلية · يمكنك تغييره في أي وقت
           </Typography>
         </Box>
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-          <Typography sx={{ fontWeight: 700, color: available ? "primary.main" : "text.secondary" }}>
-            {available ? "متاحة الآن" : "إيقاف التوافر"}
-          </Typography>
-          <Switch checked={available} onChange={(e) => setAvailable(e.target.checked)} />
-        </Box>
+        <Button
+          variant="contained"
+          aria-pressed={available}
+          onClick={() => setAvailable((v) => !v)} // TODO: save availability through the API
+          sx={{ minHeight: 56, px: 5, fontWeight: 700, bgcolor: "primary.main", "&:hover": { bgcolor: "primary.main" } }}
+        >
+          {available ? "متاحة الآن · إيقاف التوافر" : "غير متاحة · تفعيل التوافر"}
+        </Button>
       </Box>
 
       {/* Stat cards */}
-      <Box
-        sx={{
-          display: "grid",
-          gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)", md: "repeat(3, 1fr)" },
-          gap: 3,
-          mb: 3,
-        }}
-      >
+      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(3, 1fr)" }, gap: 3, mb: 3 }}>
         {STATS.map((stat) => (
           <Box key={stat.label} sx={cardSx}>
             <Typography sx={{ color: "text.secondary", mb: 1 }}>{stat.label}</Typography>
-            <Typography sx={{ fontWeight: 700, fontSize: 28, color: "primary.main" }}>
-              {stat.value}
+            <Typography sx={{ fontWeight: 700, fontSize: 28, mb: 1 }}>{stat.value}</Typography>
+            <Typography variant="body2" sx={{ color: "primary.main" }}>
+              {stat.note}
             </Typography>
           </Box>
         ))}
       </Box>
 
-      {/* Appointments + wallet summary */}
-      <Box
-        sx={{
-          display: "grid",
-          gridTemplateColumns: { xs: "1fr", md: "2fr 1fr" },
-          gap: 3,
-          alignItems: "start",
-          mb: 3,
-        }}
-      >
-        {/* Today's appointments */}
+      {/* Schedule + wallet */}
+      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", lg: "2fr 1fr" }, gap: 3, alignItems: "start", mb: 4 }}>
+        {/* Work schedule */}
         <Box sx={cardSx}>
-          <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 2 }}>
-            <EventAvailableOutlinedIcon sx={{ color: "primary.main" }} />
-            <Typography variant="h6" sx={{ fontWeight: 700 }}>
-              مواعيد اليوم
-            </Typography>
+          <Typography variant="h6" sx={{ fontWeight: 700, mb: 1 }}>
+            جدول الدوام
+          </Typography>
+          <Typography variant="body2" sx={{ color: "text.secondary", mb: 3 }}>
+            الدوام الثابت · {SCHEDULE_DAYS}
+          </Typography>
+
+          <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 2, mb: 3 }}>
+            <TextField
+              label="من الساعة"
+              type="time"
+              value={from}
+              onChange={(e) => setFrom(e.target.value)}
+              error={hoursInvalid}
+              helperText="اختر وقتًا متاحًا؛ النهاية بعد البداية."
+              slotProps={{ inputLabel: { shrink: true } }}
+            />
+            <TextField
+              label="إلى الساعة"
+              type="time"
+              value={to}
+              onChange={(e) => setTo(e.target.value)}
+              error={hoursInvalid}
+              helperText="اختر وقتًا متاحًا؛ النهاية بعد البداية."
+              slotProps={{ inputLabel: { shrink: true } }}
+            />
           </Box>
-          <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
-            {TODAY_APPOINTMENTS.map((appointment) => (
+
+          <Typography sx={{ fontWeight: 700, mb: 1.5 }}>الإثنين ٩ نوفمبر</Typography>
+          <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5, mb: 2 }}>
+            {CLINIC_BOOKINGS.map((b) => (
               <Box
-                key={`${appointment.time}-${appointment.patient}`}
-                sx={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: 2,
-                  p: 2,
-                  borderRadius: 3,
-                  bgcolor: "primary.light",
-                }}
+                key={b.time}
+                sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 2, p: 2, borderRadius: 3, bgcolor: "primary.light" }}
               >
-                <Box>
-                  <Typography sx={{ fontWeight: 700 }}>{appointment.patient}</Typography>
-                  <Typography variant="caption" sx={{ color: "text.secondary" }}>
-                    {appointment.type}
-                  </Typography>
-                </Box>
-                <Typography sx={{ fontWeight: 700, color: "primary.main" }}>
-                  {appointment.time}
+                <Typography sx={{ fontWeight: 700, color: "primary.main" }}>{b.time}</Typography>
+                <Typography>{b.patient}</Typography>
+                <Typography variant="body2" sx={{ color: "text.secondary" }}>
+                  {b.type}
                 </Typography>
               </Box>
             ))}
           </Box>
+
+          <Link
+            component={RouterLink}
+            to="/doctor/availability"
+            underline="hover"
+            sx={{ fontWeight: 700, display: "inline-flex", alignItems: "center", gap: 0.5 }}
+          >
+            تعديل جدول الدوام
+            <ArrowBackIcon sx={{ fontSize: 16 }} />
+          </Link>
         </Box>
 
-        {/* Wallet summary */}
+        {/* Wallet */}
         <Box sx={cardSx}>
           <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>
-            ملخص المحفظة
+            محفظتي
           </Typography>
-          <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
-            {/* TODO: replace these mock wallet figures with real values from the API */}
-            <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-              <Typography sx={{ color: "text.secondary" }}>إجمالي الأرباح</Typography>
-              <Typography sx={{ fontWeight: 700 }}>12,000 ر.س</Typography>
+          <Box sx={{ display: "flex", flexDirection: "column", gap: 1, mb: 2 }}>
+            <Box sx={{ display: "flex", justifyContent: "space-between" }}>
+              <Typography sx={{ color: "text.secondary" }}>إجمالي الكشفيات</Typography>
+              <Typography>{money(WALLET.visits)}</Typography>
             </Box>
-            <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-              <Typography sx={{ color: "text.secondary" }}>عمولة المنصة (10%)</Typography>
-              <Typography sx={{ fontWeight: 700 }}>1,200 ر.س</Typography>
+            <Box sx={{ display: "flex", justifyContent: "space-between" }}>
+              <Typography sx={{ color: "text.secondary" }}>عمولة المنصة {toArabic(WALLET.commissionRate)}٪</Typography>
+              <Typography>{money(WALLET.commission)}</Typography>
             </Box>
-            <Box
-              sx={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                pt: 1.5,
-                borderTop: "1px solid",
-                borderColor: "divider",
-              }}
-            >
+            <Box sx={{ display: "flex", justifyContent: "space-between", pt: 1, borderTop: "1px solid", borderColor: "divider" }}>
               <Typography sx={{ fontWeight: 700 }}>صافي الأرباح</Typography>
-              <Typography sx={{ fontWeight: 700, color: "primary.main" }}>10,800 ر.س</Typography>
+              <Typography sx={{ fontWeight: 700, color: "primary.main" }}>{money(WALLET.net)}</Typography>
             </Box>
           </Box>
+          <Button
+            fullWidth
+            variant="contained"
+            onClick={() => navigate("/doctor/wallet")} // TODO: open the transfer request flow
+            sx={{ minHeight: 52, fontWeight: 700, mb: 3 }}
+          >
+            طلب تحويل الرصيد
+          </Button>
+          <Typography variant="body2" sx={{ color: "text.secondary", mb: 1 }}>
+            آخر تحويل
+          </Typography>
+          <Typography sx={{ fontWeight: 700, fontSize: 18, color: "primary.main", mb: 0.5 }}>
+            {money(LAST_TRANSFER.amount)} · تم التحويل
+          </Typography>
+          <Typography variant="caption" sx={{ color: "text.secondary" }}>
+            {LAST_TRANSFER.date} · الحساب المنتهي {LAST_TRANSFER.account}
+          </Typography>
         </Box>
       </Box>
 
-      {/* Activity cards */}
-      <Box
-        sx={{
-          display: "grid",
-          gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)", md: "repeat(4, 1fr)" },
-          gap: 3,
-        }}
-      >
+      {/* Activity */}
+      <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>
+        نظرة على النشاط
+      </Typography>
+      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)", md: "repeat(4, 1fr)" }, gap: 3, mb: 3 }}>
         {ACTIVITY.map((item) => (
           <Box key={item.label} sx={cardSx}>
-            <Typography sx={{ fontWeight: 700, fontSize: 28, color: "primary.main", mb: 0.5 }}>
-              {item.value}
+            <Box sx={{ color: "#0077B6", mb: 1, display: "flex" }}>{item.icon}</Box>
+            <Typography sx={{ color: "text.secondary", mb: 0.5 }}>{item.label}</Typography>
+            <Typography sx={{ fontWeight: 700, fontSize: 28, mb: 0.5 }}>{item.value}</Typography>
+            <Typography variant="body2" sx={{ color: "primary.main" }}>
+              {item.note}
             </Typography>
-            <Typography sx={{ color: "text.secondary" }}>{item.label}</Typography>
           </Box>
         ))}
+      </Box>
+
+      {/* Charts */}
+      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", lg: "repeat(3, 1fr)" }, gap: 3 }}>
+        <Box sx={cardSx}>
+          <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>
+            توزيع الزيارات
+          </Typography>
+          <DonutChart completed={72} />
+        </Box>
+        <Box sx={cardSx}>
+          <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>
+            النشاط الأسبوعي
+          </Typography>
+          <BarChart title="النشاط الأسبوعي" labels={WEEK_LABELS} values={WEEK_VISITS} />
+        </Box>
+        <Box sx={cardSx}>
+          <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>
+            تطوّر الزيارات
+          </Typography>
+          <LineChart title="تطور الزيارات" labels={WEEK_LABELS} values={TREND_VISITS} />
+        </Box>
       </Box>
     </Box>
   );

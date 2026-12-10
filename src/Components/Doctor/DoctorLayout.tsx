@@ -31,7 +31,7 @@ function DoctorLayout() {
 
         {/* Left side: doctor profile */}
         <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-          <Avatar sx={{ width: 40, height: 40, bgcolor: "primary.main", color: "primary.contrastText" }}>
+          <Avatar src={currentDoctor.photo} alt="" sx={{ width: 40, height: 40, bgcolor: "primary.main", color: "primary.contrastText" }}>
             <PersonOutlinedIcon sx={{ fontSize: 22 }} />
           </Avatar>
           <Box sx={{ display: "flex", flexDirection: "column", textAlign: "start" }}>

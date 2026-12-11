@@ -22,10 +22,18 @@ export const SIDEBAR_Z_INDEX = 1100;
 // Room reserved so a floating chat button (bottom-inline-end) never overlaps content.
 export const CHAT_BUTTON_SPACE = 88;
 
-// Sidebar (dark) surface tokens.
-export const SIDEBAR_BG = DOCTOR_COLORS.ink;
-export const SIDEBAR_TEXT = "#CFE3DB";
-export const SIDEBAR_FOCUS_RING = `2px solid ${DOCTOR_COLORS.accent}`;
+// Sidebar (light) surface tokens.
+export const SIDEBAR_BG = "#FFFFFF";
+export const SIDEBAR_TEXT = DOCTOR_COLORS.ink;
+export const SIDEBAR_ACTIVE_BG = "#DDF5EA";
+export const SIDEBAR_HOVER_BG = "rgba(0,108,78,0.06)";
+export const SIDEBAR_FOCUS_RING = `2px solid ${DOCTOR_COLORS.primary}`;
+
+// Header (dark) surface tokens.
+export const HEADER_BG = DOCTOR_COLORS.ink;
+export const HEADER_TEXT = "#FFFFFF";
+export const HEADER_TEXT_MUTED = "rgba(255,255,255,0.72)";
+export const HEADER_HAIRLINE = "rgba(255,255,255,0.08)";
 
 // Hero gradient: lighter/warmer than the sidebar so the page has only one heavy dark block.
 export const HERO_GRADIENT = `linear-gradient(135deg, ${DOCTOR_COLORS.primaryDark} 0%, ${DOCTOR_COLORS.primary} 100%)`;

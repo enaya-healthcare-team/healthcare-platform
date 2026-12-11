@@ -16,7 +16,11 @@ import {
   CHAT_BUTTON_SPACE,
   DOCTOR_COLORS,
   DRAWER_WIDTH,
+  HEADER_BG,
+  HEADER_HAIRLINE,
   HEADER_HEIGHT,
+  HEADER_TEXT,
+  HEADER_TEXT_MUTED,
   HEADER_Z_INDEX,
   SIDEBAR_BG,
 } from "./doctorStyles";
@@ -68,9 +72,8 @@ function DoctorLayout() {
             alignItems: "center",
             justifyContent: "space-between",
             gap: 2,
-            bgcolor: "background.paper",
-            borderBottom: "1px solid",
-            borderColor: "divider",
+            bgcolor: HEADER_BG,
+            borderBottom: `1px solid ${HEADER_HAIRLINE}`,
           }}
         >
           {/* Start edge: mobile nav trigger + brand */}
@@ -80,7 +83,8 @@ function DoctorLayout() {
               aria-label="فتح القائمة"
               sx={{
                 display: { xs: "inline-flex", lg: "none" },
-                color: "text.primary",
+                color: HEADER_TEXT,
+                "&:hover": { bgcolor: "rgba(255,255,255,0.08)" },
                 "&:focus-visible": { outline: FOCUS_RING, outlineOffset: 2 },
               }}
             >
@@ -100,8 +104,21 @@ function DoctorLayout() {
                 "&:focus-visible": { outline: FOCUS_RING, outlineOffset: 2 },
               }}
             >
-              <Box component="img" src={logo} alt="" sx={{ height: 32 }} />
-              <Typography sx={{ fontWeight: 700, fontSize: 22, color: "primary.main" }}>عناية</Typography>
+              <Box
+                sx={{
+                  width: 40,
+                  height: 40,
+                  flexShrink: 0,
+                  borderRadius: "12px",
+                  bgcolor: DOCTOR_COLORS.mint,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <Box component="img" src={logo} alt="" sx={{ height: 26 }} />
+              </Box>
+              <Typography sx={{ fontWeight: 700, fontSize: 22, color: HEADER_TEXT }}>عناية</Typography>
             </Box>
           </Box>
 
@@ -117,8 +134,9 @@ function DoctorLayout() {
               minHeight: 0,
               p: 0.5,
               gap: 1.5,
-              color: "inherit",
-              "&:hover": { bgcolor: "action.hover" },
+              color: HEADER_TEXT,
+              "&:hover": { bgcolor: "rgba(255,255,255,0.08)" },
+              "&:focus-visible": { outline: FOCUS_RING, outlineOffset: 2 },
             }}
           >
             <Avatar
@@ -129,14 +147,14 @@ function DoctorLayout() {
               <PersonOutlinedIcon sx={{ fontSize: 22 }} />
             </Avatar>
             <Box sx={{ display: "flex", flexDirection: "column", textAlign: "start" }}>
-              <Typography sx={{ fontWeight: 700, fontSize: 14, lineHeight: 1.3, color: "text.primary" }}>
+              <Typography sx={{ fontWeight: 700, fontSize: 14, lineHeight: 1.3, color: HEADER_TEXT }}>
                 {currentDoctor.name}
               </Typography>
-              <Typography sx={{ display: { xs: "none", sm: "block" }, fontSize: 12, color: "text.secondary", lineHeight: 1.3 }}>
+              <Typography sx={{ display: { xs: "none", sm: "block" }, fontSize: 12, color: HEADER_TEXT_MUTED, lineHeight: 1.3 }}>
                 {currentDoctor.specialty}
               </Typography>
             </Box>
-            <ExpandMoreIcon sx={{ display: { xs: "none", sm: "block" }, color: "text.secondary" }} />
+            <ExpandMoreIcon sx={{ display: { xs: "none", sm: "block" }, color: HEADER_TEXT_MUTED }} />
           </Button>
         </Box>
 
@@ -148,7 +166,20 @@ function DoctorLayout() {
           onClose={() => setProfileAnchorEl(null)}
           anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
           transformOrigin={{ vertical: "top", horizontal: "right" }}
-          slotProps={{ list: { "aria-labelledby": PROFILE_BUTTON_ID } }}
+          slotProps={{
+            list: { "aria-labelledby": PROFILE_BUTTON_ID },
+            paper: {
+              sx: {
+                bgcolor: HEADER_BG,
+                color: HEADER_TEXT,
+                borderRadius: "14px",
+                border: `1px solid ${HEADER_HAIRLINE}`,
+                "& .MuiMenuItem-root": { color: HEADER_TEXT },
+                "& .MuiMenuItem-root:hover": { bgcolor: "rgba(255,255,255,0.06)" },
+                "& .MuiDivider-root": { borderColor: HEADER_HAIRLINE },
+              },
+            },
+          }}
         >
           <MenuItem onClick={handleOpenProfile}>
             <AccountCircleOutlinedIcon fontSize="small" sx={{ marginInlineEnd: 1 }} />

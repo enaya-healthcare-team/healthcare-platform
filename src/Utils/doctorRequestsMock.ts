@@ -70,6 +70,8 @@ export interface VisitDetails {
   aiSummary: string;
   medicalHistory: string[];
   lastReport: string;
+  conditions: string[];
+  lastReportDate: string;
 }
 
 export const visitDetails: VisitDetails = {
@@ -84,4 +86,6 @@ export const visitDetails: VisitDetails = {
     "صداع واحتقان بالحلق منذ يومين. حرارة ٣٧٫٥. لا صعوبة تنفس بحسب إجابات المريض.",
   medicalHistory: ["مرض مزمن: ارتفاع ضغط الدم", "حساسية: البنسلين", "آخر تقرير: ٢ نوفمبر ٢٠٢٦"],
   lastReport: "عرض التقارير والمرفقات",
+  conditions: ["ارتفاع ضغط الدم", "حساسية للبنسيلين"],
+  lastReportDate: "٢ نوفمبر ٢٠٢٦",
 };

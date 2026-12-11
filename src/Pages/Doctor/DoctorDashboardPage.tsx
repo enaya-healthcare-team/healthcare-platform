@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Alert, Avatar, Box, Breadcrumbs, Button, Chip, Link, Snackbar, TextField, Typography } from "@mui/material";
+import type { ReactNode } from "react";
+import { Alert, Avatar, Box, Breadcrumbs, Button, Link, Snackbar, TextField, Typography } from "@mui/material";
 import { Link as RouterLink, useNavigate } from "react-router";
 import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
 import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
@@ -9,16 +10,26 @@ import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalance
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { currentDoctor } from "../../Utils/doctorMock";
 import { BarChart, DonutChart, LineChart } from "../../Components/Doctor/DashboardCharts";
-import { cardSx } from "../../Components/Doctor/doctorStyles";
+import StatusBadge from "../../Components/Doctor/StatusBadge";
+import {
+  DOCTOR_COLORS,
+  HERO_GRADIENT,
+  cardSx,
+  helperTextSx,
+  iconTileSx,
+} from "../../Components/Doctor/doctorStyles";
 import { toArabic } from "../../Utils/format";
 
 const money = (n: number) => `${n.toLocaleString("ar-EG")} ر.س`;
 
+// Icon-tile color encodes the domain: money/earnings = green, patient/request activity = blue.
+type IconTone = "money" | "activity";
+
 // TODO: replace all the mock figures below with real values from the API
-const STATS = [
-  { label: "أرباح اليوم", value: money(675), note: "٣ زيارات مكتملة", icon: <PaymentsOutlinedIcon /> },
-  { label: "صافي أرباح الشهر", value: money(10800), note: "٤٨ زيارة مكتملة", icon: <TrendingUpOutlinedIcon /> },
-  { label: "رصيد المحفظة", value: money(5400), note: "متاح للتحويل", icon: <AccountBalanceWalletOutlinedIcon /> },
+const STATS: { label: string; value: string; note: string; icon: ReactNode; tone: IconTone }[] = [
+  { label: "أرباح اليوم", value: money(675), note: "٣ زيارات مكتملة", icon: <PaymentsOutlinedIcon />, tone: "money" },
+  { label: "صافي أرباح الشهر", value: money(10800), note: "٤٨ زيارة مكتملة", icon: <TrendingUpOutlinedIcon />, tone: "money" },
+  { label: "رصيد المحفظة", value: money(5400), note: "متاح للتحويل", icon: <AccountBalanceWalletOutlinedIcon />, tone: "money" },
 ];
 
 const WALLET = { visits: 12000, commissionRate: 10, commission: 1200, net: 10800 };
@@ -30,11 +41,11 @@ const CLINIC_BOOKINGS = [
   { time: "١٢:٣٠ م", patient: "خالد محمود", type: "حجز عيادة" },
 ];
 
-const ACTIVITY = [
-  { label: "الطلبات", value: "١٢", note: "طلبات اليوم", icon: <CalendarMonthOutlinedIcon /> },
-  { label: "الزيارات", value: "٤٨", note: "زيارات هذا الشهر", icon: <CalendarMonthOutlinedIcon /> },
-  { label: "مرضى تم معالجتهم", value: "٣٦", note: "هذا الشهر", icon: <PersonOutlineOutlinedIcon /> },
-  { label: "مرضى تحت المتابعة", value: "١٨", note: "متابعة مستمرة", icon: <PersonOutlineOutlinedIcon /> },
+const ACTIVITY: { label: string; value: string; note: string; icon: ReactNode; tone: IconTone }[] = [
+  { label: "الطلبات", value: "١٢", note: "طلبات اليوم", icon: <CalendarMonthOutlinedIcon />, tone: "activity" },
+  { label: "الزيارات", value: "٤٨", note: "زيارات هذا الشهر", icon: <CalendarMonthOutlinedIcon />, tone: "activity" },
+  { label: "مرضى تم معالجتهم", value: "٣٦", note: "هذا الشهر", icon: <PersonOutlineOutlinedIcon />, tone: "activity" },
+  { label: "مرضى تحت المتابعة", value: "١٨", note: "متابعة مستمرة", icon: <PersonOutlineOutlinedIcon />, tone: "activity" },
 ];
 
 // Shown left to right, as the charts are drawn
@@ -47,6 +58,35 @@ const toMinutes = (time: string) => {
   return h * 60 + m;
 };
 
+const heroChipSx = { bgcolor: "rgba(255,255,255,0.16)", color: "#FFFFFF" };
+const chartCardSx = { ...cardSx, display: "flex", flexDirection: "column" };
+const chartBodySx = { flex: 1, minWidth: 0, display: "flex", flexDirection: "column", justifyContent: "center" };
+
+function IconTile({ tone, children }: { tone: IconTone; children: ReactNode }) {
+  return <Box sx={iconTileSx(tone === "money" ? DOCTOR_COLORS.primary : DOCTOR_COLORS.info)}>{children}</Box>;
+}
+
+interface StatCardProps {
+  icon: ReactNode;
+  tone: IconTone;
+  label: string;
+  value: string;
+  note: string;
+}
+
+function StatCard({ icon, tone, label, value, note }: StatCardProps) {
+  return (
+    <Box sx={cardSx}>
+      <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1 }}>
+        <IconTile tone={tone}>{icon}</IconTile>
+        <Typography sx={{ color: "text.secondary" }}>{label}</Typography>
+      </Box>
+      <Typography sx={{ fontWeight: 700, fontSize: 28, mb: 0.5, fontVariantNumeric: "tabular-nums" }}>{value}</Typography>
+      <Typography sx={helperTextSx}>{note}</Typography>
+    </Box>
+  );
+}
+
 function DoctorDashboardPage() {
   const navigate = useNavigate();
   const [available, setAvailable] = useState(true);
@@ -58,7 +98,7 @@ function DoctorDashboardPage() {
 
   return (
     <Box sx={{ width: "100%" }}>
-      <Breadcrumbs aria-label="مسار التنقل" sx={{ fontSize: 13, mb: 2 }}>
+      <Breadcrumbs aria-label="مسار التنقل" sx={{ fontSize: 13, mb: 1 }}>
         <Link component={RouterLink} to="/doctor/dashboard" underline="hover" color="inherit">
           بوابة الطبيب
         </Link>
@@ -70,65 +110,78 @@ function DoctorDashboardPage() {
       </Typography>
       <Typography sx={{ color: "text.secondary", mb: 2 }}>نظرة واضحة على يومك المهني</Typography>
 
-      {/* Doctor profile */}
-      <Box sx={{ ...cardSx, mb: 2, display: "flex", alignItems: "center", gap: 1.5, flexWrap: "wrap" }}>
-        <Avatar
-          variant="rounded"
-          src={currentDoctor.photo}
-          alt={currentDoctor.name}
-          sx={{ width: 72, height: 72, borderRadius: "12px", flexShrink: 0 }}
-        />
-        <Typography variant="h6" sx={{ fontWeight: 700 }}>
-          {currentDoctor.name} · {currentDoctor.specialty}
-        </Typography>
-        <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, marginInlineStart: "auto" }}>
-          <Chip size="small" label={`${toArabic(currentDoctor.yearsExperience)} سنوات خبرة`} />
-          <Chip size="small" label={`التقييم ${toArabic(currentDoctor.rating.toString().replace(".", "٫"))} من ٥`} />
-          <Chip
-            size="small"
-            label={available ? "متاحة للزيارات المنزلية" : "غير متاحة للزيارات المنزلية حاليًا"}
-          />
-        </Box>
-      </Box>
-
-      {/* Welcome banner with availability toggle */}
+      {/* Hero: profile + welcome + availability (status shown only once) */}
       <Box
         sx={{
           ...cardSx,
           mb: 2,
-          bgcolor: "#0F241E",
-          border: "1px solid #0F241E",
+          p: { xs: 2, md: 2.5 },
+          background: HERO_GRADIENT,
+          border: `1px solid ${DOCTOR_COLORS.primaryDark}`,
           color: "#FFFFFF",
           display: "flex",
-          alignItems: "center",
+          flexDirection: { xs: "column", md: "row" },
+          alignItems: { xs: "flex-start", md: "center" },
           justifyContent: "space-between",
           gap: 2,
-          flexWrap: "wrap",
         }}
       >
-        <Box>
-          <Typography variant="h5" sx={{ fontWeight: 700, mb: 1 }}>
-            مرحبًا د. {currentDoctor.firstName}، يوم مهني موفق
-          </Typography>
-          <Typography variant="body2" sx={{ opacity: 0.9 }}>
-            التوافر للزيارات المنزلية · يمكنك تغييره في أي وقت
-          </Typography>
+        <Box sx={{ display: "flex", alignItems: "center", gap: 2, minWidth: 0 }}>
+          <Avatar
+            variant="rounded"
+            src={currentDoctor.photo}
+            alt={currentDoctor.name}
+            sx={{ width: 72, height: 72, borderRadius: "12px", border: "2px solid rgba(255,255,255,0.35)", flexShrink: 0 }}
+          />
+          <Box sx={{ minWidth: 0 }}>
+            <Typography variant="h5" sx={{ fontWeight: 700, mb: 1 }}>
+              مرحبًا د. {currentDoctor.firstName}، يوم مهني موفق
+            </Typography>
+            <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, mb: 1 }}>
+              <StatusBadge tone="neutral" sx={heroChipSx}>{currentDoctor.specialty}</StatusBadge>
+              <StatusBadge tone="neutral" sx={heroChipSx}>{`${toArabic(currentDoctor.yearsExperience)} سنوات خبرة`}</StatusBadge>
+              <StatusBadge tone="neutral" sx={heroChipSx}>
+                {`التقييم ${toArabic(currentDoctor.rating.toString().replace(".", "٫"))} من ٥`}
+              </StatusBadge>
+            </Box>
+            <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 0.75, fontSize: 14, fontWeight: 700 }}>
+              <Box
+                component="span"
+                aria-hidden
+                sx={{ width: 8, height: 8, borderRadius: "50%", bgcolor: available ? DOCTOR_COLORS.accent : "rgba(255,255,255,0.6)" }}
+              />
+              {available ? "متاحة للزيارات المنزلية" : "غير متاحة للزيارات المنزلية حاليًا"}
+            </Box>
+          </Box>
         </Box>
+
         <Button
-          variant="contained"
           aria-pressed={available}
           onClick={() => {
             const next = !available;
             setAvailable(next); // TODO: save availability through the API
             setToast(next ? "تم تفعيل التوافر" : "تم إيقاف التوافر");
           }}
-          sx={{
-            height: 44,
-            px: "24px",
-            fontWeight: 700,
-            bgcolor: "primary.main",
-            "&:hover": { bgcolor: "primary.main" },
-          }}
+          sx={
+            available
+              ? {
+                  height: 44,
+                  px: 3,
+                  fontWeight: 700,
+                  bgcolor: "#FFFFFF",
+                  color: DOCTOR_COLORS.primaryDark,
+                  "&:hover": { bgcolor: DOCTOR_COLORS.mint },
+                }
+              : {
+                  height: 44,
+                  px: 3,
+                  fontWeight: 700,
+                  bgcolor: "rgba(255,255,255,0.08)",
+                  color: "#FFFFFF",
+                  border: "1px solid rgba(255,255,255,0.7)",
+                  "&:hover": { bgcolor: "rgba(255,255,255,0.16)", borderColor: "#FFFFFF" },
+                }
+          }
         >
           {available ? "متاحة الآن · إيقاف التوافر" : "غير متاحة · تفعيل التوافر"}
         </Button>
@@ -137,32 +190,7 @@ function DoctorDashboardPage() {
       {/* Stat cards */}
       <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(3, 1fr)" }, gap: 2, mb: 2 }}>
         {STATS.map((stat) => (
-          <Box key={stat.label} sx={cardSx}>
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1 }}>
-              <Box
-                sx={{
-                  width: 40,
-                  height: 40,
-                  flexShrink: 0,
-                  borderRadius: "10px",
-                  bgcolor: "#EAF2EF",
-                  color: "#006C4E",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                {stat.icon}
-              </Box>
-              <Typography sx={{ color: "text.secondary" }}>{stat.label}</Typography>
-            </Box>
-            <Typography sx={{ fontWeight: 700, fontSize: 28, mb: 0.5, fontVariantNumeric: "tabular-nums" }}>
-              {stat.value}
-            </Typography>
-            <Typography variant="body2" sx={{ color: "primary.main" }}>
-              {stat.note}
-            </Typography>
-          </Box>
+          <StatCard key={stat.label} icon={stat.icon} tone={stat.tone} label={stat.label} value={stat.value} note={stat.note} />
         ))}
       </Box>
 
@@ -177,14 +205,13 @@ function DoctorDashboardPage() {
             الدوام الثابت · {SCHEDULE_DAYS}
           </Typography>
 
-          <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 2, mb: 3 }}>
+          <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, gap: 2 }}>
             <TextField
               label="من الساعة"
               type="time"
               value={from}
               onChange={(e) => setFrom(e.target.value)}
               error={hoursInvalid}
-              helperText="اختر وقتًا متاحًا؛ النهاية بعد البداية."
               slotProps={{ inputLabel: { shrink: true } }}
             />
             <TextField
@@ -193,26 +220,35 @@ function DoctorDashboardPage() {
               value={to}
               onChange={(e) => setTo(e.target.value)}
               error={hoursInvalid}
-              helperText="اختر وقتًا متاحًا؛ النهاية بعد البداية."
               slotProps={{ inputLabel: { shrink: true } }}
             />
           </Box>
+          <Typography
+            variant="caption"
+            sx={{ display: "block", mt: 1, mb: 3, color: hoursInvalid ? "error.main" : "text.secondary" }}
+          >
+            اختر وقتًا متاحًا؛ النهاية بعد البداية.
+          </Typography>
 
           <Typography sx={{ fontWeight: 700, mb: 1.5 }}>الإثنين ٩ نوفمبر</Typography>
-          <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5, mb: 2 }}>
-            {CLINIC_BOOKINGS.map((b) => (
-              <Box
-                key={b.time}
-                sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 2, p: 2, borderRadius: "10px", bgcolor: "primary.light" }}
-              >
-                <Typography sx={{ fontWeight: 700, color: "primary.main" }}>{b.time}</Typography>
-                <Typography>{b.patient}</Typography>
-                <Typography variant="body2" sx={{ color: "text.secondary" }}>
-                  {b.type}
-                </Typography>
-              </Box>
-            ))}
-          </Box>
+          {CLINIC_BOOKINGS.length === 0 ? (
+            <Typography sx={{ color: "text.secondary", mb: 2 }}>لا توجد حجوزات اليوم</Typography>
+          ) : (
+            <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5, mb: 2 }}>
+              {CLINIC_BOOKINGS.map((b) => (
+                <Box
+                  key={b.time}
+                  sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 2, p: 2, borderRadius: "10px", bgcolor: "primary.light" }}
+                >
+                  <Typography sx={{ fontWeight: 700, color: "primary.main" }}>{b.time}</Typography>
+                  <Typography>{b.patient}</Typography>
+                  <Typography variant="body2" sx={{ color: "text.secondary" }}>
+                    {b.type}
+                  </Typography>
+                </Box>
+              ))}
+            </Box>
+          )}
 
           <Link
             component={RouterLink}
@@ -239,7 +275,7 @@ function DoctorDashboardPage() {
               <Typography sx={{ color: "text.secondary" }}>عمولة المنصة {toArabic(WALLET.commissionRate)}٪</Typography>
               <Typography sx={{ fontVariantNumeric: "tabular-nums" }}>{money(WALLET.commission)}</Typography>
             </Box>
-            <Box sx={{ display: "flex", justifyContent: "space-between", pt: 1, borderTop: "1px solid #E3ECE9" }}>
+            <Box sx={{ display: "flex", justifyContent: "space-between", pt: 1, borderTop: `1px solid ${DOCTOR_COLORS.border}` }}>
               <Typography sx={{ fontWeight: 700 }}>صافي الأرباح</Typography>
               <Typography sx={{ fontWeight: 700, color: "primary.main", fontVariantNumeric: "tabular-nums" }}>{money(WALLET.net)}</Typography>
             </Box>
@@ -273,52 +309,35 @@ function DoctorDashboardPage() {
       </Typography>
       <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)", md: "repeat(4, 1fr)" }, gap: 2, mb: 2 }}>
         {ACTIVITY.map((item) => (
-          <Box key={item.label} sx={cardSx}>
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1 }}>
-              <Box
-                sx={{
-                  width: 40,
-                  height: 40,
-                  flexShrink: 0,
-                  borderRadius: "10px",
-                  bgcolor: "#EAF2EF",
-                  color: "#0077B6",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                {item.icon}
-              </Box>
-              <Typography sx={{ color: "text.secondary" }}>{item.label}</Typography>
-            </Box>
-            <Typography sx={{ fontWeight: 700, fontSize: 28, mb: 0.5, fontVariantNumeric: "tabular-nums" }}>{item.value}</Typography>
-            <Typography variant="body2" sx={{ color: "primary.main" }}>
-              {item.note}
-            </Typography>
-          </Box>
+          <StatCard key={item.label} icon={item.icon} tone={item.tone} label={item.label} value={item.value} note={item.note} />
         ))}
       </Box>
 
-      {/* Charts */}
-      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", lg: "repeat(3, 1fr)" }, gap: 2 }}>
-        <Box sx={cardSx}>
+      {/* Charts — equal-height cards, no overflow at md/lg */}
+      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", lg: "repeat(3, 1fr)" }, gap: 2, alignItems: "stretch" }}>
+        <Box sx={chartCardSx}>
           <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>
             توزيع الزيارات
           </Typography>
-          <DonutChart completed={72} />
+          <Box sx={chartBodySx}>
+            <DonutChart completed={72} />
+          </Box>
         </Box>
-        <Box sx={cardSx}>
+        <Box sx={chartCardSx}>
           <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>
             النشاط الأسبوعي
           </Typography>
-          <BarChart title="النشاط الأسبوعي" labels={WEEK_LABELS} values={WEEK_VISITS} />
+          <Box sx={chartBodySx}>
+            <BarChart title="النشاط الأسبوعي" labels={WEEK_LABELS} values={WEEK_VISITS} />
+          </Box>
         </Box>
-        <Box sx={cardSx}>
+        <Box sx={chartCardSx}>
           <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>
             تطوّر الزيارات
           </Typography>
-          <LineChart title="تطور الزيارات" labels={WEEK_LABELS} values={TREND_VISITS} />
+          <Box sx={chartBodySx}>
+            <LineChart title="تطور الزيارات" labels={WEEK_LABELS} values={TREND_VISITS} />
+          </Box>
         </Box>
       </Box>
 

@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { Avatar, Box, Breadcrumbs, Button, Link, TextField, Typography } from "@mui/material";
+import { Alert, Avatar, Box, Breadcrumbs, Button, Link, Snackbar, TextField, Typography } from "@mui/material";
 import { Link as RouterLink, useNavigate } from "react-router";
 import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
 import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { currentDoctor } from "../../Utils/doctorMock";
 import { BarChart, DonutChart, LineChart } from "../../Components/Doctor/DashboardCharts";
+import { cardSx } from "../../Components/Doctor/doctorStyles";
 import { toArabic } from "../../Utils/format";
 
 const money = (n: number) => `${n.toLocaleString("ar-EG")} ر.س`;
@@ -38,14 +39,6 @@ const WEEK_LABELS = ["الثلاثاء", "الأربعاء", "الخميس", "ا
 const WEEK_VISITS = [4, 7, 5, 10, 7, 11, 8];
 const TREND_VISITS = [3, 5, 4, 8, 6, 9, 12];
 
-const cardSx = {
-  p: 3,
-  borderRadius: 4,
-  bgcolor: "background.paper",
-  border: "1px solid",
-  borderColor: "divider",
-} as const;
-
 const toMinutes = (time: string) => {
   const [h, m] = time.split(":").map(Number);
   return h * 60 + m;
@@ -54,6 +47,7 @@ const toMinutes = (time: string) => {
 function DoctorDashboardPage() {
   const navigate = useNavigate();
   const [available, setAvailable] = useState(true);
+  const [toast, setToast] = useState<string | null>(null);
   const [from, setFrom] = useState("09:00");
   const [to, setTo] = useState("14:00");
 
@@ -74,7 +68,7 @@ function DoctorDashboardPage() {
       <Typography sx={{ color: "text.secondary", mb: 3 }}>نظرة واضحة على يومك المهني</Typography>
 
       {/* Doctor profile */}
-      <Box sx={{ ...cardSx, mb: 3, display: "flex", alignItems: "center", gap: 3 }}>
+      <Box sx={{ ...cardSx, mb: 2, display: "flex", alignItems: "center", gap: 3 }}>
         <Avatar
           variant="rounded"
           src={currentDoctor.photo}
@@ -97,8 +91,8 @@ function DoctorDashboardPage() {
       {/* Welcome banner with availability toggle */}
       <Box
         sx={{
-          mb: 3,
-          p: 3,
+          mb: 2,
+          p: 2.5,
           borderRadius: 4,
           bgcolor: "primary.dark",
           color: "primary.contrastText",
@@ -120,15 +114,27 @@ function DoctorDashboardPage() {
         <Button
           variant="contained"
           aria-pressed={available}
-          onClick={() => setAvailable((v) => !v)} // TODO: save availability through the API
-          sx={{ minHeight: 56, px: 5, fontWeight: 700, bgcolor: "primary.main", "&:hover": { bgcolor: "primary.main" } }}
+          onClick={() => {
+            const next = !available;
+            setAvailable(next); // TODO: save availability through the API
+            setToast(next ? "تم تفعيل التوافر" : "تم إيقاف التوافر");
+          }}
+          sx={{
+            minHeight: 56,
+            px: 5,
+            fontWeight: 700,
+            bgcolor: "primary.main",
+            "&:hover": { bgcolor: "primary.main" },
+            transition: "box-shadow 150ms, background-color 150ms",
+            "@media (prefers-reduced-motion: reduce)": { transition: "none" },
+          }}
         >
           {available ? "متاحة الآن · إيقاف التوافر" : "غير متاحة · تفعيل التوافر"}
         </Button>
       </Box>
 
       {/* Stat cards */}
-      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(3, 1fr)" }, gap: 3, mb: 3 }}>
+      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(3, 1fr)" }, gap: 2, mb: 2 }}>
         {STATS.map((stat) => (
           <Box key={stat.label} sx={cardSx}>
             <Typography sx={{ color: "text.secondary", mb: 1 }}>{stat.label}</Typography>
@@ -141,7 +147,7 @@ function DoctorDashboardPage() {
       </Box>
 
       {/* Schedule + wallet */}
-      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", lg: "2fr 1fr" }, gap: 3, alignItems: "start", mb: 4 }}>
+      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", lg: "2fr 1fr" }, gap: 2, alignItems: "start", mb: 4 }}>
         {/* Work schedule */}
         <Box sx={cardSx}>
           <Typography variant="h6" sx={{ fontWeight: 700, mb: 1 }}>
@@ -222,7 +228,13 @@ function DoctorDashboardPage() {
             fullWidth
             variant="contained"
             onClick={() => navigate("/doctor/wallet")} // TODO: open the transfer request flow
-            sx={{ minHeight: 52, fontWeight: 700, mb: 3 }}
+            sx={{
+              minHeight: 52,
+              fontWeight: 700,
+              mb: 3,
+              transition: "box-shadow 150ms, background-color 150ms",
+              "@media (prefers-reduced-motion: reduce)": { transition: "none" },
+            }}
           >
             طلب تحويل الرصيد
           </Button>
@@ -242,7 +254,7 @@ function DoctorDashboardPage() {
       <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>
         نظرة على النشاط
       </Typography>
-      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)", md: "repeat(4, 1fr)" }, gap: 3, mb: 3 }}>
+      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)", md: "repeat(4, 1fr)" }, gap: 2, mb: 2 }}>
         {ACTIVITY.map((item) => (
           <Box key={item.label} sx={cardSx}>
             <Box sx={{ color: "#0077B6", mb: 1, display: "flex" }}>{item.icon}</Box>
@@ -256,7 +268,7 @@ function DoctorDashboardPage() {
       </Box>
 
       {/* Charts */}
-      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", lg: "repeat(3, 1fr)" }, gap: 3 }}>
+      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", lg: "repeat(3, 1fr)" }, gap: 2 }}>
         <Box sx={cardSx}>
           <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>
             توزيع الزيارات
@@ -276,6 +288,17 @@ function DoctorDashboardPage() {
           <LineChart title="تطور الزيارات" labels={WEEK_LABELS} values={TREND_VISITS} />
         </Box>
       </Box>
+
+      <Snackbar
+        open={toast !== null}
+        autoHideDuration={3000}
+        onClose={() => setToast(null)}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+      >
+        <Alert severity="success" role="status" variant="filled" sx={{ fontWeight: 700 }}>
+          {toast}
+        </Alert>
+      </Snackbar>
     </Box>
   );
 }

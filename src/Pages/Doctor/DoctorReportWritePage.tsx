@@ -1,20 +1,14 @@
 import { useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Box, Breadcrumbs, Button, Link, TextField, Tooltip, Typography } from "@mui/material";
+import { Alert, Box, Breadcrumbs, Button, Link, Snackbar, TextField, Tooltip, Typography } from "@mui/material";
 import { Link as RouterLink, useLocation, useNavigate, useParams } from "react-router";
 import { emptyReport, reportSchema } from "../../Utils/reportSchemas";
 import type { ReportForm } from "../../Utils/reportSchemas"
 import { visitDetails } from "../../Utils/doctorRequestsMock";
+import { cardSx, secondaryButtonSx } from "../../Components/Doctor/doctorStyles";
+import StatusBadge from "../../Components/Doctor/StatusBadge";
 import { toArabic } from "../../Utils/format";
-
-const cardSx = {
-  p: 3,
-  borderRadius: 4,
-  bgcolor: "background.paper",
-  border: "1px solid",
-  borderColor: "divider",
-} as const;
 
 const CLINICAL_HINT = "أكمل البيانات السريرية وراجعها قبل اعتماد التقرير.";
 const VITAL_HINT = "قيمة رقمية بالوحدة الموضحة؛ أكّد القيم غير المعتادة.";
@@ -37,6 +31,7 @@ function DoctorReportWritePage() {
   const returned = (location.state as { report?: ReportForm } | null)?.report;
   const [draftSaved, setDraftSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
 
   const {
     register,
@@ -60,6 +55,7 @@ function DoctorReportWritePage() {
     void getValues();
     setDraftSaved(true);
     setError(null);
+    setToast("تم حفظ المسودة");
   };
 
   const onInvalid = () => setError("راجع الحقول المحددة بالأحمر قبل المتابعة.");
@@ -78,27 +74,17 @@ function DoctorReportWritePage() {
       </Typography>
       <Typography sx={{ color: "text.secondary", mb: 3 }}>وثّق الزيارة وخطة العلاج والمتابعة</Typography>
 
-      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", lg: "2fr 1fr" }, gap: 3, alignItems: "start" }}>
+      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", lg: "2fr 1fr" }, gap: 2, alignItems: "start" }}>
         {/* Report form */}
         <Box component="form" noValidate onSubmit={handleSubmit(onSubmit, onInvalid)} sx={cardSx}>
           <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>
             تقرير الزيارة #{toArabic(id ?? visit.id)}
           </Typography>
 
-          <Box
-            role="status"
-            sx={{
-              mb: 3,
-              py: 1,
-              px: 2,
-              borderRadius: 5,
-              textAlign: "center",
-              fontSize: 13,
-              bgcolor: draftSaved ? "#D2F7E2" : "#FFEBD2",
-              color: draftSaved ? "primary.main" : "#B45309",
-            }}
-          >
-            {draftSaved ? "مسودة محفوظة" : "مسودة غير محفوظة"}
+          <Box role="status" sx={{ mb: 3, textAlign: "center" }}>
+            <StatusBadge tone={draftSaved ? "success" : "warning"}>
+              {draftSaved ? "مسودة محفوظة" : "مسودة غير محفوظة"}
+            </StatusBadge>
           </Box>
 
           <Typography sx={{ fontWeight: 700, mb: 1.5 }}>العلامات الحيوية</Typography>
@@ -162,7 +148,12 @@ function DoctorReportWritePage() {
           <Button
             type="button"
             onClick={() => append({ name: "", dosage: "" })}
-            sx={{ fontWeight: 700, mb: 3 }}
+            sx={{
+              fontWeight: 700,
+              mb: 3,
+              transition: "box-shadow 150ms, background-color 150ms",
+              "@media (prefers-reduced-motion: reduce)": { transition: "none" },
+            }}
           >
             + إضافة دواء آخر
           </Button>
@@ -205,29 +196,26 @@ function DoctorReportWritePage() {
           )}
 
           <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "2fr 1fr" }, gap: 2 }}>
-            <Button type="submit" variant="contained" sx={{ minHeight: 52, fontWeight: 700 }}>
-              اعتماد التقرير وإنهاء الزيارة
-            </Button>
             <Button
-              type="button"
+              type="submit"
               variant="contained"
-              onClick={handleSaveDraft}
               sx={{
                 minHeight: 52,
                 fontWeight: 700,
-                bgcolor: "primary.light",
-                color: "primary.dark",
-                boxShadow: "none",
-                "&:hover": { bgcolor: "primary.light", boxShadow: "none" },
+                transition: "box-shadow 150ms, background-color 150ms",
+                "@media (prefers-reduced-motion: reduce)": { transition: "none" },
               }}
             >
+              اعتماد التقرير وإنهاء الزيارة
+            </Button>
+            <Button type="button" variant="contained" onClick={handleSaveDraft} sx={secondaryButtonSx}>
               حفظ المسودة
             </Button>
           </Box>
         </Box>
 
         {/* Side cards */}
-        <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
+        <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
           <Box sx={cardSx}>
             <Typography variant="h5" sx={{ fontWeight: 700, mb: 1 }}>
               {visit.patient}
@@ -245,7 +233,17 @@ function DoctorReportWritePage() {
             {/* TODO: enable once the full health information request page is built */}
             <Tooltip title="ستتوفر هذه الميزة قريبًا">
               <span>
-                <Button fullWidth variant="contained" disabled sx={{ fontWeight: 700, mb: 2 }}>
+                <Button
+                  fullWidth
+                  variant="contained"
+                  disabled
+                  sx={{
+                    fontWeight: 700,
+                    mb: 2,
+                    transition: "box-shadow 150ms, background-color 150ms",
+                    "@media (prefers-reduced-motion: reduce)": { transition: "none" },
+                  }}
+                >
                   طلب المعلومات الكاملة للمريض
                 </Button>
               </span>
@@ -270,6 +268,17 @@ function DoctorReportWritePage() {
           </Box>
         </Box>
       </Box>
+
+      <Snackbar
+        open={toast !== null}
+        autoHideDuration={3000}
+        onClose={() => setToast(null)}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+      >
+        <Alert severity="success" role="status" variant="filled" sx={{ fontWeight: 700 }}>
+          {toast}
+        </Alert>
+      </Snackbar>
     </Box>
   );
 }

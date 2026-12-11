@@ -4,14 +4,8 @@ import { useNavigate } from "react-router";
 import { REPORT_STATUS_LABEL, medicalReports } from "../../Utils/doctorReportsMock";
 import type { ReportStatus } from "../../Utils/doctorReportsMock";
 import { currentDoctor } from "../../Utils/doctorMock";
-
-const cardSx = {
-  p: 3,
-  borderRadius: 4,
-  bgcolor: "background.paper",
-  border: "1px solid",
-  borderColor: "divider",
-} as const;
+import { cardSx, secondaryButtonSx } from "../../Components/Doctor/doctorStyles";
+import StatusBadge from "../../Components/Doctor/StatusBadge";
 
 const formatDate = (iso: string) =>
   new Date(`${iso}T00:00:00`).toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" });
@@ -46,7 +40,7 @@ function DoctorReportsPage() {
       </Typography>
 
       {/* Filters */}
-      <Box sx={{ ...cardSx, mb: 3, display: "grid", gridTemplateColumns: { xs: "1fr", md: "repeat(3, 1fr)" }, gap: 2 }}>
+      <Box sx={{ ...cardSx, mb: 2, display: "grid", gridTemplateColumns: { xs: "1fr", md: "repeat(3, 1fr)" }, gap: 2 }}>
         <TextField
           label="بحث عن مريض أو تقرير"
           placeholder="الاسم أو رقم الملف"
@@ -87,7 +81,7 @@ function DoctorReportsPage() {
       </Box>
 
       {/* Reports */}
-      <Box sx={{ display: "flex", flexDirection: "column", gap: 3, mb: 3 }}>
+      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" }, gap: 2, mb: 2 }}>
         {visible.length === 0 && (
           <Box sx={{ ...cardSx, textAlign: "center", color: "text.secondary" }}>لا توجد تقارير مطابقة للبحث.</Box>
         )}
@@ -99,13 +93,15 @@ function DoctorReportsPage() {
             <Typography sx={{ mb: 2 }}>
               تاريخ الزيارة: {formatDate(r.visitDate)} | التشخيص: {r.diagnosis}
             </Typography>
-            <Typography sx={{ fontWeight: 700, mb: 2 }}>{REPORT_STATUS_LABEL[r.status]}</Typography>
+            <StatusBadge tone={r.status === "approved" ? "success" : "warning"} sx={{ mb: 2 }}>
+              {REPORT_STATUS_LABEL[r.status]}
+            </StatusBadge>
             <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, gap: 2 }}>
               {r.status === "review" ? (
                 <Button
                   variant="contained"
                   onClick={() => navigate(`/doctor/requests/${r.visitId}/report`)}
-                  sx={secondarySx}
+                  sx={secondaryButtonSx}
                 >
                   استكمال التقرير
                 </Button>
@@ -113,13 +109,22 @@ function DoctorReportsPage() {
                 // TODO: add a dated correction note instead of silently editing an approved report
                 <Tooltip title="تُضاف ملاحظة تصحيح مؤرخة؛ تتوفر قريبًا">
                   <span>
-                    <Button variant="contained" disabled fullWidth sx={secondarySx}>
+                    <Button variant="contained" disabled fullWidth sx={secondaryButtonSx}>
                       تعديل التقرير
                     </Button>
                   </span>
                 </Tooltip>
               )}
-              <Button variant="contained" onClick={() => navigate(`/doctor/reports/${r.id}`)} sx={{ minHeight: 52, fontWeight: 700 }}>
+              <Button
+                variant="contained"
+                onClick={() => navigate(`/doctor/reports/${r.id}`)}
+                sx={{
+                  minHeight: 52,
+                  fontWeight: 700,
+                  transition: "box-shadow 150ms, background-color 150ms",
+                  "@media (prefers-reduced-motion: reduce)": { transition: "none" },
+                }}
+              >
                 عرض التقرير
               </Button>
             </Box>
@@ -127,20 +132,11 @@ function DoctorReportsPage() {
         ))}
       </Box>
 
-      <Button fullWidth variant="contained" onClick={() => navigate("/doctor/dashboard")} sx={{ ...secondarySx, mb: 2 }}>
+      <Button fullWidth variant="contained" onClick={() => navigate("/doctor/dashboard")} sx={{ ...secondaryButtonSx, mb: 2 }}>
         العودة إلى لوحة الطبيب
       </Button>
     </Box>
   );
 }
-
-const secondarySx = {
-  minHeight: 52,
-  fontWeight: 700,
-  bgcolor: "primary.light",
-  color: "primary.dark",
-  boxShadow: "none",
-  "&:hover": { bgcolor: "primary.light", boxShadow: "none" },
-} as const;
 
 export default DoctorReportsPage;

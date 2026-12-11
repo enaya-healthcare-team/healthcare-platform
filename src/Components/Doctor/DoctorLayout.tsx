@@ -49,7 +49,10 @@ function DoctorLayout() {
       <Box sx={{ display: "flex", flex: 1, minHeight: 0 }}>
         <DoctorSidebar />
 
-        <Box component="main" sx={{ flex: 1, minWidth: 0, p: 4, display: "flex", flexDirection: "column" }}>
+        <Box
+          component="main"
+          sx={{ flex: 1, minWidth: 0, width: "100%", maxWidth: 1100, mx: "auto", p: 4, display: "flex", flexDirection: "column" }}
+        >
           <Box sx={{ flex: 1 }}>
             <Outlet />
           </Box>

@@ -1,30 +1,14 @@
 import { Box, Button, Tooltip, Typography } from "@mui/material";
 import { useNavigate, useParams } from "react-router";
 import { REPORT_STATUS_LABEL, medicalReports } from "../../Utils/doctorReportsMock";
-
-const cardSx = {
-  p: 3,
-  borderRadius: 4,
-  bgcolor: "background.paper",
-  border: "1px solid",
-  borderColor: "divider",
-} as const;
-
-const secondarySx = {
-  minHeight: 52,
-  fontWeight: 700,
-  bgcolor: "primary.light",
-  color: "primary.dark",
-  boxShadow: "none",
-  "&:hover": { bgcolor: "primary.light", boxShadow: "none" },
-} as const;
+import { cardSx, secondaryButtonSx } from "../../Components/Doctor/doctorStyles";
 
 const formatDate = (iso: string) =>
   new Date(`${iso}T00:00:00`).toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" });
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <Box component="section" sx={{ ...cardSx, mb: 3 }}>
+    <Box component="section" sx={{ ...cardSx }}>
       <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>
         {title}
       </Typography>
@@ -46,7 +30,7 @@ function DoctorReportDetailsPage() {
           التقرير غير موجود
         </Typography>
         <Typography sx={{ color: "text.secondary", mb: 3 }}>قد يكون الرابط قديمًا أو أن التقرير لم يعد متاحًا.</Typography>
-        <Button variant="contained" onClick={() => navigate("/doctor/reports")} sx={secondarySx}>
+        <Button variant="contained" onClick={() => navigate("/doctor/reports")} sx={secondaryButtonSx}>
           العودة للسجل
         </Button>
       </Box>
@@ -59,7 +43,7 @@ function DoctorReportDetailsPage() {
         تفاصيل التقرير الطبي
       </Typography>
 
-      <Box sx={{ ...cardSx, mb: 3 }}>
+      <Box sx={{ ...cardSx, mb: 2 }}>
         <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>
           تقرير زيارة المريض: {report.patient}
         </Typography>
@@ -77,45 +61,59 @@ function DoctorReportDetailsPage() {
         {/* TODO: enable once the full health information request page is built */}
         <Tooltip title="ستتوفر هذه الميزة قريبًا">
           <span>
-            <Button fullWidth variant="contained" disabled sx={{ minHeight: 52, fontWeight: 700 }}>
+            <Button
+              fullWidth
+              variant="contained"
+              disabled
+              sx={{
+                minHeight: 52,
+                fontWeight: 700,
+                transition: "box-shadow 150ms, background-color 150ms",
+                "@media (prefers-reduced-motion: reduce)": { transition: "none" },
+              }}
+            >
               طلب المعلومات الصحية الكاملة للمريض
             </Button>
           </span>
         </Tooltip>
       </Box>
 
-      <Section title="التشخيص الطبي">
-        <Typography>{report.diagnosisDetails}</Typography>
-      </Section>
+      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" }, gap: 2, mb: 2 }}>
+        <Section title="الأعراض والشكوى">
+          <Box component="ul" sx={{ m: 0, p: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 1.5 }}>
+            {report.symptoms.map((s) => (
+              <li key={s}>- {s}</li>
+            ))}
+          </Box>
+        </Section>
 
-      <Section title="الأعراض والشكوى">
-        <Box component="ul" sx={{ m: 0, p: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 1.5 }}>
-          {report.symptoms.map((s) => (
-            <li key={s}>- {s}</li>
-          ))}
-        </Box>
-      </Section>
+        <Section title="الأدوية الموصى بها">
+          <Box component="ul" sx={{ m: 0, p: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 1.5 }}>
+            {report.medications.map((m) => (
+              <li key={m}>{m}</li>
+            ))}
+          </Box>
+        </Section>
+      </Box>
 
-      <Section title="الأدوية الموصى بها">
-        <Box component="ul" sx={{ m: 0, p: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 1.5 }}>
-          {report.medications.map((m) => (
-            <li key={m}>{m}</li>
-          ))}
-        </Box>
-      </Section>
+      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" }, gap: 2, mb: 2 }}>
+        <Section title="التشخيص الطبي">
+          <Typography>{report.diagnosisDetails}</Typography>
+        </Section>
 
-      <Section title="الإرشادات الطبية">
-        <Typography>{report.instructions}</Typography>
-      </Section>
+        <Section title="الإرشادات الطبية">
+          <Typography>{report.instructions}</Typography>
+        </Section>
+      </Box>
 
       <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(3, 1fr)" }, gap: 2, mb: 2 }}>
-        <Button variant="contained" onClick={() => navigate("/doctor/reports")} sx={secondarySx}>
+        <Button variant="contained" onClick={() => navigate("/doctor/reports")} sx={secondaryButtonSx}>
           العودة للسجل
         </Button>
         {/* TODO: add a dated correction note instead of silently editing an approved report */}
         <Tooltip title="تُضاف ملاحظة تصحيح مؤرخة؛ تتوفر قريبًا">
           <span>
-            <Button fullWidth variant="contained" disabled sx={secondarySx}>
+            <Button fullWidth variant="contained" disabled sx={secondaryButtonSx}>
               تعديل التقرير
             </Button>
           </span>
@@ -123,7 +121,17 @@ function DoctorReportDetailsPage() {
         {/* TODO: generate and download the PDF report */}
         <Tooltip title="تتوفر قريبًا">
           <span>
-            <Button fullWidth variant="contained" disabled sx={{ minHeight: 52, fontWeight: 700 }}>
+            <Button
+              fullWidth
+              variant="contained"
+              disabled
+              sx={{
+                minHeight: 52,
+                fontWeight: 700,
+                transition: "box-shadow 150ms, background-color 150ms",
+                "@media (prefers-reduced-motion: reduce)": { transition: "none" },
+              }}
+            >
               تحميل التقرير PDF
             </Button>
           </span>

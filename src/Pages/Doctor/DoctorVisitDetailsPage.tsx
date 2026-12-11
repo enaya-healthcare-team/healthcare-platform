@@ -3,14 +3,7 @@ import { Box, Breadcrumbs, Button, Link, TextField, Typography } from "@mui/mate
 import { Link as RouterLink, useNavigate, useParams } from "react-router";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { visitDetails } from "../../Utils/doctorRequestsMock";
-
-const cardSx = {
-  p: 3,
-  borderRadius: 4,
-  bgcolor: "background.paper",
-  border: "1px solid",
-  borderColor: "divider",
-} as const;
+import { cardSx, secondaryButtonSx } from "../../Components/Doctor/doctorStyles";
 
 const MAX_MESSAGE = 2000;
 
@@ -118,7 +111,7 @@ function DoctorVisitDetailsPage() {
         sx={{
           display: "grid",
           gridTemplateColumns: { xs: "1fr", lg: "repeat(3, 1fr)" },
-          gap: 3,
+          gap: 2,
           alignItems: "start",
         }}
       >
@@ -203,7 +196,18 @@ function DoctorVisitDetailsPage() {
               }}
               helperText={`اكتب رسالة واضحة، بحد أقصى ${toArabicDigits(MAX_MESSAGE)} حرف.`}
             />
-            <Button variant="contained" onClick={handleSend} disabled={!draft.trim()} sx={{ minHeight: 40, px: 3, fontWeight: 700 }}>
+            <Button
+              variant="contained"
+              onClick={handleSend}
+              disabled={!draft.trim()}
+              sx={{
+                minHeight: 40,
+                px: 3,
+                fontWeight: 700,
+                transition: "box-shadow 150ms, background-color 150ms",
+                "@media (prefers-reduced-motion: reduce)": { transition: "none" },
+              }}
+            >
               إرسال
             </Button>
           </Box>
@@ -219,7 +223,12 @@ function DoctorVisitDetailsPage() {
               variant="contained"
               disabled={arrived}
               onClick={() => setArrived(true)} // TODO: notify the patient through the API
-              sx={{ minHeight: 52, fontWeight: 700 }}
+              sx={{
+                minHeight: 52,
+                fontWeight: 700,
+                transition: "box-shadow 150ms, background-color 150ms",
+                "@media (prefers-reduced-motion: reduce)": { transition: "none" },
+              }}
             >
               {arrived ? "تم تأكيد الوصول" : "تأكيد الوصول"}
             </Button>
@@ -227,14 +236,7 @@ function DoctorVisitDetailsPage() {
               variant="contained"
               disabled={!arrived}
               onClick={() => navigate(`/doctor/requests/${id}/report`)}
-              sx={{
-                minHeight: 52,
-                fontWeight: 700,
-                bgcolor: "primary.light",
-                color: "primary.dark",
-                boxShadow: "none",
-                "&:hover": { bgcolor: "primary.light", boxShadow: "none" },
-              }}
+              sx={secondaryButtonSx}
             >
               كتابة التقرير الطبي
             </Button>

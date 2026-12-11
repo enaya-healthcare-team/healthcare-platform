@@ -9,14 +9,16 @@ import {
   initialRequests,
 } from "../../Utils/doctorRequestsMock";
 import type { DoctorRequest, RequestStatus } from "../../Utils/doctorRequestsMock";
+import { cardSx } from "../../Components/Doctor/doctorStyles";
+import StatusBadge from "../../Components/Doctor/StatusBadge";
+import type { StatusTone } from "../../Components/Doctor/StatusBadge";
 
-const cardSx = {
-  p: 3,
-  borderRadius: 4,
-  bgcolor: "background.paper",
-  border: "1px solid",
-  borderColor: "divider",
-} as const;
+const statusTone = (status: RequestStatus): StatusTone => {
+  if (status === "completed") return "success";
+  if (status === "rejected") return "danger";
+  if (status === "expired") return "neutral";
+  return "warning";
+};
 
 const toArabicDigits = (value: string | number) =>
   String(value).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
@@ -113,7 +115,7 @@ function DoctorRequestsPage() {
           sx={{
             ...cardSx,
             bgcolor: "primary.light",
-            mb: 3,
+            mb: 2,
             display: "flex",
             flexDirection: "column",
             gap: 2,
@@ -144,13 +146,46 @@ function DoctorRequestsPage() {
 
           {shownState === "pending" ? (
             <Box sx={{ display: "flex", alignItems: "center", gap: 2, flexWrap: "wrap" }}>
-              <Button variant="contained" onClick={() => setSeconds(0)} sx={{ minHeight: 56, px: 4, flex: "1 1 180px", fontWeight: 700 }}>
+              <Button
+                variant="contained"
+                onClick={() => setSeconds(0)}
+                sx={{
+                  minHeight: 56,
+                  px: 4,
+                  flex: "1 1 180px",
+                  fontWeight: 700,
+                  transition: "box-shadow 150ms, background-color 150ms",
+                  "@media (prefers-reduced-motion: reduce)": { transition: "none" },
+                }}
+              >
                 محاكاة انتهاء المهلة
               </Button>
-              <Button variant="contained" onClick={handleAccept} sx={{ minHeight: 56, px: 4, flex: "1 1 180px", fontWeight: 700 }}>
+              <Button
+                variant="contained"
+                onClick={handleAccept}
+                sx={{
+                  minHeight: 56,
+                  px: 4,
+                  flex: "1 1 180px",
+                  fontWeight: 700,
+                  transition: "box-shadow 150ms, background-color 150ms",
+                  "@media (prefers-reduced-motion: reduce)": { transition: "none" },
+                }}
+              >
                 مراجعة وقبول
               </Button>
-              <Button variant="contained" onClick={handleReject} sx={{ minHeight: 56, px: 4, flex: "1 1 180px", fontWeight: 700 }}>
+              <Button
+                variant="contained"
+                onClick={handleReject}
+                sx={{
+                  minHeight: 56,
+                  px: 4,
+                  flex: "1 1 180px",
+                  fontWeight: 700,
+                  transition: "box-shadow 150ms, background-color 150ms",
+                  "@media (prefers-reduced-motion: reduce)": { transition: "none" },
+                }}
+              >
                 رفض الطلب
               </Button>
               <Typography variant="caption" sx={{ color: "text.secondary", flex: "1 1 200px" }}>
@@ -159,7 +194,17 @@ function DoctorRequestsPage() {
             </Box>
           ) : (
             <Box sx={{ display: "flex", alignItems: "center", gap: 2, flexWrap: "wrap" }}>
-              <Button variant="contained" onClick={handleBackToRequests} sx={{ minHeight: 56, px: 5, fontWeight: 700 }}>
+              <Button
+                variant="contained"
+                onClick={handleBackToRequests}
+                sx={{
+                  minHeight: 56,
+                  px: 5,
+                  fontWeight: 700,
+                  transition: "box-shadow 150ms, background-color 150ms",
+                  "@media (prefers-reduced-motion: reduce)": { transition: "none" },
+                }}
+              >
                 العودة إلى الطلبات
               </Button>
               <Typography variant="caption" sx={{ color: "text.secondary", flex: "1 1 240px" }}>
@@ -197,6 +242,8 @@ function DoctorRequestsPage() {
               "& th, & td": { textAlign: "start", py: 2, paddingInlineEnd: 2, fontSize: 14 },
               "& th": { color: "text.secondary", fontWeight: 500, borderBottom: "2px solid", borderColor: "divider" },
               "& td": { borderBottom: "1px solid", borderColor: "divider" },
+              "& tbody tr": { transition: "background-color 150ms" },
+              "& tbody tr:hover": { backgroundColor: "action.hover" },
               "& tbody tr:last-of-type td": { borderBottom: 0 },
             }}
           >
@@ -226,7 +273,9 @@ function DoctorRequestsPage() {
                       </td>
                       <td>{r.service}</td>
                       <td>{r.amount === null ? "–" : `${toArabicDigits(r.amount)} ر.س`}</td>
-                      <td>{STATUS_LABEL[r.status]}</td>
+                      <td>
+                        <StatusBadge tone={statusTone(r.status)}>{STATUS_LABEL[r.status]}</StatusBadge>
+                      </td>
                       <td>
                         <Link component={RouterLink} to={action.to} underline="hover" sx={{ fontWeight: 700 }}>
                           {action.label}

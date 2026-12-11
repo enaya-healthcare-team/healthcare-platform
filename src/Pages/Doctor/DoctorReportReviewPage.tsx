@@ -2,15 +2,8 @@ import { Box, Button, Typography } from "@mui/material";
 import { Navigate, useLocation, useNavigate, useParams } from "react-router";
 import { visitDetails } from "../../Utils/doctorRequestsMock";
 import type { ReportForm } from "../../Utils/reportSchemas";
+import { cardSx, secondaryButtonSx } from "../../Components/Doctor/doctorStyles";
 import { toArabic } from "../../Utils/format";
-
-const cardSx = {
-  p: 3,
-  borderRadius: 4,
-  bgcolor: "background.paper",
-  border: "1px solid",
-  borderColor: "divider",
-} as const;
 
 function DoctorReportReviewPage() {
   const navigate = useNavigate();
@@ -73,13 +66,22 @@ function DoctorReportReviewPage() {
         </Typography>
 
         <Box sx={{ display: "flex", flexDirection: "column", gap: 2, mb: 2 }}>
-          <Button variant="contained" onClick={handleApprove} sx={{ minHeight: 52, fontWeight: 700 }}>
+          <Button
+            variant="contained"
+            onClick={handleApprove}
+            sx={{
+              minHeight: 52,
+              fontWeight: 700,
+              transition: "box-shadow 150ms, background-color 150ms",
+              "@media (prefers-reduced-motion: reduce)": { transition: "none" },
+            }}
+          >
             اعتماد التقرير المكتمل
           </Button>
           <Button
             variant="contained"
             onClick={() => navigate(`/doctor/requests/${id}/report`, { state: { report } })}
-            sx={{ minHeight: 52, fontWeight: 700, bgcolor: "primary.light", color: "primary.dark", boxShadow: "none", "&:hover": { bgcolor: "primary.light", boxShadow: "none" } }}
+            sx={secondaryButtonSx}
           >
             العودة لاستكمال التقرير
           </Button>

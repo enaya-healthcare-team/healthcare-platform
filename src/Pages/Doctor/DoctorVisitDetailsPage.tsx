@@ -3,14 +3,7 @@ import { Box, Breadcrumbs, Button, Link, TextField, Typography } from "@mui/mate
 import { Link as RouterLink, useNavigate, useParams } from "react-router";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { visitDetails } from "../../Utils/doctorRequestsMock";
-
-const cardSx = {
-  p: 3,
-  borderRadius: 4,
-  bgcolor: "background.paper",
-  border: "1px solid",
-  borderColor: "divider",
-} as const;
+import { cardSx, secondaryButtonSx } from "../../Components/Doctor/doctorStyles";
 
 const MAX_MESSAGE = 2000;
 
@@ -25,7 +18,7 @@ interface ChatMessage {
 // Illustrative map only. TODO: replace with a real map and live GPS route
 function RouteMap({ etaMinutes }: { etaMinutes: number }) {
   return (
-    <Box sx={{ position: "relative", borderRadius: 4, overflow: "hidden", bgcolor: "#D2F7E2", minHeight: 360, height: "100%" }}>
+    <Box sx={{ position: "relative", borderRadius: "12px", overflow: "hidden", bgcolor: "#D2F7E2", minHeight: 360, height: "100%" }}>
       <Box
         component="svg"
         viewBox="0 0 830 360"
@@ -58,7 +51,7 @@ function RouteMap({ etaMinutes }: { etaMinutes: number }) {
           insetInlineEnd: 16,
           px: 2,
           py: 0.5,
-          borderRadius: 5,
+          borderRadius: "999px",
           bgcolor: "primary.light",
           fontSize: 12,
           fontWeight: 700,
@@ -118,7 +111,7 @@ function DoctorVisitDetailsPage() {
         sx={{
           display: "grid",
           gridTemplateColumns: { xs: "1fr", lg: "repeat(3, 1fr)" },
-          gap: 3,
+          gap: 2,
           alignItems: "start",
         }}
       >
@@ -129,7 +122,7 @@ function DoctorVisitDetailsPage() {
 
         {/* Patient card */}
         <Box sx={cardSx}>
-          <Box sx={{ display: "inline-block", px: 2, py: 0.5, mb: 2, borderRadius: 5, bgcolor: "primary.light", fontSize: 12, color: "primary.main", fontWeight: 700 }}>
+          <Box sx={{ display: "inline-block", px: 2, py: 0.5, mb: 2, borderRadius: "999px", bgcolor: "primary.light", fontSize: 12, color: "primary.main", fontWeight: 700 }}>
             طلب #{toArabicDigits(visit.id)} • مؤكد
           </Box>
           <Typography variant="h5" sx={{ fontWeight: 700, mb: 1 }}>
@@ -177,7 +170,7 @@ function DoctorVisitDetailsPage() {
                 sx={{
                   alignSelf: m.from === "doctor" ? "stretch" : "stretch",
                   p: 2,
-                  borderRadius: 3,
+                  borderRadius: "12px",
                   bgcolor: m.from === "doctor" ? "primary.main" : "primary.light",
                   color: m.from === "doctor" ? "primary.contrastText" : "text.primary",
                   fontSize: 14,
@@ -203,7 +196,15 @@ function DoctorVisitDetailsPage() {
               }}
               helperText={`اكتب رسالة واضحة، بحد أقصى ${toArabicDigits(MAX_MESSAGE)} حرف.`}
             />
-            <Button variant="contained" onClick={handleSend} disabled={!draft.trim()} sx={{ minHeight: 40, px: 3, fontWeight: 700 }}>
+            <Button
+              variant="contained"
+              onClick={handleSend}
+              disabled={!draft.trim()}
+              sx={{
+                height: 40,
+                px: 3,
+              }}
+            >
               إرسال
             </Button>
           </Box>
@@ -219,7 +220,9 @@ function DoctorVisitDetailsPage() {
               variant="contained"
               disabled={arrived}
               onClick={() => setArrived(true)} // TODO: notify the patient through the API
-              sx={{ minHeight: 52, fontWeight: 700 }}
+              sx={{
+                height: 44,
+              }}
             >
               {arrived ? "تم تأكيد الوصول" : "تأكيد الوصول"}
             </Button>
@@ -227,14 +230,7 @@ function DoctorVisitDetailsPage() {
               variant="contained"
               disabled={!arrived}
               onClick={() => navigate(`/doctor/requests/${id}/report`)}
-              sx={{
-                minHeight: 52,
-                fontWeight: 700,
-                bgcolor: "primary.light",
-                color: "primary.dark",
-                boxShadow: "none",
-                "&:hover": { bgcolor: "primary.light", boxShadow: "none" },
-              }}
+              sx={secondaryButtonSx}
             >
               كتابة التقرير الطبي
             </Button>

@@ -1,20 +1,24 @@
 import { useState } from "react";
-import { Avatar, Box, Breadcrumbs, Button, Link, TextField, Typography } from "@mui/material";
+import { Alert, Avatar, Box, Breadcrumbs, Button, Link, Snackbar, TextField, Typography } from "@mui/material";
 import { Link as RouterLink, useNavigate } from "react-router";
 import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
 import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
+import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
+import TrendingUpOutlinedIcon from "@mui/icons-material/TrendingUpOutlined";
+import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { currentDoctor } from "../../Utils/doctorMock";
 import { BarChart, DonutChart, LineChart } from "../../Components/Doctor/DashboardCharts";
+import { cardSx } from "../../Components/Doctor/doctorStyles";
 import { toArabic } from "../../Utils/format";
 
 const money = (n: number) => `${n.toLocaleString("ar-EG")} ر.س`;
 
 // TODO: replace all the mock figures below with real values from the API
 const STATS = [
-  { label: "أرباح اليوم", value: money(675), note: "٣ زيارات مكتملة" },
-  { label: "صافي أرباح الشهر", value: money(10800), note: "٤٨ زيارة مكتملة" },
-  { label: "رصيد المحفظة", value: money(5400), note: "متاح للتحويل" },
+  { label: "أرباح اليوم", value: money(675), note: "٣ زيارات مكتملة", icon: <PaymentsOutlinedIcon /> },
+  { label: "صافي أرباح الشهر", value: money(10800), note: "٤٨ زيارة مكتملة", icon: <TrendingUpOutlinedIcon /> },
+  { label: "رصيد المحفظة", value: money(5400), note: "متاح للتحويل", icon: <AccountBalanceWalletOutlinedIcon /> },
 ];
 
 const WALLET = { visits: 12000, commissionRate: 10, commission: 1200, net: 10800 };
@@ -38,14 +42,6 @@ const WEEK_LABELS = ["الثلاثاء", "الأربعاء", "الخميس", "ا
 const WEEK_VISITS = [4, 7, 5, 10, 7, 11, 8];
 const TREND_VISITS = [3, 5, 4, 8, 6, 9, 12];
 
-const cardSx = {
-  p: 3,
-  borderRadius: 4,
-  bgcolor: "background.paper",
-  border: "1px solid",
-  borderColor: "divider",
-} as const;
-
 const toMinutes = (time: string) => {
   const [h, m] = time.split(":").map(Number);
   return h * 60 + m;
@@ -54,6 +50,7 @@ const toMinutes = (time: string) => {
 function DoctorDashboardPage() {
   const navigate = useNavigate();
   const [available, setAvailable] = useState(true);
+  const [toast, setToast] = useState<string | null>(null);
   const [from, setFrom] = useState("09:00");
   const [to, setTo] = useState("14:00");
 
@@ -74,12 +71,12 @@ function DoctorDashboardPage() {
       <Typography sx={{ color: "text.secondary", mb: 3 }}>نظرة واضحة على يومك المهني</Typography>
 
       {/* Doctor profile */}
-      <Box sx={{ ...cardSx, mb: 3, display: "flex", alignItems: "center", gap: 3 }}>
+      <Box sx={{ ...cardSx, mb: 2, display: "flex", alignItems: "center", gap: 3 }}>
         <Avatar
           variant="rounded"
           src={currentDoctor.photo}
           alt={currentDoctor.name}
-          sx={{ width: 108, height: 108, borderRadius: 3 }}
+          sx={{ width: 108, height: 108, borderRadius: "12px" }}
         />
         <Box>
           <Typography variant="h6" sx={{ fontWeight: 700, mb: 0.5 }}>
@@ -97,11 +94,11 @@ function DoctorDashboardPage() {
       {/* Welcome banner with availability toggle */}
       <Box
         sx={{
-          mb: 3,
-          p: 3,
-          borderRadius: 4,
-          bgcolor: "primary.dark",
-          color: "primary.contrastText",
+          mb: 2,
+          p: "20px",
+          borderRadius: "12px",
+          bgcolor: "#0F241E",
+          color: "#FFFFFF",
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
@@ -120,19 +117,48 @@ function DoctorDashboardPage() {
         <Button
           variant="contained"
           aria-pressed={available}
-          onClick={() => setAvailable((v) => !v)} // TODO: save availability through the API
-          sx={{ minHeight: 56, px: 5, fontWeight: 700, bgcolor: "primary.main", "&:hover": { bgcolor: "primary.main" } }}
+          onClick={() => {
+            const next = !available;
+            setAvailable(next); // TODO: save availability through the API
+            setToast(next ? "تم تفعيل التوافر" : "تم إيقاف التوافر");
+          }}
+          sx={{
+            height: 44,
+            px: "24px",
+            fontWeight: 700,
+            bgcolor: "primary.main",
+            "&:hover": { bgcolor: "primary.main" },
+          }}
         >
           {available ? "متاحة الآن · إيقاف التوافر" : "غير متاحة · تفعيل التوافر"}
         </Button>
       </Box>
 
       {/* Stat cards */}
-      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(3, 1fr)" }, gap: 3, mb: 3 }}>
+      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(3, 1fr)" }, gap: 2, mb: 2 }}>
         {STATS.map((stat) => (
           <Box key={stat.label} sx={cardSx}>
-            <Typography sx={{ color: "text.secondary", mb: 1 }}>{stat.label}</Typography>
-            <Typography sx={{ fontWeight: 700, fontSize: 28, mb: 1 }}>{stat.value}</Typography>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 1.5 }}>
+              <Box
+                sx={{
+                  width: 40,
+                  height: 40,
+                  flexShrink: 0,
+                  borderRadius: "10px",
+                  bgcolor: "#EAF2EF",
+                  color: "#006C4E",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                {stat.icon}
+              </Box>
+              <Typography sx={{ color: "text.secondary" }}>{stat.label}</Typography>
+            </Box>
+            <Typography sx={{ fontWeight: 700, fontSize: 28, mb: 1, fontVariantNumeric: "tabular-nums" }}>
+              {stat.value}
+            </Typography>
             <Typography variant="body2" sx={{ color: "primary.main" }}>
               {stat.note}
             </Typography>
@@ -141,7 +167,7 @@ function DoctorDashboardPage() {
       </Box>
 
       {/* Schedule + wallet */}
-      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", lg: "2fr 1fr" }, gap: 3, alignItems: "start", mb: 4 }}>
+      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", lg: "2fr 1fr" }, gap: 2, alignItems: "start", mb: 4 }}>
         {/* Work schedule */}
         <Box sx={cardSx}>
           <Typography variant="h6" sx={{ fontWeight: 700, mb: 1 }}>
@@ -177,7 +203,7 @@ function DoctorDashboardPage() {
             {CLINIC_BOOKINGS.map((b) => (
               <Box
                 key={b.time}
-                sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 2, p: 2, borderRadius: 3, bgcolor: "primary.light" }}
+                sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 2, p: 2, borderRadius: "10px", bgcolor: "primary.light" }}
               >
                 <Typography sx={{ fontWeight: 700, color: "primary.main" }}>{b.time}</Typography>
                 <Typography>{b.patient}</Typography>
@@ -207,22 +233,25 @@ function DoctorDashboardPage() {
           <Box sx={{ display: "flex", flexDirection: "column", gap: 1, mb: 2 }}>
             <Box sx={{ display: "flex", justifyContent: "space-between" }}>
               <Typography sx={{ color: "text.secondary" }}>إجمالي الكشفيات</Typography>
-              <Typography>{money(WALLET.visits)}</Typography>
+              <Typography sx={{ fontVariantNumeric: "tabular-nums" }}>{money(WALLET.visits)}</Typography>
             </Box>
             <Box sx={{ display: "flex", justifyContent: "space-between" }}>
               <Typography sx={{ color: "text.secondary" }}>عمولة المنصة {toArabic(WALLET.commissionRate)}٪</Typography>
-              <Typography>{money(WALLET.commission)}</Typography>
+              <Typography sx={{ fontVariantNumeric: "tabular-nums" }}>{money(WALLET.commission)}</Typography>
             </Box>
-            <Box sx={{ display: "flex", justifyContent: "space-between", pt: 1, borderTop: "1px solid", borderColor: "divider" }}>
+            <Box sx={{ display: "flex", justifyContent: "space-between", pt: 1, borderTop: "1px solid #E3ECE9" }}>
               <Typography sx={{ fontWeight: 700 }}>صافي الأرباح</Typography>
-              <Typography sx={{ fontWeight: 700, color: "primary.main" }}>{money(WALLET.net)}</Typography>
+              <Typography sx={{ fontWeight: 700, color: "primary.main", fontVariantNumeric: "tabular-nums" }}>{money(WALLET.net)}</Typography>
             </Box>
           </Box>
           <Button
             fullWidth
             variant="contained"
             onClick={() => navigate("/doctor/wallet")} // TODO: open the transfer request flow
-            sx={{ minHeight: 52, fontWeight: 700, mb: 3 }}
+            sx={{
+              height: 44,
+              mb: 3,
+            }}
           >
             طلب تحويل الرصيد
           </Button>
@@ -242,12 +271,28 @@ function DoctorDashboardPage() {
       <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>
         نظرة على النشاط
       </Typography>
-      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)", md: "repeat(4, 1fr)" }, gap: 3, mb: 3 }}>
+      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)", md: "repeat(4, 1fr)" }, gap: 2, mb: 2 }}>
         {ACTIVITY.map((item) => (
           <Box key={item.label} sx={cardSx}>
-            <Box sx={{ color: "#0077B6", mb: 1, display: "flex" }}>{item.icon}</Box>
-            <Typography sx={{ color: "text.secondary", mb: 0.5 }}>{item.label}</Typography>
-            <Typography sx={{ fontWeight: 700, fontSize: 28, mb: 0.5 }}>{item.value}</Typography>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 1.5 }}>
+              <Box
+                sx={{
+                  width: 40,
+                  height: 40,
+                  flexShrink: 0,
+                  borderRadius: "10px",
+                  bgcolor: "#EAF2EF",
+                  color: "#0077B6",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                {item.icon}
+              </Box>
+              <Typography sx={{ color: "text.secondary" }}>{item.label}</Typography>
+            </Box>
+            <Typography sx={{ fontWeight: 700, fontSize: 28, mb: 0.5, fontVariantNumeric: "tabular-nums" }}>{item.value}</Typography>
             <Typography variant="body2" sx={{ color: "primary.main" }}>
               {item.note}
             </Typography>
@@ -256,7 +301,7 @@ function DoctorDashboardPage() {
       </Box>
 
       {/* Charts */}
-      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", lg: "repeat(3, 1fr)" }, gap: 3 }}>
+      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", lg: "repeat(3, 1fr)" }, gap: 2 }}>
         <Box sx={cardSx}>
           <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>
             توزيع الزيارات
@@ -276,6 +321,17 @@ function DoctorDashboardPage() {
           <LineChart title="تطور الزيارات" labels={WEEK_LABELS} values={TREND_VISITS} />
         </Box>
       </Box>
+
+      <Snackbar
+        open={toast !== null}
+        autoHideDuration={3000}
+        onClose={() => setToast(null)}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+      >
+        <Alert severity="success" role="status" variant="filled" sx={{ fontWeight: 700 }}>
+          {toast}
+        </Alert>
+      </Snackbar>
     </Box>
   );
 }

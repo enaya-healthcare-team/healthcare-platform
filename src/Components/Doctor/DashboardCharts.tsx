@@ -2,10 +2,9 @@ import { Box, Typography } from "@mui/material";
 import { toArabic } from "../../Utils/format";
 
 const GREEN = "#006C4E";
-const GREEN_DARK = "#075540";
-const GREEN_SOFT = "#00A46F";
-const GREEN_PALE = "#CFE5DE";
+const ACCENT = "#2FD08F";
 const BLUE = "#0077B6";
+const PALE = "#CFE5DE";
 
 
 interface DonutProps {
@@ -56,15 +55,15 @@ interface SeriesProps {
 
 export function BarChart({ labels, values, title }: SeriesProps) {
   const max = Math.max(...values);
-  const colors = [GREEN_SOFT, GREEN_DARK, GREEN_SOFT, GREEN_DARK, GREEN_SOFT, GREEN_DARK, GREEN_PALE];
+  const colors = [GREEN, ACCENT, BLUE, PALE];
   return (
     <Box dir="ltr" role="img" aria-label={`${title}: ${labels.map((l, i) => `${l} ${toArabic(values[i])}`).join("، ")}`}>
-      <Box sx={{ height: 190, display: "flex", alignItems: "flex-end", gap: 1.5, borderBottom: "1px solid", borderColor: "divider", px: 1 }}>
+      <Box sx={{ height: 190, display: "flex", alignItems: "flex-end", gap: 1.5, borderBottom: "1px solid #E3ECE9", px: 1 }}>
         {values.map((v, i) => (
           <Box
             key={labels[i]}
             title={`${labels[i]}: ${toArabic(v)}`}
-            sx={{ flex: 1, height: `${(v / max) * 100}%`, bgcolor: colors[i % colors.length], borderRadius: "6px 6px 0 0" }}
+            sx={{ flex: 1, maxWidth: 34, mx: "auto", height: `${(v / max) * 100}%`, bgcolor: colors[i % colors.length], borderRadius: "4px 4px 0 0" }}
           />
         ))}
       </Box>

@@ -1,13 +1,6 @@
 import { Box, Button, Typography } from "@mui/material";
 import { useNavigate } from "react-router";
-
-const cardSx = {
-  p: 3,
-  borderRadius: 4,
-  bgcolor: "background.paper",
-  border: "1px solid",
-  borderColor: "divider",
-} as const;
+import { cardSx, secondaryButtonSx } from "../../Components/Doctor/doctorStyles";
 
 function DoctorReportDonePage() {
   const navigate = useNavigate();
@@ -23,7 +16,7 @@ function DoctorReportDonePage() {
         <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>
           تم اعتماد التقرير
         </Typography>
-        <Box role="status" sx={{ mb: 3, py: 1, px: 2, borderRadius: 5, textAlign: "center", fontSize: 13, bgcolor: "#D2F7E2", color: "primary.main" }}>
+        <Box role="status" sx={{ mb: 3, py: 1, px: 2, borderRadius: "999px", textAlign: "center", fontSize: 13, bgcolor: "#D2F7E2", color: "primary.main" }}>
           تم النشر · نموذج تقرير مكتمل
         </Box>
         <Typography sx={{ fontWeight: 700, mb: 3 }}>
@@ -33,14 +26,16 @@ function DoctorReportDonePage() {
           <Button
             variant="contained"
             onClick={() => navigate("/doctor/reports")} // TODO: open this specific approved report
-            sx={{ minHeight: 52, fontWeight: 700 }}
+            sx={{
+              height: 44,
+            }}
           >
             عرض التقرير المعتمد
           </Button>
           <Button
             variant="contained"
             onClick={() => navigate("/doctor/requests")}
-            sx={{ minHeight: 52, fontWeight: 700, bgcolor: "primary.light", color: "primary.dark", boxShadow: "none", "&:hover": { bgcolor: "primary.light", boxShadow: "none" } }}
+            sx={secondaryButtonSx}
           >
             العودة إلى سجل الزيارات
           </Button>

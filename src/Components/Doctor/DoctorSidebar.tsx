@@ -37,16 +37,16 @@ function DoctorSidebar() {
         width: 280,
         flexShrink: 0,
         alignSelf: "stretch",
-        bgcolor: "background.paper",
-        borderInlineEnd: "1px solid",
-        borderColor: "divider",
+        bgcolor: "#0F241E",
+        color: "#CFE3DB",
+        borderInlineEnd: "1px solid rgba(255,255,255,0.06)",
         p: 2,
         display: { xs: "none", md: "flex" },
         flexDirection: "column",
         gap: 2,
       }}
     >
-      <Typography variant="caption" sx={{ color: "text.secondary", px: 1 }}>
+      <Typography variant="caption" sx={{ color: "rgba(207,227,219,0.7)", px: 1 }}>
         بوابة الطبيب
       </Typography>
 
@@ -59,11 +59,29 @@ function DoctorSidebar() {
               selected={selected}
               onClick={() => navigate(item.to)}
               sx={{
-                borderRadius: 2,
+                position: "relative",
+                borderRadius: "10px",
                 mb: 0.5,
-                color: selected ? "primary.main" : "text.secondary",
-                "&.Mui-selected": { bgcolor: "rgba(0,108,78,0.12)" },
-                "&.Mui-selected:hover": { bgcolor: "rgba(0,108,78,0.18)" },
+                color: "#CFE3DB",
+                transition: "background-color 150ms, color 150ms",
+                "&:hover": { bgcolor: "rgba(255,255,255,0.05)" },
+                "&.Mui-selected": {
+                  bgcolor: "rgba(255,255,255,0.08)",
+                  color: "#FFFFFF",
+                  "&::before": {
+                    content: '""',
+                    position: "absolute",
+                    insetInlineStart: 0,
+                    top: 8,
+                    bottom: 8,
+                    width: "3px",
+                    borderRadius: "999px",
+                    bgcolor: "#2FD08F",
+                  },
+                },
+                "&.Mui-selected:hover": { bgcolor: "rgba(255,255,255,0.08)" },
+                "&:focus-visible": { outline: "2px solid #2FD08F", outlineOffset: "2px" },
+                "@media (prefers-reduced-motion: reduce)": { transition: "none" },
               }}
             >
               <ListItemIcon sx={{ minWidth: 36, color: "inherit" }}>{item.icon}</ListItemIcon>
@@ -77,7 +95,17 @@ function DoctorSidebar() {
           );
         })}
 
-        <ListItemButton onClick={handleLogout} sx={{ borderRadius: 2, color: "text.secondary" }}>
+        <ListItemButton
+          onClick={handleLogout}
+          sx={{
+            borderRadius: "10px",
+            color: "#CFE3DB",
+            transition: "background-color 150ms, color 150ms",
+            "&:hover": { bgcolor: "rgba(255,255,255,0.05)" },
+            "&:focus-visible": { outline: "2px solid #2FD08F", outlineOffset: "2px" },
+            "@media (prefers-reduced-motion: reduce)": { transition: "none" },
+          }}
+        >
           <ListItemIcon sx={{ minWidth: 36, color: "inherit" }}>
             <LogoutOutlinedIcon />
           </ListItemIcon>
@@ -89,11 +117,11 @@ function DoctorSidebar() {
       </List>
 
       {/* Help card */}
-      <Box sx={{ mt: "auto", p: 2, borderRadius: 3, bgcolor: "primary.light" }}>
-        <Typography sx={{ fontWeight: 700, color: "primary.main", mb: 0.5 }}>
+      <Box sx={{ mt: "auto", p: 2, borderRadius: "12px", bgcolor: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.08)" }}>
+        <Typography sx={{ fontWeight: 700, color: "#FFFFFF", mb: 0.5 }}>
           معك في كل خطوة
         </Typography>
-        <Typography variant="caption" sx={{ color: "text.secondary", display: "block", mb: 1.5 }}>
+        <Typography variant="caption" sx={{ color: "#CFE3DB", display: "block", mb: 1.5 }}>
           مركز المساعدة والدعم متاح على مدار الساعة.
         </Typography>
         <Typography
@@ -108,7 +136,7 @@ function DoctorSidebar() {
             fontFamily: "inherit",
             fontWeight: 700,
             fontSize: 14,
-            color: "primary.main",
+            color: "#2FD08F",
           }}
         >
           مركز المساعدة

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Alert, Avatar, Box, Breadcrumbs, Button, Link, Snackbar, TextField, Typography } from "@mui/material";
+import { Alert, Avatar, Box, Breadcrumbs, Button, Chip, Link, Snackbar, TextField, Typography } from "@mui/material";
 import { Link as RouterLink, useNavigate } from "react-router";
 import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
 import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
@@ -68,36 +68,36 @@ function DoctorDashboardPage() {
       <Typography variant="h5" sx={{ fontWeight: 700, mb: 0.5 }}>
         لوحة الطبيب والمحفظة
       </Typography>
-      <Typography sx={{ color: "text.secondary", mb: 3 }}>نظرة واضحة على يومك المهني</Typography>
+      <Typography sx={{ color: "text.secondary", mb: 2 }}>نظرة واضحة على يومك المهني</Typography>
 
       {/* Doctor profile */}
-      <Box sx={{ ...cardSx, mb: 2, display: "flex", alignItems: "center", gap: 3 }}>
+      <Box sx={{ ...cardSx, mb: 2, display: "flex", alignItems: "center", gap: 1.5, flexWrap: "wrap" }}>
         <Avatar
           variant="rounded"
           src={currentDoctor.photo}
           alt={currentDoctor.name}
-          sx={{ width: 108, height: 108, borderRadius: "12px" }}
+          sx={{ width: 72, height: 72, borderRadius: "12px", flexShrink: 0 }}
         />
-        <Box>
-          <Typography variant="h6" sx={{ fontWeight: 700, mb: 0.5 }}>
-            {currentDoctor.name} · {currentDoctor.specialty}
-          </Typography>
-          <Typography variant="body2" sx={{ color: "text.secondary", mb: 1 }}>
-            {toArabic(currentDoctor.yearsExperience)} سنوات خبرة · التقييم {toArabic(currentDoctor.rating.toString().replace(".", "٫"))} من ٥
-          </Typography>
-          <Typography variant="body2" sx={{ fontWeight: 700 }}>
-            {available ? "متاحة للزيارات المنزلية" : "غير متاحة للزيارات المنزلية حاليًا"}
-          </Typography>
+        <Typography variant="h6" sx={{ fontWeight: 700 }}>
+          {currentDoctor.name} · {currentDoctor.specialty}
+        </Typography>
+        <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, marginInlineStart: "auto" }}>
+          <Chip size="small" label={`${toArabic(currentDoctor.yearsExperience)} سنوات خبرة`} />
+          <Chip size="small" label={`التقييم ${toArabic(currentDoctor.rating.toString().replace(".", "٫"))} من ٥`} />
+          <Chip
+            size="small"
+            label={available ? "متاحة للزيارات المنزلية" : "غير متاحة للزيارات المنزلية حاليًا"}
+          />
         </Box>
       </Box>
 
       {/* Welcome banner with availability toggle */}
       <Box
         sx={{
+          ...cardSx,
           mb: 2,
-          p: "20px",
-          borderRadius: "12px",
           bgcolor: "#0F241E",
+          border: "1px solid #0F241E",
           color: "#FFFFFF",
           display: "flex",
           alignItems: "center",
@@ -138,7 +138,7 @@ function DoctorDashboardPage() {
       <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(3, 1fr)" }, gap: 2, mb: 2 }}>
         {STATS.map((stat) => (
           <Box key={stat.label} sx={cardSx}>
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 1.5 }}>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1 }}>
               <Box
                 sx={{
                   width: 40,
@@ -156,7 +156,7 @@ function DoctorDashboardPage() {
               </Box>
               <Typography sx={{ color: "text.secondary" }}>{stat.label}</Typography>
             </Box>
-            <Typography sx={{ fontWeight: 700, fontSize: 28, mb: 1, fontVariantNumeric: "tabular-nums" }}>
+            <Typography sx={{ fontWeight: 700, fontSize: 28, mb: 0.5, fontVariantNumeric: "tabular-nums" }}>
               {stat.value}
             </Typography>
             <Typography variant="body2" sx={{ color: "primary.main" }}>
@@ -274,7 +274,7 @@ function DoctorDashboardPage() {
       <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)", md: "repeat(4, 1fr)" }, gap: 2, mb: 2 }}>
         {ACTIVITY.map((item) => (
           <Box key={item.label} sx={cardSx}>
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 1.5 }}>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1 }}>
               <Box
                 sx={{
                   width: 40,

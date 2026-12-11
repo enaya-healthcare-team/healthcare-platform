@@ -39,7 +39,7 @@ function DoctorReportDetailsPage() {
 
   return (
     <Box>
-      <Typography variant="h5" sx={{ fontWeight: 700, mb: 3 }}>
+      <Typography variant="h5" sx={{ fontWeight: 700, mb: 2 }}>
         تفاصيل التقرير الطبي
       </Typography>
 

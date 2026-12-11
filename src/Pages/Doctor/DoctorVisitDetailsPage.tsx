@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Box, Breadcrumbs, Button, Link, TextField, Typography } from "@mui/material";
-import { Link as RouterLink, useNavigate } from "react-router";
+import { Link as RouterLink, useNavigate, useParams } from "react-router";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { visitDetails } from "../../Utils/doctorRequestsMock";
 
@@ -78,6 +78,7 @@ function RouteMap({ etaMinutes }: { etaMinutes: number }) {
 
 function DoctorVisitDetailsPage() {
   const navigate = useNavigate();
+  const { id } = useParams();
   // TODO: load the visit by the :id route param from the API
   const visit = visitDetails;
 
@@ -225,7 +226,7 @@ function DoctorVisitDetailsPage() {
             <Button
               variant="contained"
               disabled={!arrived}
-              onClick={() => navigate("/doctor/reports")} // TODO: open the report writing page for this visit
+              onClick={() => navigate(`/doctor/requests/${id}/report`)}
               sx={{
                 minHeight: 52,
                 fontWeight: 700,

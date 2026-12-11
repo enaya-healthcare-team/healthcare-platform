@@ -23,6 +23,11 @@ import PaymentFailure from "../Pages/Patient/PaymentFailure";
 import BookingsPayments from "../Pages/Patient/BookingsPayments";
 import DoctorRequestsPage from "../Pages/Doctor/DoctorRequestsPage";
 import DoctorVisitDetailsPage from "../Pages/Doctor/DoctorVisitDetailsPage";
+import DoctorReportWritePage from "../Pages/Doctor/DoctorReportWritePage";
+import DoctorReportReviewPage from "../Pages/Doctor/DoctorReportReviewPage";
+import DoctorReportDonePage from "../Pages/Doctor/DoctorReportDonePage";
+import DoctorReportsPage from "../Pages/Doctor/DoctorReportsPage";
+import DoctorReportDetailsPage from "../Pages/Doctor/DoctorReportDetailsPage";
 import AwaitingDoctorAcceptance from "../Pages/Patient/AwaitingDoctorAcceptance";
 
 function AppRoutes() {
@@ -70,6 +75,11 @@ function AppRoutes() {
             <Route path="dashboard" element={<DoctorDashboardPage />} />
             <Route path="requests" element={<DoctorRequestsPage />} />
             <Route path="requests/:id" element={<DoctorVisitDetailsPage />} />
+            <Route path="requests/:id/report" element={<DoctorReportWritePage />} />
+            <Route path="requests/:id/report/review" element={<DoctorReportReviewPage />} />
+            <Route path="requests/:id/report/done" element={<DoctorReportDonePage />} />
+            <Route path="reports" element={<DoctorReportsPage />} />
+            <Route path="reports/:reportId" element={<DoctorReportDetailsPage />} />
             <Route path="verification" element={<VerificationPage />} />
             <Route
               path="verification/update"

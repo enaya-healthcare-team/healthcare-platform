@@ -3,6 +3,9 @@ import { Alert, Avatar, Box, Breadcrumbs, Button, Link, Snackbar, TextField, Typ
 import { Link as RouterLink, useNavigate } from "react-router";
 import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
 import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
+import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
+import TrendingUpOutlinedIcon from "@mui/icons-material/TrendingUpOutlined";
+import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { currentDoctor } from "../../Utils/doctorMock";
 import { BarChart, DonutChart, LineChart } from "../../Components/Doctor/DashboardCharts";
@@ -13,9 +16,9 @@ const money = (n: number) => `${n.toLocaleString("ar-EG")} ر.س`;
 
 // TODO: replace all the mock figures below with real values from the API
 const STATS = [
-  { label: "أرباح اليوم", value: money(675), note: "٣ زيارات مكتملة" },
-  { label: "صافي أرباح الشهر", value: money(10800), note: "٤٨ زيارة مكتملة" },
-  { label: "رصيد المحفظة", value: money(5400), note: "متاح للتحويل" },
+  { label: "أرباح اليوم", value: money(675), note: "٣ زيارات مكتملة", icon: <PaymentsOutlinedIcon /> },
+  { label: "صافي أرباح الشهر", value: money(10800), note: "٤٨ زيارة مكتملة", icon: <TrendingUpOutlinedIcon /> },
+  { label: "رصيد المحفظة", value: money(5400), note: "متاح للتحويل", icon: <AccountBalanceWalletOutlinedIcon /> },
 ];
 
 const WALLET = { visits: 12000, commissionRate: 10, commission: 1200, net: 10800 };
@@ -73,7 +76,7 @@ function DoctorDashboardPage() {
           variant="rounded"
           src={currentDoctor.photo}
           alt={currentDoctor.name}
-          sx={{ width: 108, height: 108, borderRadius: 3 }}
+          sx={{ width: 108, height: 108, borderRadius: "12px" }}
         />
         <Box>
           <Typography variant="h6" sx={{ fontWeight: 700, mb: 0.5 }}>
@@ -92,10 +95,10 @@ function DoctorDashboardPage() {
       <Box
         sx={{
           mb: 2,
-          p: 2.5,
-          borderRadius: 4,
-          bgcolor: "primary.dark",
-          color: "primary.contrastText",
+          p: "20px",
+          borderRadius: "12px",
+          bgcolor: "#0F241E",
+          color: "#FFFFFF",
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
@@ -120,13 +123,11 @@ function DoctorDashboardPage() {
             setToast(next ? "تم تفعيل التوافر" : "تم إيقاف التوافر");
           }}
           sx={{
-            minHeight: 56,
-            px: 5,
+            height: 44,
+            px: "24px",
             fontWeight: 700,
             bgcolor: "primary.main",
             "&:hover": { bgcolor: "primary.main" },
-            transition: "box-shadow 150ms, background-color 150ms",
-            "@media (prefers-reduced-motion: reduce)": { transition: "none" },
           }}
         >
           {available ? "متاحة الآن · إيقاف التوافر" : "غير متاحة · تفعيل التوافر"}
@@ -137,8 +138,27 @@ function DoctorDashboardPage() {
       <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(3, 1fr)" }, gap: 2, mb: 2 }}>
         {STATS.map((stat) => (
           <Box key={stat.label} sx={cardSx}>
-            <Typography sx={{ color: "text.secondary", mb: 1 }}>{stat.label}</Typography>
-            <Typography sx={{ fontWeight: 700, fontSize: 28, mb: 1 }}>{stat.value}</Typography>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 1.5 }}>
+              <Box
+                sx={{
+                  width: 40,
+                  height: 40,
+                  flexShrink: 0,
+                  borderRadius: "10px",
+                  bgcolor: "#EAF2EF",
+                  color: "#006C4E",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                {stat.icon}
+              </Box>
+              <Typography sx={{ color: "text.secondary" }}>{stat.label}</Typography>
+            </Box>
+            <Typography sx={{ fontWeight: 700, fontSize: 28, mb: 1, fontVariantNumeric: "tabular-nums" }}>
+              {stat.value}
+            </Typography>
             <Typography variant="body2" sx={{ color: "primary.main" }}>
               {stat.note}
             </Typography>
@@ -183,7 +203,7 @@ function DoctorDashboardPage() {
             {CLINIC_BOOKINGS.map((b) => (
               <Box
                 key={b.time}
-                sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 2, p: 2, borderRadius: 3, bgcolor: "primary.light" }}
+                sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 2, p: 2, borderRadius: "10px", bgcolor: "primary.light" }}
               >
                 <Typography sx={{ fontWeight: 700, color: "primary.main" }}>{b.time}</Typography>
                 <Typography>{b.patient}</Typography>
@@ -213,15 +233,15 @@ function DoctorDashboardPage() {
           <Box sx={{ display: "flex", flexDirection: "column", gap: 1, mb: 2 }}>
             <Box sx={{ display: "flex", justifyContent: "space-between" }}>
               <Typography sx={{ color: "text.secondary" }}>إجمالي الكشفيات</Typography>
-              <Typography>{money(WALLET.visits)}</Typography>
+              <Typography sx={{ fontVariantNumeric: "tabular-nums" }}>{money(WALLET.visits)}</Typography>
             </Box>
             <Box sx={{ display: "flex", justifyContent: "space-between" }}>
               <Typography sx={{ color: "text.secondary" }}>عمولة المنصة {toArabic(WALLET.commissionRate)}٪</Typography>
-              <Typography>{money(WALLET.commission)}</Typography>
+              <Typography sx={{ fontVariantNumeric: "tabular-nums" }}>{money(WALLET.commission)}</Typography>
             </Box>
-            <Box sx={{ display: "flex", justifyContent: "space-between", pt: 1, borderTop: "1px solid", borderColor: "divider" }}>
+            <Box sx={{ display: "flex", justifyContent: "space-between", pt: 1, borderTop: "1px solid #E3ECE9" }}>
               <Typography sx={{ fontWeight: 700 }}>صافي الأرباح</Typography>
-              <Typography sx={{ fontWeight: 700, color: "primary.main" }}>{money(WALLET.net)}</Typography>
+              <Typography sx={{ fontWeight: 700, color: "primary.main", fontVariantNumeric: "tabular-nums" }}>{money(WALLET.net)}</Typography>
             </Box>
           </Box>
           <Button
@@ -229,11 +249,8 @@ function DoctorDashboardPage() {
             variant="contained"
             onClick={() => navigate("/doctor/wallet")} // TODO: open the transfer request flow
             sx={{
-              minHeight: 52,
-              fontWeight: 700,
+              height: 44,
               mb: 3,
-              transition: "box-shadow 150ms, background-color 150ms",
-              "@media (prefers-reduced-motion: reduce)": { transition: "none" },
             }}
           >
             طلب تحويل الرصيد
@@ -257,9 +274,25 @@ function DoctorDashboardPage() {
       <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)", md: "repeat(4, 1fr)" }, gap: 2, mb: 2 }}>
         {ACTIVITY.map((item) => (
           <Box key={item.label} sx={cardSx}>
-            <Box sx={{ color: "#0077B6", mb: 1, display: "flex" }}>{item.icon}</Box>
-            <Typography sx={{ color: "text.secondary", mb: 0.5 }}>{item.label}</Typography>
-            <Typography sx={{ fontWeight: 700, fontSize: 28, mb: 0.5 }}>{item.value}</Typography>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 1.5 }}>
+              <Box
+                sx={{
+                  width: 40,
+                  height: 40,
+                  flexShrink: 0,
+                  borderRadius: "10px",
+                  bgcolor: "#EAF2EF",
+                  color: "#0077B6",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                {item.icon}
+              </Box>
+              <Typography sx={{ color: "text.secondary" }}>{item.label}</Typography>
+            </Box>
+            <Typography sx={{ fontWeight: 700, fontSize: 28, mb: 0.5, fontVariantNumeric: "tabular-nums" }}>{item.value}</Typography>
             <Typography variant="body2" sx={{ color: "primary.main" }}>
               {item.note}
             </Typography>

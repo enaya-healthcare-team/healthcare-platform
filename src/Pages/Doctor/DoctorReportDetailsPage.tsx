@@ -66,10 +66,7 @@ function DoctorReportDetailsPage() {
               variant="contained"
               disabled
               sx={{
-                minHeight: 52,
-                fontWeight: 700,
-                transition: "box-shadow 150ms, background-color 150ms",
-                "@media (prefers-reduced-motion: reduce)": { transition: "none" },
+                height: 40,
               }}
             >
               طلب المعلومات الصحية الكاملة للمريض
@@ -126,10 +123,7 @@ function DoctorReportDetailsPage() {
               variant="contained"
               disabled
               sx={{
-                minHeight: 52,
-                fontWeight: 700,
-                transition: "box-shadow 150ms, background-color 150ms",
-                "@media (prefers-reduced-motion: reduce)": { transition: "none" },
+                height: 40,
               }}
             >
               تحميل التقرير PDF

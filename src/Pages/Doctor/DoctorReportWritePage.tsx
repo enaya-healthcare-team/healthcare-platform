@@ -149,10 +149,7 @@ function DoctorReportWritePage() {
             type="button"
             onClick={() => append({ name: "", dosage: "" })}
             sx={{
-              fontWeight: 700,
               mb: 3,
-              transition: "box-shadow 150ms, background-color 150ms",
-              "@media (prefers-reduced-motion: reduce)": { transition: "none" },
             }}
           >
             + إضافة دواء آخر
@@ -200,10 +197,7 @@ function DoctorReportWritePage() {
               type="submit"
               variant="contained"
               sx={{
-                minHeight: 52,
-                fontWeight: 700,
-                transition: "box-shadow 150ms, background-color 150ms",
-                "@media (prefers-reduced-motion: reduce)": { transition: "none" },
+                height: 44,
               }}
             >
               اعتماد التقرير وإنهاء الزيارة
@@ -223,7 +217,7 @@ function DoctorReportWritePage() {
             <Typography variant="body2" sx={{ color: "text.secondary", mb: 2 }}>
               {toArabic(visit.age)} سنة · سجل طبي مرتبط بالزيارة
             </Typography>
-            <Box component="ul" sx={{ m: 0, mb: 2, p: 2, listStyle: "disc inside", borderRadius: 3, bgcolor: "primary.light" }}>
+            <Box component="ul" sx={{ m: 0, mb: 2, p: 2, listStyle: "disc inside", borderRadius: "12px", bgcolor: "primary.light" }}>
               {visit.conditions.map((c) => (
                 <li key={c} style={{ padding: "4px 0" }}>
                   {c}
@@ -238,10 +232,7 @@ function DoctorReportWritePage() {
                   variant="contained"
                   disabled
                   sx={{
-                    fontWeight: 700,
                     mb: 2,
-                    transition: "box-shadow 150ms, background-color 150ms",
-                    "@media (prefers-reduced-motion: reduce)": { transition: "none" },
                   }}
                 >
                   طلب المعلومات الكاملة للمريض

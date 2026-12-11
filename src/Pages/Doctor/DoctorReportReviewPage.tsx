@@ -33,7 +33,7 @@ function DoctorReportReviewPage() {
         <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>
           مراجعة واعتماد التقرير
         </Typography>
-        <Box sx={{ mb: 3, py: 1, px: 2, borderRadius: 5, textAlign: "center", fontSize: 13, bgcolor: "#FFEBD2", color: "#B45309" }}>
+        <Box sx={{ mb: 3, py: 1, px: 2, borderRadius: "999px", textAlign: "center", fontSize: 13, bgcolor: "#FFEBD2", color: "#B45309" }}>
           خطوة اعتماد نهائي
         </Box>
 
@@ -42,7 +42,7 @@ function DoctorReportReviewPage() {
         </Typography>
         <Typography sx={{ fontWeight: 700, mb: 2 }}>راجع العلامات الحيوية والتشخيص والأدوية والإرشادات وموعد المتابعة.</Typography>
 
-        <Box component="dl" sx={{ m: 0, mb: 3, p: 2, borderRadius: 3, bgcolor: "primary.light", display: "grid", gridTemplateColumns: "max-content 1fr", columnGap: 3, rowGap: 1 }}>
+        <Box component="dl" sx={{ m: 0, mb: 3, p: 2, borderRadius: "12px", bgcolor: "primary.light", display: "grid", gridTemplateColumns: "max-content 1fr", columnGap: 3, rowGap: 1 }}>
           <dt style={{ fontWeight: 700 }}>العلامات الحيوية</dt>
           <dd style={{ margin: 0 }}>
             حرارة {toArabic(report.temperature)} · ضغط {toArabic(report.bloodPressure)} · نبض {toArabic(report.pulse)}
@@ -70,10 +70,7 @@ function DoctorReportReviewPage() {
             variant="contained"
             onClick={handleApprove}
             sx={{
-              minHeight: 52,
-              fontWeight: 700,
-              transition: "box-shadow 150ms, background-color 150ms",
-              "@media (prefers-reduced-motion: reduce)": { transition: "none" },
+              height: 44,
             }}
           >
             اعتماد التقرير المكتمل

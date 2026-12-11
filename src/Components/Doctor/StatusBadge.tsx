@@ -25,9 +25,9 @@ function StatusBadge({ tone, children, sx }: StatusBadgeProps) {
         {
           display: "inline-flex",
           alignItems: "center",
-          borderRadius: 999,
-          px: 1.25,
-          py: 0.25,
+          borderRadius: "999px",
+          px: "12px",
+          py: "2px",
           fontSize: 12,
           fontWeight: 700,
           lineHeight: 1.6,

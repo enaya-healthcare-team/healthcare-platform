@@ -119,10 +119,7 @@ function DoctorReportsPage() {
                 variant="contained"
                 onClick={() => navigate(`/doctor/reports/${r.id}`)}
                 sx={{
-                  minHeight: 52,
-                  fontWeight: 700,
-                  transition: "box-shadow 150ms, background-color 150ms",
-                  "@media (prefers-reduced-motion: reduce)": { transition: "none" },
+                  height: 40,
                 }}
               >
                 عرض التقرير

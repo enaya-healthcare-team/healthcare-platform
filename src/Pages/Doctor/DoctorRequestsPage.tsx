@@ -9,7 +9,7 @@ import {
   initialRequests,
 } from "../../Utils/doctorRequestsMock";
 import type { DoctorRequest, RequestStatus } from "../../Utils/doctorRequestsMock";
-import { cardSx } from "../../Components/Doctor/doctorStyles";
+import { cardSx, tableSx } from "../../Components/Doctor/doctorStyles";
 import StatusBadge from "../../Components/Doctor/StatusBadge";
 import type { StatusTone } from "../../Components/Doctor/StatusBadge";
 
@@ -150,12 +150,9 @@ function DoctorRequestsPage() {
                 variant="contained"
                 onClick={() => setSeconds(0)}
                 sx={{
-                  minHeight: 56,
-                  px: 4,
+                  height: 40,
+                  px: 3,
                   flex: "1 1 180px",
-                  fontWeight: 700,
-                  transition: "box-shadow 150ms, background-color 150ms",
-                  "@media (prefers-reduced-motion: reduce)": { transition: "none" },
                 }}
               >
                 محاكاة انتهاء المهلة
@@ -164,12 +161,9 @@ function DoctorRequestsPage() {
                 variant="contained"
                 onClick={handleAccept}
                 sx={{
-                  minHeight: 56,
-                  px: 4,
+                  height: 44,
+                  px: 3,
                   flex: "1 1 180px",
-                  fontWeight: 700,
-                  transition: "box-shadow 150ms, background-color 150ms",
-                  "@media (prefers-reduced-motion: reduce)": { transition: "none" },
                 }}
               >
                 مراجعة وقبول
@@ -178,12 +172,9 @@ function DoctorRequestsPage() {
                 variant="contained"
                 onClick={handleReject}
                 sx={{
-                  minHeight: 56,
-                  px: 4,
+                  height: 40,
+                  px: 3,
                   flex: "1 1 180px",
-                  fontWeight: 700,
-                  transition: "box-shadow 150ms, background-color 150ms",
-                  "@media (prefers-reduced-motion: reduce)": { transition: "none" },
                 }}
               >
                 رفض الطلب
@@ -198,11 +189,8 @@ function DoctorRequestsPage() {
                 variant="contained"
                 onClick={handleBackToRequests}
                 sx={{
-                  minHeight: 56,
-                  px: 5,
-                  fontWeight: 700,
-                  transition: "box-shadow 150ms, background-color 150ms",
-                  "@media (prefers-reduced-motion: reduce)": { transition: "none" },
+                  height: 44,
+                  px: "24px",
                 }}
               >
                 العودة إلى الطلبات
@@ -225,7 +213,7 @@ function DoctorRequestsPage() {
           value={tab}
           onChange={(_, value) => setTab(value)}
           aria-label="تصفية الطلبات"
-          sx={{ mb: 2, "& .MuiTab-root": { fontWeight: 700, minWidth: 0, px: 2 } }}
+          sx={{ mb: 2, "& .MuiTab-root": { minWidth: 0, px: 2 } }}
         >
           {TABS.map((t) => (
             <Tab key={t.key} value={t.key} label={t.label} />
@@ -235,17 +223,7 @@ function DoctorRequestsPage() {
         <Box sx={{ overflowX: "auto" }}>
           <Box
             component="table"
-            sx={{
-              width: "100%",
-              borderCollapse: "collapse",
-              minWidth: 640,
-              "& th, & td": { textAlign: "start", py: 2, paddingInlineEnd: 2, fontSize: 14 },
-              "& th": { color: "text.secondary", fontWeight: 500, borderBottom: "2px solid", borderColor: "divider" },
-              "& td": { borderBottom: "1px solid", borderColor: "divider" },
-              "& tbody tr": { transition: "background-color 150ms" },
-              "& tbody tr:hover": { backgroundColor: "action.hover" },
-              "& tbody tr:last-of-type td": { borderBottom: 0 },
-            }}
+            sx={tableSx}
           >
             <thead>
               <tr>
@@ -272,12 +250,12 @@ function DoctorRequestsPage() {
                         {r.patient} • #{toArabicDigits(r.id)}
                       </td>
                       <td>{r.service}</td>
-                      <td>{r.amount === null ? "–" : `${toArabicDigits(r.amount)} ر.س`}</td>
+                      <td style={{ fontVariantNumeric: "tabular-nums" }}>{r.amount === null ? "–" : `${toArabicDigits(r.amount)} ر.س`}</td>
                       <td>
                         <StatusBadge tone={statusTone(r.status)}>{STATUS_LABEL[r.status]}</StatusBadge>
                       </td>
                       <td>
-                        <Link component={RouterLink} to={action.to} underline="hover" sx={{ fontWeight: 700 }}>
+                        <Link component={RouterLink} to={action.to} underline="hover" sx={{ fontWeight: 700, color: "primary.main" }}>
                           {action.label}
                         </Link>
                       </td>

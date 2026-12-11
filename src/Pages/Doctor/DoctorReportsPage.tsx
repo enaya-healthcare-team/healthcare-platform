@@ -35,7 +35,7 @@ function DoctorReportsPage() {
       <Typography variant="h5" sx={{ fontWeight: 700, mb: 1 }}>
         سجل التقارير الطبية
       </Typography>
-      <Typography sx={{ mb: 3 }}>
+      <Typography sx={{ mb: 2 }}>
         {currentDoctor.name} ({currentDoctor.specialty})
       </Typography>
 

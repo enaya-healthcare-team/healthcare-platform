@@ -105,7 +105,7 @@ function DoctorRequestsPage() {
       <Typography variant="h5" sx={{ fontWeight: 700, mb: 1 }}>
         الطلبات وسجل الزيارات
       </Typography>
-      <Typography sx={{ color: "text.secondary", mb: 3 }}>
+      <Typography sx={{ color: "text.secondary", mb: 2 }}>
         راجع الطلبات الواردة والزيارات السابقة
       </Typography>
 

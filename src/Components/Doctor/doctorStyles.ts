@@ -29,14 +29,12 @@ export const SIDEBAR_ACTIVE_BG = "#DDF5EA";
 export const SIDEBAR_HOVER_BG = "rgba(0,108,78,0.06)";
 export const SIDEBAR_FOCUS_RING = `2px solid ${DOCTOR_COLORS.primary}`;
 
-// Header (dark) surface tokens.
-export const HEADER_BG = DOCTOR_COLORS.ink;
-export const HEADER_TEXT = "#FFFFFF";
-export const HEADER_TEXT_MUTED = "rgba(255,255,255,0.72)";
-export const HEADER_HAIRLINE = "rgba(255,255,255,0.08)";
-
-// Hero gradient: lighter/warmer than the sidebar so the page has only one heavy dark block.
-export const HERO_GRADIENT = `linear-gradient(135deg, ${DOCTOR_COLORS.primaryDark} 0%, ${DOCTOR_COLORS.primary} 100%)`;
+// Hero "aurora" surface: the page's only dark block, layered radials over a deep-green base.
+export const HERO_BG = [
+  "radial-gradient(520px 260px at 6% 0%, rgba(47,208,143,0.34), transparent 60%)",
+  "radial-gradient(460px 280px at 100% 110%, rgba(0,119,182,0.30), transparent 60%)",
+  "linear-gradient(135deg, #063F2F 0%, #075540 48%, #006C4E 100%)",
+].join(", ");
 
 // Small helper text under numbers: AA-compliant, never a lighter green.
 export const helperTextSx = {

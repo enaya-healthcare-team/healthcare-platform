@@ -1,16 +1,29 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Alert, Avatar, Box, Button, Link, Snackbar, Switch, TextField, Typography } from "@mui/material";
+import { Alert, Box, Button, Link, Snackbar, Switch, Typography } from "@mui/material";
 import { Link as RouterLink, useLocation, useNavigate } from "react-router";
 import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
-import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
 import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
 import TrendingUpOutlinedIcon from "@mui/icons-material/TrendingUpOutlined";
 import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
-import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutlineOutlined";
-import AccessTimeIcon from "@mui/icons-material/AccessTime";
-import HighlightOffIcon from "@mui/icons-material/HighlightOff";
+import AssignmentOutlinedIcon from "@mui/icons-material/AssignmentOutlined";
+import EventAvailableOutlinedIcon from "@mui/icons-material/EventAvailableOutlined";
+import TaskAltOutlinedIcon from "@mui/icons-material/TaskAltOutlined";
+import HourglassTopOutlinedIcon from "@mui/icons-material/HourglassTopOutlined";
+import CancelOutlinedIcon from "@mui/icons-material/CancelOutlined";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import MonitorHeartOutlinedIcon from "@mui/icons-material/MonitorHeartOutlined";
+import MedicalServicesOutlinedIcon from "@mui/icons-material/MedicalServicesOutlined";
+import VaccinesOutlinedIcon from "@mui/icons-material/VaccinesOutlined";
+import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
+import HealthAndSafetyOutlinedIcon from "@mui/icons-material/HealthAndSafetyOutlined";
+import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
+import Diversity3OutlinedIcon from "@mui/icons-material/Diversity3Outlined";
+import ChildCareOutlinedIcon from "@mui/icons-material/ChildCareOutlined";
+import PsychologyOutlinedIcon from "@mui/icons-material/PsychologyOutlined";
+import HealingOutlinedIcon from "@mui/icons-material/HealingOutlined";
+import WorkspacePremiumOutlinedIcon from "@mui/icons-material/WorkspacePremiumOutlined";
+import StarRoundedIcon from "@mui/icons-material/StarRounded";
 import { currentDoctor } from "../../Utils/doctorMock";
 import { BarChart, DonutChart, LineChart } from "../../Components/Doctor/DashboardCharts";
 import type { DonutSegment } from "../../Components/Doctor/DashboardCharts";
@@ -27,6 +40,8 @@ import {
 } from "../../Components/Doctor/doctorStyles";
 import { toArabic } from "../../Utils/format";
 import { LAST_TRANSFER, WALLET, WALLET_BALANCE, money } from "../../Utils/doctorWalletMock";
+import { currentAvailability } from "../../Utils/doctorAvailabilityMock";
+import { WEEK_DAYS } from "../../Utils/doctorSchemas";
 
 
 // TODO: replace all the mock figures below with real values from the API
@@ -36,30 +51,42 @@ const TOTAL_VISITS = MONTHLY_VISITS_SERIES.reduce((sum, visits) => sum + visits,
 const MONTHLY_VISITS = MONTHLY_VISITS_SERIES[MONTHLY_VISITS_SERIES.length - 1];
 
 const STATS: { label: string; value: string; note: string; icon: ReactNode }[] = [
-  { label: "أرباح اليوم", value: money(675), note: "٣ زيارات مكتملة", icon: <PaymentsOutlinedIcon /> },
-  { label: "صافي أرباح الشهر", value: money(10800), note: `${toArabic(MONTHLY_VISITS)} زيارة مكتملة`, icon: <TrendingUpOutlinedIcon /> },
-  { label: "رصيد المحفظة", value: money(WALLET_BALANCE), note: "متاح للتحويل", icon: <AccountBalanceWalletOutlinedIcon /> },
+  { label: "أرباح اليوم", value: money(675), note: "٣ زيارات مكتملة", icon: <PaymentsOutlinedIcon aria-hidden /> },
+  { label: "صافي أرباح الشهر", value: money(10800), note: `${toArabic(MONTHLY_VISITS)} زيارة مكتملة`, icon: <TrendingUpOutlinedIcon aria-hidden /> },
+  { label: "رصيد المحفظة", value: money(WALLET_BALANCE), note: "متاح للتحويل", icon: <AccountBalanceWalletOutlinedIcon aria-hidden /> },
 ];
 
 
-const SCHEDULE_DAYS = "الإثنين، الأربعاء، السبت";
+// Read-only schedule summary, sourced from the same mock/constants as the availability page.
+const SCHEDULE_DAYS = currentAvailability.days
+  .map((value) => WEEK_DAYS.find((day) => day.value === value)?.label ?? "")
+  .filter((label) => label !== "")
+  .join(" · ");
+// Formats a 24-hour "HH:mm" value as Arabic 12-hour time, e.g. "14:00" → "٢:٠٠ م".
+const toArabicTime = (value: string) => {
+  const [hours, minutes] = value.split(":").map(Number);
+  const period = hours < 12 ? "ص" : "م";
+  const hour12 = hours % 12 === 0 ? 12 : hours % 12;
+  return `${toArabic(hour12)}:${toArabic(String(minutes).padStart(2, "0"))} ${period}`;
+};
+const SCHEDULE_HOURS = `${toArabicTime(currentAvailability.start)} – ${toArabicTime(currentAvailability.end)}`;
 const CLINIC_BOOKINGS = [
   { time: "١١:٣٠ ص", patient: "ليلى حسن", type: "حجز عيادة" },
   { time: "١٢:٣٠ م", patient: "خالد محمود", type: "حجز عيادة" },
 ];
 
 const ACTIVITY: { label: string; value: string; note: string; icon: ReactNode }[] = [
-  { label: "الطلبات", value: "١٢", note: "طلبات اليوم", icon: <CalendarMonthOutlinedIcon /> },
-  { label: "الزيارات", value: toArabic(MONTHLY_VISITS), note: "زيارات هذا الشهر", icon: <CalendarMonthOutlinedIcon /> },
-  { label: "مرضى تم معالجتهم", value: "٣٦", note: "هذا الشهر", icon: <PersonOutlineOutlinedIcon /> },
-  { label: "مرضى تحت المتابعة", value: "١٨", note: "متابعة مستمرة", icon: <PersonOutlineOutlinedIcon /> },
+  { label: "الطلبات", value: "١٢", note: "طلبات اليوم", icon: <AssignmentOutlinedIcon aria-hidden /> },
+  { label: "الزيارات", value: toArabic(MONTHLY_VISITS), note: "زيارات هذا الشهر", icon: <EventAvailableOutlinedIcon aria-hidden /> },
+  { label: "مرضى تم معالجتهم", value: "٣٦", note: "هذا الشهر", icon: <HealthAndSafetyOutlinedIcon aria-hidden /> },
+  { label: "مرضى تحت المتابعة", value: "١٨", note: "متابعة مستمرة", icon: <MonitorHeartOutlinedIcon aria-hidden /> },
 ];
 
 // TODO: replace the status breakdown with the real values from the API
 const STATUS_BREAKDOWN: DonutSegment[] = [
-  { label: "مكتملة", percent: 76, color: DOCTOR_COLORS.primary, shape: "circle", icon: <CheckCircleOutlineIcon /> },
-  { label: "قيد الانتظار", percent: 14, color: DOCTOR_COLORS.slate, shape: "circle", icon: <AccessTimeIcon /> },
-  { label: "ملغاة", percent: 10, color: DOCTOR_COLORS.danger, shape: "diamond", icon: <HighlightOffIcon /> },
+  { label: "مكتملة", percent: 76, color: DOCTOR_COLORS.primary, shape: "circle", icon: <TaskAltOutlinedIcon /> },
+  { label: "قيد الانتظار", percent: 14, color: DOCTOR_COLORS.slate, shape: "circle", icon: <HourglassTopOutlinedIcon /> },
+  { label: "ملغاة", percent: 10, color: DOCTOR_COLORS.danger, shape: "diamond", icon: <CancelOutlinedIcon /> },
 ];
 
 // Shown right-to-left (first entry is drawn at the right), Saturday → Friday.
@@ -74,24 +101,31 @@ const MONTH_POINTS = MONTHLY_VISITS_SERIES.map((value, index) => ({
   value,
 }));
 
-const toMinutes = (time: string) => {
-  const [h, m] = time.split(":").map(Number);
-  return h * 60 + m;
-};
+// Decorative icon for the hero specialty chip, picked from the specialty name.
+// Family medicine is the mock default; anything unknown falls back to HealingOutlined.
+function getSpecialtyIcon(specialty: string) {
+  const sx = { fontSize: 16 };
+  if (specialty.includes("الأسرة")) return <Diversity3OutlinedIcon aria-hidden sx={sx} />;
+  if (specialty.includes("قلب")) return <MonitorHeartOutlinedIcon aria-hidden sx={sx} />;
+  if (specialty.includes("أطفال")) return <ChildCareOutlinedIcon aria-hidden sx={sx} />;
+  if (specialty.includes("نفس")) return <PsychologyOutlinedIcon aria-hidden sx={sx} />;
+  return <HealingOutlinedIcon aria-hidden sx={sx} />;
+}
 
 // Frosted pill used for the hero meta chips (white text on the dark aurora surface).
 const heroChipSx = {
   display: "inline-flex",
   alignItems: "center",
+  gap: 0.75,
+  height: 30,
   borderRadius: "999px",
-  px: 1.5,
-  py: 0.5,
+  px: 1.25,
   fontSize: 13,
   fontWeight: 700,
   color: "#FFFFFF",
   bgcolor: "rgba(255,255,255,0.12)",
-  border: "1px solid rgba(255,255,255,0.20)",
-  backdropFilter: "blur(8px)",
+  border: "1px solid rgba(255,255,255,0.28)",
+  backdropFilter: "blur(14px)",
   "@supports not (backdrop-filter: blur(1px))": { bgcolor: "rgba(255,255,255,0.18)" },
   "@media (prefers-reduced-transparency: reduce)": { bgcolor: "rgba(255,255,255,0.14)", backdropFilter: "none" },
 } as const;
@@ -156,10 +190,12 @@ function DoctorDashboardPage() {
   }, [hash]);
   const [available, setAvailable] = useState(true);
   const [toast, setToast] = useState<string | null>(null);
-  const [from, setFrom] = useState("09:00");
-  const [to, setTo] = useState("14:00");
 
-  const hoursInvalid = !from || !to || toMinutes(to) <= toMinutes(from);
+  const heroDate = new Intl.DateTimeFormat("ar-SY", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  }).format(new Date());
 
   return (
     <Box sx={{ width: "100%" }}>
@@ -176,99 +212,135 @@ function DoctorDashboardPage() {
       <Box
         sx={{
           position: "relative",
-          isolation: "isolate",
           overflow: "hidden",
           mb: PAGE_SECTION_GAP,
-          p: { xs: 2.5, md: 4 },
-          minHeight: 200,
+          p: { xs: 2.5, md: "28px 32px" },
           borderRadius: "20px",
-          border: "1px solid rgba(255,255,255,0.10)",
           background: HERO_BG,
           color: "#FFFFFF",
           display: "flex",
           flexDirection: { xs: "column", md: "row" },
-          alignItems: { xs: "flex-start", md: "center" },
+          alignItems: { xs: "stretch", md: "center" },
           justifyContent: "space-between",
           gap: 3,
-          "&::before": {
-            content: '""',
-            position: "absolute",
-            inset: 0,
-            zIndex: -1,
-            backgroundImage: "radial-gradient(rgba(255,255,255,0.10) 1px, transparent 1.5px)",
-            backgroundSize: "18px 18px",
-            maskImage: "linear-gradient(to bottom, rgba(0,0,0,0.9), transparent 85%)",
-            WebkitMaskImage: "linear-gradient(to bottom, rgba(0,0,0,0.9), transparent 85%)",
-          },
         }}
       >
-        <Box sx={{ display: "flex", alignItems: "center", gap: 2, minWidth: 0 }}>
-          <Box sx={{ position: "relative", flexShrink: 0 }}>
-            <Avatar
-              src={currentDoctor.photo}
-              alt={currentDoctor.name}
-              sx={{
-                width: 92,
-                height: 92,
-                border: "3px solid #FFFFFF",
-                boxShadow: "0 10px 28px rgba(0,0,0,0.22)",
-              }}
-            />
-            <Box
-              component="span"
-              aria-hidden
-              sx={{
-                position: "absolute",
-                bottom: 2,
-                insetInlineEnd: 2,
-                width: 20,
-                height: 20,
-                borderRadius: "50%",
-                bgcolor: available ? DOCTOR_COLORS.accent : "#9AA9A3",
-                border: "3px solid #075540",
-              }}
-            />
+        {/* Decorative medical icons — presentation only */}
+        <Box
+          aria-hidden
+          sx={{
+            position: "absolute",
+            inset: 0,
+            zIndex: 0,
+            pointerEvents: "none",
+            overflow: "hidden",
+            color: "rgba(255,255,255,0.10)",
+            lineHeight: 0,
+          }}
+        >
+          <MonitorHeartOutlinedIcon
+            sx={{ position: "absolute", insetInlineStart: "52%", bottom: -48, fontSize: 190, transform: "rotate(-12deg)" }}
+          />
+          <HealthAndSafetyOutlinedIcon
+            sx={{ position: "absolute", insetInlineEnd: -60, bottom: -72, fontSize: 200, transform: "rotate(10deg)" }}
+          />
+          <MedicalServicesOutlinedIcon
+            sx={{ position: "absolute", top: 14, insetInlineEnd: "38%", fontSize: 56, transform: "rotate(-14deg)", display: { xs: "none", md: "block" } }}
+          />
+          <VaccinesOutlinedIcon
+            sx={{ position: "absolute", top: 24, insetInlineStart: "44%", fontSize: 60, transform: "rotate(30deg)", display: { xs: "none", md: "block" } }}
+          />
+          <FavoriteBorderIcon
+            sx={{ position: "absolute", bottom: 18, insetInlineStart: "66%", fontSize: 64, transform: "rotate(-8deg)", display: { xs: "none", md: "block" } }}
+          />
+          <Box
+            component="svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            sx={{
+              position: "absolute",
+              top: -20,
+              insetInlineStart: "60%",
+              width: 120,
+              height: 120,
+              transform: "rotate(18deg)",
+              display: { xs: "none", md: "block" },
+            }}
+          >
+            <path d="M11 2v2" />
+            <path d="M5 2v2" />
+            <path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1" />
+            <path d="M8 15a6 6 0 0 0 12 0v-3" />
+            <circle cx="20" cy="10" r="2" />
           </Box>
-          <Box sx={{ minWidth: 0 }}>
-            <Typography sx={{ fontSize: 14, color: "rgba(255,255,255,0.78)", mb: 0.25 }}>
-              يوم مهني موفق
-            </Typography>
-            <Typography variant="h4" sx={{ fontWeight: 700, fontSize: { xs: 24, md: 30 }, lineHeight: 1.3, mb: 1 }}>
-              مرحبًا د. {currentDoctor.firstName}
-            </Typography>
-            <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
-              <Box component="span" sx={heroChipSx}>{currentDoctor.specialty}</Box>
-              <Box component="span" sx={heroChipSx}>{`${toArabic(currentDoctor.yearsExperience)} سنوات خبرة`}</Box>
-              <Box component="span" sx={heroChipSx}>
-                {`★ ${toArabic(currentDoctor.rating.toString().replace(".", "٫"))} من ٥`}
-              </Box>
+        </Box>
+
+        <Box sx={{ position: "relative", zIndex: 1, minWidth: 0 }}>
+          <Typography sx={{ fontWeight: 700, fontSize: 32, lineHeight: 1.25, mb: 0.5 }}>
+            مرحبًا د. {currentDoctor.firstName}
+          </Typography>
+          <Typography sx={{ fontSize: 14, color: "rgba(255,255,255,0.8)", mb: 1.5 }}>
+            {heroDate}
+          </Typography>
+          <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
+            <Box component="span" sx={heroChipSx}>
+              {getSpecialtyIcon(currentDoctor.specialty)}
+              {currentDoctor.specialty}
+            </Box>
+            <Box component="span" sx={heroChipSx}>
+              <WorkspacePremiumOutlinedIcon aria-hidden sx={{ fontSize: 16 }} />
+              {`${toArabic(currentDoctor.yearsExperience)} سنوات خبرة`}
+            </Box>
+            <Box component="span" sx={heroChipSx}>
+              <StarRoundedIcon aria-hidden sx={{ fontSize: 16, color: "#FFD66B" }} />
+              {`${toArabic(currentDoctor.rating.toString().replace(".", "٫"))} من ٥`}
             </Box>
           </Box>
         </Box>
 
         <Box
           sx={{
+            position: "relative",
+            zIndex: 1,
             width: { xs: "100%", md: "auto" },
-            minWidth: { md: 320 },
-            py: 1.75,
-            px: 2.5,
+            minWidth: { md: 340 },
+            p: 2,
             borderRadius: "16px",
-            bgcolor: "rgba(255,255,255,0.10)",
-            border: "1px solid rgba(255,255,255,0.20)",
-            backdropFilter: "blur(10px)",
+            bgcolor: "rgba(255,255,255,0.12)",
+            border: "1px solid rgba(255,255,255,0.28)",
+            backdropFilter: "blur(14px)",
+            boxShadow: "inset 0 1px 0 rgba(255,255,255,0.25), 0 8px 24px rgba(0,0,0,0.12)",
             display: "flex",
             alignItems: "center",
-            justifyContent: "space-between",
             gap: 2,
             "@supports not (backdrop-filter: blur(1px))": { bgcolor: "rgba(255,255,255,0.18)" },
             "@media (prefers-reduced-transparency: reduce)": { bgcolor: "rgba(255,255,255,0.14)", backdropFilter: "none" },
           }}
         >
-          <Box sx={{ minWidth: 0 }}>
-            <Typography sx={{ fontWeight: 700 }}>
+          <Box
+            sx={{
+              width: 40,
+              height: 40,
+              flexShrink: 0,
+              borderRadius: "12px",
+              bgcolor: "rgba(255,255,255,0.16)",
+              border: "1px solid rgba(255,255,255,0.28)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <HomeOutlinedIcon aria-hidden sx={{ fontSize: 22 }} />
+          </Box>
+          <Box sx={{ minWidth: 0, flex: 1 }}>
+            <Typography sx={{ fontWeight: 700, fontSize: 16 }}>
               {available ? "متاحة للزيارات المنزلية" : "غير متاحة حاليًا"}
             </Typography>
-            <Typography sx={{ fontSize: 13, color: "rgba(255,255,255,0.78)" }}>
+            <Typography sx={{ fontSize: 12.5, color: "rgba(255,255,255,0.78)" }}>
               {available ? "يمكنك إيقاف التوافر في أي وقت" : "فعّلي التوافر لاستقبال الطلبات"}
             </Typography>
           </Box>
@@ -300,36 +372,19 @@ function DoctorDashboardPage() {
       <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", lg: "2fr 1fr" }, gap: CARD_GAP, alignItems: "start", mb: PAGE_SECTION_GAP }}>
         {/* Work schedule */}
         <Box sx={{ ...cardSx, p: { xs: CARD_PADDING, md: 3.5 } }}>
-          <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>
-            جدول الدوام
-          </Typography>
-          <Typography variant="body2" sx={{ color: "text.secondary", mb: 3 }}>
+          <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 2 }}>
+            <IconTile>
+              <CalendarMonthOutlinedIcon aria-hidden />
+            </IconTile>
+            <Typography variant="h6" sx={{ fontWeight: 700 }}>
+              جدول الدوام
+            </Typography>
+          </Box>
+          <Typography variant="body2" sx={{ color: "text.secondary", mb: 0.5 }}>
             الدوام الثابت · {SCHEDULE_DAYS}
           </Typography>
-
-          <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, gap: 2 }}>
-            <TextField
-              label="من الساعة"
-              type="time"
-              value={from}
-              onChange={(e) => setFrom(e.target.value)}
-              error={hoursInvalid}
-              slotProps={{ inputLabel: { shrink: true } }}
-            />
-            <TextField
-              label="إلى الساعة"
-              type="time"
-              value={to}
-              onChange={(e) => setTo(e.target.value)}
-              error={hoursInvalid}
-              slotProps={{ inputLabel: { shrink: true } }}
-            />
-          </Box>
-          <Typography
-            variant="caption"
-            sx={{ display: "block", mt: 1, mb: 3, color: hoursInvalid ? "error.main" : "text.secondary" }}
-          >
-            اختر وقتًا متاحًا؛ النهاية بعد البداية.
+          <Typography variant="body2" sx={{ color: "text.secondary", mb: 3, fontVariantNumeric: "tabular-nums" }}>
+            {SCHEDULE_HOURS}
           </Typography>
 
           <Typography sx={{ fontWeight: 700, mb: 1.5 }}>الإثنين ٩ نوفمبر</Typography>
@@ -365,9 +420,14 @@ function DoctorDashboardPage() {
 
         {/* Wallet */}
         <Box id="wallet" sx={{ ...cardSx, p: { xs: CARD_PADDING, md: 3.5 }, scrollMarginTop: 96 }}>
-          <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>
-            محفظتي
-          </Typography>
+          <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 2 }}>
+            <IconTile>
+              <AccountBalanceWalletOutlinedIcon aria-hidden />
+            </IconTile>
+            <Typography variant="h6" sx={{ fontWeight: 700 }}>
+              محفظتي
+            </Typography>
+          </Box>
           <Box sx={{ display: "flex", flexDirection: "column", gap: 1, mb: 2 }}>
             <Box sx={{ display: "flex", justifyContent: "space-between" }}>
               <Typography sx={{ color: "text.secondary" }}>إجمالي الكشفيات</Typography>

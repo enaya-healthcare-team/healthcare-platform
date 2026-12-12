@@ -116,7 +116,7 @@ function DoctorWalletTransferPage() {
               type="button"
               variant="contained"
               size="large"
-              onClick={() => navigate("/doctor/dashboard#wallet")}
+              onClick={() => navigate("/doctor/wallet")}
               sx={{ ...secondaryButtonSx, height: "auto", py: 1.25, px: 4 }}
             >
               العودة إلى المحفظة
@@ -165,7 +165,7 @@ function DoctorWalletTransferPage() {
           open
           amount={done.amount}
           last4={done.last4}
-          onClose={() => navigate("/doctor/dashboard#wallet")}
+          onClose={() => navigate("/doctor/wallet")}
         />
       )}
     </Box>

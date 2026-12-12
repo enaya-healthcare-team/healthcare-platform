@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { ReactNode } from "react";
 import { Alert, Box, Button, Link, Snackbar, Switch, Typography } from "@mui/material";
-import { Link as RouterLink, useLocation, useNavigate } from "react-router";
+import { Link as RouterLink, useNavigate } from "react-router";
 import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
 import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
 import TrendingUpOutlinedIcon from "@mui/icons-material/TrendingUpOutlined";
@@ -182,12 +182,6 @@ function StatCard({ icon, label, value, note }: StatCardProps) {
 
 function DoctorDashboardPage() {
   const navigate = useNavigate();
-  const { hash } = useLocation();
-  useEffect(() => {
-    if (hash === "#wallet") {
-      document.getElementById("wallet")?.scrollIntoView({ block: "center" });
-    }
-  }, [hash]);
   const [available, setAvailable] = useState(true);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -419,7 +413,7 @@ function DoctorDashboardPage() {
         </Box>
 
         {/* Wallet */}
-        <Box id="wallet" sx={{ ...cardSx, p: { xs: CARD_PADDING, md: 3.5 }, scrollMarginTop: 96 }}>
+        <Box sx={{ ...cardSx, p: { xs: CARD_PADDING, md: 3.5 } }}>
           <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 2 }}>
             <IconTile>
               <AccountBalanceWalletOutlinedIcon aria-hidden />
@@ -459,9 +453,18 @@ function DoctorDashboardPage() {
           <Typography sx={{ fontWeight: 700, fontSize: 18, color: "primary.main", mb: 0.5 }}>
             {money(LAST_TRANSFER.amount)} · تم التحويل
           </Typography>
-          <Typography variant="caption" sx={{ color: "text.secondary" }}>
+          <Typography variant="caption" sx={{ color: "text.secondary", display: "block" }}>
             {LAST_TRANSFER.date} · الحساب المنتهي {LAST_TRANSFER.account}
           </Typography>
+          <Link
+            component={RouterLink}
+            to="/doctor/wallet"
+            underline="hover"
+            sx={{ fontWeight: 700, display: "inline-flex", alignItems: "center", gap: 0.5, mt: 2 }}
+          >
+            عرض المحفظة والأرباح
+            <ArrowBackIcon sx={{ fontSize: 16 }} />
+          </Link>
         </Box>
       </Box>
 

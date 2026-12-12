@@ -3,6 +3,7 @@ import { Navigate, useLocation, useNavigate, useParams } from "react-router";
 import { visitDetails } from "../../Utils/doctorRequestsMock";
 import type { ReportForm } from "../../Utils/reportSchemas";
 import { cardSx, secondaryButtonSx } from "../../Components/Doctor/doctorStyles";
+import DoctorPageHeader from "../../Components/Doctor/DoctorPageHeader";
 import { toArabic } from "../../Utils/format";
 
 function DoctorReportReviewPage() {
@@ -24,10 +25,10 @@ function DoctorReportReviewPage() {
 
   return (
     <Box>
-      <Typography variant="h5" sx={{ fontWeight: 700, mb: 1 }}>
-        مراجعة واعتماد التقرير
-      </Typography>
-      <Typography sx={{ color: "text.secondary", mb: 3 }}>لا تعتمد التقرير إلا بعد التحقّق من المحتوى السريري.</Typography>
+      <DoctorPageHeader
+        title="مراجعة واعتماد التقرير"
+        subtitle="لا تعتمد التقرير إلا بعد التحقّق من المحتوى السريري."
+      />
 
       <Box sx={cardSx}>
         <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>

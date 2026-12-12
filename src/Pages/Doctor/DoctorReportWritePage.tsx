@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Alert, Box, Breadcrumbs, Button, Link, Snackbar, TextField, Tooltip, Typography } from "@mui/material";
+import { Alert, Box, Button, Link, Snackbar, TextField, Tooltip, Typography } from "@mui/material";
 import { Link as RouterLink, useLocation, useNavigate, useParams } from "react-router";
 import { emptyReport, reportSchema } from "../../Utils/reportSchemas";
 import type { ReportForm } from "../../Utils/reportSchemas"
 import { visitDetails } from "../../Utils/doctorRequestsMock";
-import { cardSx, secondaryButtonSx } from "../../Components/Doctor/doctorStyles";
+import { CARD_GAP, cardSx, secondaryButtonSx } from "../../Components/Doctor/doctorStyles";
+import DoctorPageHeader from "../../Components/Doctor/DoctorPageHeader";
 import StatusBadge from "../../Components/Doctor/StatusBadge";
 import { toArabic } from "../../Utils/format";
 
@@ -62,19 +63,16 @@ function DoctorReportWritePage() {
 
   return (
     <Box>
-      <Breadcrumbs aria-label="مسار التنقل" sx={{ fontSize: 13, mb: 2 }}>
-        <Link component={RouterLink} to="/doctor/dashboard" underline="hover" color="inherit">
-          بوابة الطبيب
-        </Link>
-        <Typography sx={{ fontSize: 13 }}>كتابة التقرير الطبي</Typography>
-      </Breadcrumbs>
+      <DoctorPageHeader
+        breadcrumbs={[
+          { label: "بوابة الطبيب", to: "/doctor/dashboard" },
+          { label: "كتابة التقرير الطبي" },
+        ]}
+        title="كتابة التقرير الطبي"
+        subtitle="وثّق الزيارة وخطة العلاج والمتابعة"
+      />
 
-      <Typography variant="h5" sx={{ fontWeight: 700, mb: 1 }}>
-        كتابة التقرير الطبي
-      </Typography>
-      <Typography sx={{ color: "text.secondary", mb: 3 }}>وثّق الزيارة وخطة العلاج والمتابعة</Typography>
-
-      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", lg: "2fr 1fr" }, gap: 2, alignItems: "start" }}>
+      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", lg: "2fr 1fr" }, gap: CARD_GAP, alignItems: "start" }}>
         {/* Report form */}
         <Box component="form" noValidate onSubmit={handleSubmit(onSubmit, onInvalid)} sx={cardSx}>
           <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>
@@ -209,9 +207,9 @@ function DoctorReportWritePage() {
         </Box>
 
         {/* Side cards */}
-        <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+        <Box sx={{ display: "flex", flexDirection: "column", gap: CARD_GAP }}>
           <Box sx={cardSx}>
-            <Typography variant="h5" sx={{ fontWeight: 700, mb: 1 }}>
+            <Typography variant="h5" component="h2" sx={{ fontWeight: 700, mb: 1 }}>
               {visit.patient}
             </Typography>
             <Typography variant="body2" sx={{ color: "text.secondary", mb: 2 }}>

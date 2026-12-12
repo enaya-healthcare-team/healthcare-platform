@@ -1,7 +1,8 @@
 import { Box, Button, Tooltip, Typography } from "@mui/material";
 import { useNavigate, useParams } from "react-router";
 import { REPORT_STATUS_LABEL, medicalReports } from "../../Utils/doctorReportsMock";
-import { cardSx, secondaryButtonSx } from "../../Components/Doctor/doctorStyles";
+import { CARD_GAP, PAGE_SECTION_GAP, cardSx, secondaryButtonSx } from "../../Components/Doctor/doctorStyles";
+import DoctorPageHeader from "../../Components/Doctor/DoctorPageHeader";
 
 const formatDate = (iso: string) =>
   new Date(`${iso}T00:00:00`).toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" });
@@ -26,10 +27,10 @@ function DoctorReportDetailsPage() {
   if (!report) {
     return (
       <Box>
-        <Typography variant="h5" sx={{ fontWeight: 700, mb: 2 }}>
-          التقرير غير موجود
-        </Typography>
-        <Typography sx={{ color: "text.secondary", mb: 3 }}>قد يكون الرابط قديمًا أو أن التقرير لم يعد متاحًا.</Typography>
+        <DoctorPageHeader
+          title="التقرير غير موجود"
+          subtitle="قد يكون الرابط قديمًا أو أن التقرير لم يعد متاحًا."
+        />
         <Button variant="contained" onClick={() => navigate("/doctor/reports")} sx={secondaryButtonSx}>
           العودة للسجل
         </Button>
@@ -39,11 +40,9 @@ function DoctorReportDetailsPage() {
 
   return (
     <Box>
-      <Typography variant="h5" sx={{ fontWeight: 700, mb: 2 }}>
-        تفاصيل التقرير الطبي
-      </Typography>
+      <DoctorPageHeader title="تفاصيل التقرير الطبي" />
 
-      <Box sx={{ ...cardSx, mb: 2 }}>
+      <Box sx={{ ...cardSx, mb: PAGE_SECTION_GAP }}>
         <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>
           تقرير زيارة المريض: {report.patient}
         </Typography>
@@ -75,7 +74,7 @@ function DoctorReportDetailsPage() {
         </Tooltip>
       </Box>
 
-      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" }, gap: 2, mb: 2 }}>
+      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" }, gap: CARD_GAP, mb: PAGE_SECTION_GAP }}>
         <Section title="الأعراض والشكوى">
           <Box component="ul" sx={{ m: 0, p: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 1.5 }}>
             {report.symptoms.map((s) => (
@@ -93,7 +92,7 @@ function DoctorReportDetailsPage() {
         </Section>
       </Box>
 
-      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" }, gap: 2, mb: 2 }}>
+      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" }, gap: CARD_GAP, mb: PAGE_SECTION_GAP }}>
         <Section title="التشخيص الطبي">
           <Typography>{report.diagnosisDetails}</Typography>
         </Section>

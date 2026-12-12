@@ -4,7 +4,8 @@ import { useNavigate } from "react-router";
 import { REPORT_STATUS_LABEL, medicalReports } from "../../Utils/doctorReportsMock";
 import type { ReportStatus } from "../../Utils/doctorReportsMock";
 import { currentDoctor } from "../../Utils/doctorMock";
-import { cardSx, secondaryButtonSx } from "../../Components/Doctor/doctorStyles";
+import { CARD_GAP, PAGE_SECTION_GAP, cardSx, secondaryButtonSx } from "../../Components/Doctor/doctorStyles";
+import DoctorPageHeader from "../../Components/Doctor/DoctorPageHeader";
 import StatusBadge from "../../Components/Doctor/StatusBadge";
 
 const formatDate = (iso: string) =>
@@ -32,15 +33,13 @@ function DoctorReportsPage() {
 
   return (
     <Box>
-      <Typography variant="h5" sx={{ fontWeight: 700, mb: 1 }}>
-        سجل التقارير الطبية
-      </Typography>
-      <Typography sx={{ mb: 2 }}>
-        {currentDoctor.name} ({currentDoctor.specialty})
-      </Typography>
+      <DoctorPageHeader
+        title="سجل التقارير الطبية"
+        subtitle={`${currentDoctor.name} (${currentDoctor.specialty})`}
+      />
 
       {/* Filters */}
-      <Box sx={{ ...cardSx, mb: 2, display: "grid", gridTemplateColumns: { xs: "1fr", md: "repeat(3, 1fr)" }, gap: 2 }}>
+      <Box sx={{ ...cardSx, mb: PAGE_SECTION_GAP, display: "grid", gridTemplateColumns: { xs: "1fr", md: "repeat(3, 1fr)" }, gap: 2 }}>
         <TextField
           label="بحث عن مريض أو تقرير"
           placeholder="الاسم أو رقم الملف"
@@ -81,7 +80,7 @@ function DoctorReportsPage() {
       </Box>
 
       {/* Reports */}
-      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" }, gap: 2, mb: 2 }}>
+      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" }, gap: CARD_GAP, mb: PAGE_SECTION_GAP }}>
         {visible.length === 0 && (
           <Box sx={{ ...cardSx, textAlign: "center", color: "text.secondary" }}>لا توجد تقارير مطابقة للبحث.</Box>
         )}

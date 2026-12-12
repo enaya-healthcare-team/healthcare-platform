@@ -1,18 +1,26 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { Alert, Avatar, Box, Breadcrumbs, Button, Link, Snackbar, Switch, TextField, Typography } from "@mui/material";
+import { Alert, Avatar, Box, Button, Link, Snackbar, Switch, TextField, Typography } from "@mui/material";
 import { Link as RouterLink, useNavigate } from "react-router";
 import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
 import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
 import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
 import TrendingUpOutlinedIcon from "@mui/icons-material/TrendingUpOutlined";
 import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
+import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutlineOutlined";
+import AccessTimeIcon from "@mui/icons-material/AccessTime";
+import HighlightOffIcon from "@mui/icons-material/HighlightOff";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { currentDoctor } from "../../Utils/doctorMock";
 import { BarChart, DonutChart, LineChart } from "../../Components/Doctor/DashboardCharts";
+import type { DonutSegment } from "../../Components/Doctor/DashboardCharts";
+import DoctorPageHeader from "../../Components/Doctor/DoctorPageHeader";
 import {
+  CARD_GAP,
+  CARD_PADDING,
   DOCTOR_COLORS,
   HERO_BG,
+  PAGE_SECTION_GAP,
   cardSx,
   helperTextSx,
   iconTileSx,
@@ -21,14 +29,16 @@ import { toArabic } from "../../Utils/format";
 
 const money = (n: number) => `${n.toLocaleString("ar-EG")} ر.س`;
 
-// Icon-tile color encodes the domain: money/earnings = green, patient/request activity = blue.
-type IconTone = "money" | "activity";
-
 // TODO: replace all the mock figures below with real values from the API
-const STATS: { label: string; value: string; note: string; icon: ReactNode; tone: IconTone }[] = [
-  { label: "أرباح اليوم", value: money(675), note: "٣ زيارات مكتملة", icon: <PaymentsOutlinedIcon />, tone: "money" },
-  { label: "صافي أرباح الشهر", value: money(10800), note: "٤٨ زيارة مكتملة", icon: <TrendingUpOutlinedIcon />, tone: "money" },
-  { label: "رصيد المحفظة", value: money(5400), note: "متاح للتحويل", icon: <AccountBalanceWalletOutlinedIcon />, tone: "money" },
+// Monthly visits, oldest → newest: حزيران، تموز، آب، أيلول، تشرين الأول، تشرين الثاني.
+const MONTHLY_VISITS_SERIES = [18, 22, 20, 24, 25, 31];
+const TOTAL_VISITS = MONTHLY_VISITS_SERIES.reduce((sum, visits) => sum + visits, 0);
+const MONTHLY_VISITS = MONTHLY_VISITS_SERIES[MONTHLY_VISITS_SERIES.length - 1];
+
+const STATS: { label: string; value: string; note: string; icon: ReactNode }[] = [
+  { label: "أرباح اليوم", value: money(675), note: "٣ زيارات مكتملة", icon: <PaymentsOutlinedIcon /> },
+  { label: "صافي أرباح الشهر", value: money(10800), note: `${toArabic(MONTHLY_VISITS)} زيارة مكتملة`, icon: <TrendingUpOutlinedIcon /> },
+  { label: "رصيد المحفظة", value: money(5400), note: "متاح للتحويل", icon: <AccountBalanceWalletOutlinedIcon /> },
 ];
 
 const WALLET = { visits: 12000, commissionRate: 10, commission: 1200, net: 10800 };
@@ -40,17 +50,31 @@ const CLINIC_BOOKINGS = [
   { time: "١٢:٣٠ م", patient: "خالد محمود", type: "حجز عيادة" },
 ];
 
-const ACTIVITY: { label: string; value: string; note: string; icon: ReactNode; tone: IconTone }[] = [
-  { label: "الطلبات", value: "١٢", note: "طلبات اليوم", icon: <CalendarMonthOutlinedIcon />, tone: "activity" },
-  { label: "الزيارات", value: "٤٨", note: "زيارات هذا الشهر", icon: <CalendarMonthOutlinedIcon />, tone: "activity" },
-  { label: "مرضى تم معالجتهم", value: "٣٦", note: "هذا الشهر", icon: <PersonOutlineOutlinedIcon />, tone: "activity" },
-  { label: "مرضى تحت المتابعة", value: "١٨", note: "متابعة مستمرة", icon: <PersonOutlineOutlinedIcon />, tone: "activity" },
+const ACTIVITY: { label: string; value: string; note: string; icon: ReactNode }[] = [
+  { label: "الطلبات", value: "١٢", note: "طلبات اليوم", icon: <CalendarMonthOutlinedIcon /> },
+  { label: "الزيارات", value: toArabic(MONTHLY_VISITS), note: "زيارات هذا الشهر", icon: <CalendarMonthOutlinedIcon /> },
+  { label: "مرضى تم معالجتهم", value: "٣٦", note: "هذا الشهر", icon: <PersonOutlineOutlinedIcon /> },
+  { label: "مرضى تحت المتابعة", value: "١٨", note: "متابعة مستمرة", icon: <PersonOutlineOutlinedIcon /> },
 ];
 
-// Shown left to right, as the charts are drawn
-const WEEK_LABELS = ["الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد", "الإثنين"];
-const WEEK_VISITS = [4, 7, 5, 10, 7, 11, 8];
-const TREND_VISITS = [3, 5, 4, 8, 6, 9, 12];
+// TODO: replace the status breakdown with the real values from the API
+const STATUS_BREAKDOWN: DonutSegment[] = [
+  { label: "مكتملة", percent: 76, color: DOCTOR_COLORS.primary, shape: "circle", icon: <CheckCircleOutlineIcon /> },
+  { label: "قيد الانتظار", percent: 14, color: DOCTOR_COLORS.slate, shape: "circle", icon: <AccessTimeIcon /> },
+  { label: "ملغاة", percent: 10, color: DOCTOR_COLORS.danger, shape: "diamond", icon: <HighlightOffIcon /> },
+];
+
+// Shown right-to-left (first entry is drawn at the right), Saturday → Friday.
+const WEEK_LABELS = ["السبت", "الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة"];
+const WEEK_VISITS = [5, 4, 6, 4, 5, 4, 2];
+const WEEK_POINTS = WEEK_LABELS.map((label, index) => ({ label, value: WEEK_VISITS[index] }));
+
+// Shown right-to-left: the oldest month (حزيران) on the right, the newest (تشرين الثاني) on the left.
+const MONTH_LABELS = ["حزيران", "تموز", "آب", "أيلول", "تشرين الأول", "تشرين الثاني"];
+const MONTH_POINTS = MONTHLY_VISITS_SERIES.map((value, index) => ({
+  label: MONTH_LABELS[index],
+  value,
+}));
 
 const toMinutes = (time: string) => {
   const [h, m] = time.split(":").map(Number);
@@ -74,28 +98,51 @@ const heroChipSx = {
   "@media (prefers-reduced-transparency: reduce)": { bgcolor: "rgba(255,255,255,0.14)", backdropFilter: "none" },
 } as const;
 const chartCardSx = { ...cardSx, display: "flex", flexDirection: "column" };
-const chartBodySx = { flex: 1, minWidth: 0, display: "flex", flexDirection: "column", justifyContent: "center" };
+const chartBodySx = { flex: 1, minWidth: 0, display: "flex", flexDirection: "column" };
+// Chart subtitles: neutral, never bold/green, clamped to two lines and given a
+// reserved height so the three cards keep identical inner spacing.
+const chartSubtitleSx = {
+  color: "text.secondary",
+  fontSize: 14,
+  fontWeight: 400,
+  lineHeight: 1.5,
+  minHeight: 42,
+  mb: 2,
+  display: "-webkit-box",
+  WebkitLineClamp: 2,
+  WebkitBoxOrient: "vertical",
+  overflow: "hidden",
+} as const;
 
-function IconTile({ tone, children }: { tone: IconTone; children: ReactNode }) {
-  return <Box sx={iconTileSx(tone === "money" ? DOCTOR_COLORS.primary : DOCTOR_COLORS.info)}>{children}</Box>;
+function IconTile({ children }: { children: ReactNode }) {
+  return <Box sx={iconTileSx(DOCTOR_COLORS.primary)}>{children}</Box>;
 }
 
 interface StatCardProps {
   icon: ReactNode;
-  tone: IconTone;
   label: string;
   value: string;
   note: string;
 }
 
-function StatCard({ icon, tone, label, value, note }: StatCardProps) {
+function StatCard({ icon, label, value, note }: StatCardProps) {
   return (
-    <Box sx={cardSx}>
-      <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1 }}>
-        <IconTile tone={tone}>{icon}</IconTile>
+    <Box sx={{ ...cardSx, p: { xs: CARD_PADDING, md: 3.5 } }}>
+      <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: { xs: 1, md: 2.5 } }}>
+        <IconTile>{icon}</IconTile>
         <Typography sx={{ color: "text.secondary" }}>{label}</Typography>
       </Box>
-      <Typography sx={{ fontWeight: 700, fontSize: 28, mb: 0.5, fontVariantNumeric: "tabular-nums" }}>{value}</Typography>
+      <Typography
+        sx={{
+          fontWeight: 700,
+          fontSize: { xs: 28, md: 34 },
+          lineHeight: 1.2,
+          mb: { xs: 0.5, md: 1.5 },
+          fontVariantNumeric: "tabular-nums",
+        }}
+      >
+        {value}
+      </Typography>
       <Typography sx={helperTextSx}>{note}</Typography>
     </Box>
   );
@@ -112,17 +159,14 @@ function DoctorDashboardPage() {
 
   return (
     <Box sx={{ width: "100%" }}>
-      <Breadcrumbs aria-label="مسار التنقل" sx={{ fontSize: 13, mb: 1 }}>
-        <Link component={RouterLink} to="/doctor/dashboard" underline="hover" color="inherit">
-          بوابة الطبيب
-        </Link>
-        <Typography sx={{ fontSize: 13 }}>لوحة الطبيب والمحفظة</Typography>
-      </Breadcrumbs>
-
-      <Typography variant="h5" sx={{ fontWeight: 700, mb: 0.5 }}>
-        لوحة الطبيب والمحفظة
-      </Typography>
-      <Typography sx={{ color: "text.secondary", mb: 2 }}>نظرة واضحة على يومك المهني</Typography>
+      <DoctorPageHeader
+        breadcrumbs={[
+          { label: "بوابة الطبيب", to: "/doctor/dashboard" },
+          { label: "لوحة الطبيب والمحفظة" },
+        ]}
+        title="لوحة الطبيب والمحفظة"
+        subtitle="نظرة واضحة على يومك المهني"
+      />
 
       {/* Hero: profile + welcome + availability — the page's only dark "aurora" block */}
       <Box
@@ -130,8 +174,9 @@ function DoctorDashboardPage() {
           position: "relative",
           isolation: "isolate",
           overflow: "hidden",
-          mb: 2,
-          p: { xs: 2.5, md: 3.5 },
+          mb: PAGE_SECTION_GAP,
+          p: { xs: 2.5, md: 4 },
+          minHeight: 200,
           borderRadius: "20px",
           border: "1px solid rgba(255,255,255,0.10)",
           background: HERO_BG,
@@ -241,17 +286,17 @@ function DoctorDashboardPage() {
       </Box>
 
       {/* Stat cards */}
-      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(3, 1fr)" }, gap: 2, mb: 2 }}>
+      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(3, 1fr)" }, gap: CARD_GAP, mb: PAGE_SECTION_GAP }}>
         {STATS.map((stat) => (
-          <StatCard key={stat.label} icon={stat.icon} tone={stat.tone} label={stat.label} value={stat.value} note={stat.note} />
+          <StatCard key={stat.label} icon={stat.icon} label={stat.label} value={stat.value} note={stat.note} />
         ))}
       </Box>
 
       {/* Schedule + wallet */}
-      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", lg: "2fr 1fr" }, gap: 2, alignItems: "start", mb: 4 }}>
+      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", lg: "2fr 1fr" }, gap: CARD_GAP, alignItems: "start", mb: PAGE_SECTION_GAP }}>
         {/* Work schedule */}
-        <Box sx={cardSx}>
-          <Typography variant="h6" sx={{ fontWeight: 700, mb: 1 }}>
+        <Box sx={{ ...cardSx, p: { xs: CARD_PADDING, md: 3.5 } }}>
+          <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>
             جدول الدوام
           </Typography>
           <Typography variant="body2" sx={{ color: "text.secondary", mb: 3 }}>
@@ -315,7 +360,7 @@ function DoctorDashboardPage() {
         </Box>
 
         {/* Wallet */}
-        <Box sx={cardSx}>
+        <Box sx={{ ...cardSx, p: { xs: CARD_PADDING, md: 3.5 } }}>
           <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>
             محفظتي
           </Typography>
@@ -360,36 +405,39 @@ function DoctorDashboardPage() {
       <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>
         نظرة على النشاط
       </Typography>
-      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)", md: "repeat(4, 1fr)" }, gap: 2, mb: 2 }}>
+      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)", md: "repeat(4, 1fr)" }, gap: CARD_GAP, mb: PAGE_SECTION_GAP }}>
         {ACTIVITY.map((item) => (
-          <StatCard key={item.label} icon={item.icon} tone={item.tone} label={item.label} value={item.value} note={item.note} />
+          <StatCard key={item.label} icon={item.icon} label={item.label} value={item.value} note={item.note} />
         ))}
       </Box>
 
       {/* Charts — equal-height cards, no overflow at md/lg */}
-      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", lg: "repeat(3, 1fr)" }, gap: 2, alignItems: "stretch" }}>
+      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)", md: "repeat(3, 1fr)" }, gap: CARD_GAP, alignItems: "stretch" }}>
         <Box sx={chartCardSx}>
-          <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>
-            توزيع الزيارات
+          <Typography variant="h6" sx={{ fontWeight: 700, mb: 0.5 }}>
+            توزيع الزيارات حسب الحالة
           </Typography>
+          <Typography sx={chartSubtitleSx}>توزيع الزيارات خلال آخر ٦ أشهر · الإجمالي ١٠٠٪</Typography>
           <Box sx={chartBodySx}>
-            <DonutChart completed={72} />
+            <DonutChart total={TOTAL_VISITS} segments={STATUS_BREAKDOWN} />
           </Box>
         </Box>
         <Box sx={chartCardSx}>
-          <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>
-            النشاط الأسبوعي
+          <Typography variant="h6" sx={{ fontWeight: 700, mb: 0.5 }}>
+            الزيارات المنجزة هذا الأسبوع
           </Typography>
+          <Typography sx={chartSubtitleSx}>عدد الزيارات المنجزة في كل يوم · السبت إلى الجمعة</Typography>
           <Box sx={chartBodySx}>
-            <BarChart title="النشاط الأسبوعي" labels={WEEK_LABELS} values={WEEK_VISITS} />
+            <BarChart title="الزيارات المنجزة هذا الأسبوع" points={WEEK_POINTS} />
           </Box>
         </Box>
         <Box sx={chartCardSx}>
-          <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>
-            تطوّر الزيارات
+          <Typography variant="h6" sx={{ fontWeight: 700, mb: 0.5 }}>
+            تطور الزيارات
           </Typography>
+          <Typography sx={chartSubtitleSx}>عدد الزيارات المنجزة شهريًا · آخر ٦ أشهر</Typography>
           <Box sx={chartBodySx}>
-            <LineChart title="تطور الزيارات" labels={WEEK_LABELS} values={TREND_VISITS} />
+            <LineChart title="تطور الزيارات" points={MONTH_POINTS} />
           </Box>
         </Box>
       </Box>

@@ -9,8 +9,15 @@ export const DOCTOR_COLORS = {
   mint: "#EAF2EF", // mint surface
   border: "#E3ECE9", // border
   accent: "#2FD08F", // accent on dark
-  info: "#0077B6", // info blue
+  slate: "#5F7F78", // muted slate (waiting / neutral status)
+  danger: "#C62828", // cancelled / danger status
+  surface: "#FFFFFF", // card and chart marker surface
 } as const;
+
+// Doctor dashboard charts — the only colors the hand-built SVG charts may use.
+export const CHART_GRID = DOCTOR_COLORS.border;
+export const CHART_AREA_FILL = "rgba(0,108,78,0.12)";
+export const CHART_ROW_BG = "rgba(0,108,78,0.06)";
 
 // Layout metrics (single source of truth, no repeated magic numbers).
 export const HEADER_HEIGHT = 72;
@@ -21,6 +28,14 @@ export const HEADER_Z_INDEX = 1200;
 export const SIDEBAR_Z_INDEX = 1100;
 // Room reserved so a floating chat button (bottom-inline-end) never overlaps content.
 export const CHAT_BUTTON_SPACE = 88;
+
+// Page-level layout tokens shared by every doctor page (width, padding, vertical rhythm).
+export const PAGE_MAX_WIDTH = 1440;
+export const PAGE_PADDING = { xs: 2, md: 3, lg: 4 } as const;
+export const PAGE_HEADER_GAP = 3; // 24px under the page header
+export const PAGE_SECTION_GAP = 4; // 32px between distinct page sections
+export const CARD_GAP = 3; // 24px between cards / grid cells
+export const CARD_PADDING = 3; // 24px card inner padding
 
 // Sidebar (light) surface tokens.
 export const SIDEBAR_BG = "#FFFFFF";
@@ -43,7 +58,7 @@ export const helperTextSx = {
   fontWeight: 600,
 } as const;
 
-// One icon-tile style. Color encodes the domain: money = green, patient/request activity = blue.
+// One icon-tile style. Every dashboard tile uses the doctor-section primary green.
 export const iconTileSx = (color: string) => ({
   width: 40,
   height: 40,
@@ -57,7 +72,7 @@ export const iconTileSx = (color: string) => ({
 });
 
 export const cardSx = {
-  p: "20px",
+  p: CARD_PADDING,
   borderRadius: "12px",
   bgcolor: "#FFFFFF",
   border: "1px solid #E3ECE9",

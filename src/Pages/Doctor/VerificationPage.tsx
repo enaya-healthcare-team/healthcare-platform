@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Box, Breadcrumbs, Button, Link, MenuItem, TextField, Typography } from "@mui/material";
-import { Link as RouterLink, useNavigate } from "react-router";
+import { Box, Button, MenuItem, TextField, Typography } from "@mui/material";
+import { useNavigate } from "react-router";
 import VerificationSteps from "../../Components/Doctor/VerificationSteps";
 import DocumentRow from "../../Components/Doctor/DocumentRow";
+import DoctorPageHeader from "../../Components/Doctor/DoctorPageHeader";
+import { CARD_GAP, cardSx } from "../../Components/Doctor/doctorStyles";
 import { SPECIALTIES, doctorProfileSchema } from "../../Utils/doctorSchemas";
 import type { DoctorProfileForm } from "../../Utils/doctorSchemas";
 
@@ -14,14 +16,6 @@ const DOCUMENTS: { title: string; fileType: string; size: string }[] = [
   { title: "شهادة الاختصاص", fileType: "PDF", size: "2.1 MB" },
   { title: "وثيقة إثبات الهوية", fileType: "JPG", size: "1.8 MB" },
 ];
-
-const cardSx = {
-  p: 3,
-  borderRadius: 4,
-  bgcolor: "background.paper",
-  border: "1px solid",
-  borderColor: "divider",
-} as const;
 
 function VerificationPage() {
   const navigate = useNavigate();
@@ -51,25 +45,20 @@ function VerificationPage() {
 
   return (
     <Box>
-      <Breadcrumbs aria-label="مسار التنقل" sx={{ fontSize: 13, mb: 2 }}>
-        <Link component={RouterLink} to="/doctor/dashboard" underline="hover" color="inherit">
-          بوابة الطبيب
-        </Link>
-        <Typography sx={{ fontSize: 13 }}>توثيق حساب الطبيب</Typography>
-      </Breadcrumbs>
-
-      <Typography variant="h5" component="h1" sx={{ fontWeight: 700, mb: 0.5 }}>
-        توثيق حساب الطبيب
-      </Typography>
-      <Typography sx={{ color: "text.secondary", mb: 3 }}>
-        أكمل وثائقك لبدء استقبال المرضى
-      </Typography>
+      <DoctorPageHeader
+        breadcrumbs={[
+          { label: "بوابة الطبيب", to: "/doctor/dashboard" },
+          { label: "توثيق حساب الطبيب" },
+        ]}
+        title="توثيق حساب الطبيب"
+        subtitle="أكمل وثائقك لبدء استقبال المرضى"
+      />
 
       <Box
         sx={{
           display: "grid",
           gridTemplateColumns: { xs: "1fr", md: "2fr 1fr" },
-          gap: 3,
+          gap: CARD_GAP,
           alignItems: "start",
         }}
       >
@@ -176,7 +165,7 @@ function VerificationPage() {
         {/* Left (narrow) column: status and a short note */}
         <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
           <VerificationSteps />
-          <Box sx={{ p: 3, borderRadius: 4, bgcolor: "primary.light" }}>
+          <Box sx={{ p: 3, borderRadius: cardSx.borderRadius, bgcolor: "primary.light" }}>
             <Typography variant="h6" component="h2" sx={{ fontWeight: 700, color: "primary.main", mb: 1 }}>
               قبل بدء العمل
             </Typography>

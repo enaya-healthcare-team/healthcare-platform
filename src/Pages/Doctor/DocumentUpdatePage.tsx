@@ -7,6 +7,8 @@ import { useNavigate } from "react-router";
 import { documentUpdateSchema } from "../../Utils/doctorSchemas";
 import type { DocumentUpdateForm } from "../../Utils/doctorSchemas";
 import { ACCEPT_ATTRIBUTE, formatFileSize, validateDocument } from "../../Utils/fileValidation";
+import DoctorPageHeader from "../../Components/Doctor/DoctorPageHeader";
+import { cardSx } from "../../Components/Doctor/doctorStyles";
 
 const secondaryButtonSx = {
   bgcolor: "primary.light",
@@ -62,24 +64,16 @@ function DocumentUpdatePage() {
 
   return (
     <Box>
-      <Typography variant="h5" component="h1" sx={{ fontWeight: 700, mb: 0.5 }}>
-        مطلوب تحديث المستندات
-      </Typography>
-      <Typography sx={{ color: "text.secondary", mb: 3 }}>
-        لا يمكنك استقبال زيارات قبل اكتمال التحقق.
-      </Typography>
+      <DoctorPageHeader
+        title="مطلوب تحديث المستندات"
+        subtitle="لا يمكنك استقبال زيارات قبل اكتمال التحقق."
+      />
 
       <Box
         component="form"
         onSubmit={handleSubmit(onSubmit)}
         noValidate
-        sx={{
-          p: 3,
-          borderRadius: 4,
-          bgcolor: "background.paper",
-          border: "1px solid",
-          borderColor: "divider",
-        }}
+        sx={cardSx}
       >
         <Typography variant="h6" component="h2" sx={{ fontWeight: 700, mb: 2 }}>
           مطلوب تحديث المستندات

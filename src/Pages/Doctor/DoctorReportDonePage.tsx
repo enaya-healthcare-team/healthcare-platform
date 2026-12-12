@@ -1,16 +1,17 @@
 import { Box, Button, Typography } from "@mui/material";
 import { useNavigate } from "react-router";
 import { cardSx, secondaryButtonSx } from "../../Components/Doctor/doctorStyles";
+import DoctorPageHeader from "../../Components/Doctor/DoctorPageHeader";
 
 function DoctorReportDonePage() {
   const navigate = useNavigate();
 
   return (
     <Box>
-      <Typography variant="h5" sx={{ fontWeight: 700, mb: 1 }}>
-        تم اعتماد التقرير
-      </Typography>
-      <Typography sx={{ color: "text.secondary", mb: 3 }}>أُغلقت الزيارة وأصبح التقرير متاحًا للمريض.</Typography>
+      <DoctorPageHeader
+        title="تم اعتماد التقرير"
+        subtitle="أُغلقت الزيارة وأصبح التقرير متاحًا للمريض."
+      />
 
       <Box sx={cardSx}>
         <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>

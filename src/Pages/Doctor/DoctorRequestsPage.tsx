@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Box, Breadcrumbs, Button, Link, Tab, Tabs, Typography } from "@mui/material";
+import { Box, Button, Link, Tab, Tabs, Typography } from "@mui/material";
 import { Link as RouterLink, useNavigate } from "react-router";
 import {
   STATUS_LABEL,
@@ -9,7 +9,8 @@ import {
   initialRequests,
 } from "../../Utils/doctorRequestsMock";
 import type { DoctorRequest, RequestStatus } from "../../Utils/doctorRequestsMock";
-import { cardSx, tableSx } from "../../Components/Doctor/doctorStyles";
+import { PAGE_SECTION_GAP, cardSx, tableSx } from "../../Components/Doctor/doctorStyles";
+import DoctorPageHeader from "../../Components/Doctor/DoctorPageHeader";
 import StatusBadge from "../../Components/Doctor/StatusBadge";
 import type { StatusTone } from "../../Components/Doctor/StatusBadge";
 
@@ -95,19 +96,14 @@ function DoctorRequestsPage() {
 
   return (
     <Box>
-      <Breadcrumbs aria-label="مسار التنقل" sx={{ fontSize: 13, mb: 2 }}>
-        <Link component={RouterLink} to="/doctor/dashboard" underline="hover" color="inherit">
-          بوابة الطبيب
-        </Link>
-        <Typography sx={{ fontSize: 13 }}>الطلبات وسجل الزيارات</Typography>
-      </Breadcrumbs>
-
-      <Typography variant="h5" sx={{ fontWeight: 700, mb: 1 }}>
-        الطلبات وسجل الزيارات
-      </Typography>
-      <Typography sx={{ color: "text.secondary", mb: 2 }}>
-        راجع الطلبات الواردة والزيارات السابقة
-      </Typography>
+      <DoctorPageHeader
+        breadcrumbs={[
+          { label: "بوابة الطبيب", to: "/doctor/dashboard" },
+          { label: "الطلبات وسجل الزيارات" },
+        ]}
+        title="الطلبات وسجل الزيارات"
+        subtitle="راجع الطلبات الواردة والزيارات السابقة"
+      />
 
       {/* Incoming request card */}
       {shownState !== "handled" && (
@@ -115,14 +111,14 @@ function DoctorRequestsPage() {
           sx={{
             ...cardSx,
             bgcolor: "primary.light",
-            mb: 2,
+            mb: PAGE_SECTION_GAP,
             display: "flex",
             flexDirection: "column",
             gap: 2,
           }}
         >
           <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 2, flexWrap: "wrap" }}>
-            <Typography variant="h5" sx={{ fontWeight: 700 }}>
+            <Typography variant="h5" component="h2" sx={{ fontWeight: 700 }}>
               {shownState === "pending"
                 ? `طلب زيارة منزلية جديد • #${incomingRequest.id}`
                 : `انتهت مهلة الطلب • #${incomingRequest.id}`}

@@ -18,6 +18,8 @@ import {
   DRAWER_WIDTH,
   HEADER_HEIGHT,
   HEADER_Z_INDEX,
+  PAGE_MAX_WIDTH,
+  PAGE_PADDING,
   SIDEBAR_BG,
 } from "./doctorStyles";
 
@@ -187,9 +189,9 @@ function DoctorLayout() {
               flex: 1,
               minWidth: 0,
               width: "100%",
-              maxWidth: 1100,
+              maxWidth: PAGE_MAX_WIDTH,
               mx: "auto",
-              p: { xs: 2, md: 3 },
+              p: PAGE_PADDING,
               pb: `${CHAT_BUTTON_SPACE}px`,
               display: "flex",
               flexDirection: "column",

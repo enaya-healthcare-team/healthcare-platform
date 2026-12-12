@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Box, Breadcrumbs, Button, Link, TextField, Typography } from "@mui/material";
+import { Box, Button, Link, TextField, Typography } from "@mui/material";
 import { Link as RouterLink, useNavigate, useParams } from "react-router";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { visitDetails } from "../../Utils/doctorRequestsMock";
-import { cardSx, secondaryButtonSx } from "../../Components/Doctor/doctorStyles";
+import { CARD_GAP, cardSx, secondaryButtonSx } from "../../Components/Doctor/doctorStyles";
+import DoctorPageHeader from "../../Components/Doctor/DoctorPageHeader";
 
 const MAX_MESSAGE = 2000;
 
@@ -92,26 +93,21 @@ function DoctorVisitDetailsPage() {
 
   return (
     <Box>
-      <Breadcrumbs aria-label="مسار التنقل" sx={{ fontSize: 13, mb: 2 }}>
-        <Link component={RouterLink} to="/doctor/dashboard" underline="hover" color="inherit">
-          بوابة الطبيب
-        </Link>
-        <Link component={RouterLink} to="/doctor/requests" underline="hover" color="inherit">
-          الطلبات وسجل الزيارات
-        </Link>
-        <Typography sx={{ fontSize: 13 }}>تفاصيل الزيارة وموقع المريض</Typography>
-      </Breadcrumbs>
-
-      <Typography variant="h5" sx={{ fontWeight: 700, mb: 1 }}>
-        تفاصيل الزيارة وموقع المريض
-      </Typography>
-      <Typography sx={{ color: "text.secondary", mb: 3 }}>كل ما تحتاجه لتقديم رعاية أفضل</Typography>
+      <DoctorPageHeader
+        breadcrumbs={[
+          { label: "بوابة الطبيب", to: "/doctor/dashboard" },
+          { label: "الطلبات وسجل الزيارات", to: "/doctor/requests" },
+          { label: "تفاصيل الزيارة وموقع المريض" },
+        ]}
+        title="تفاصيل الزيارة وموقع المريض"
+        subtitle="كل ما تحتاجه لتقديم رعاية أفضل"
+      />
 
       <Box
         sx={{
           display: "grid",
           gridTemplateColumns: { xs: "1fr", lg: "repeat(3, 1fr)" },
-          gap: 2,
+          gap: CARD_GAP,
           alignItems: "start",
         }}
       >
@@ -125,7 +121,7 @@ function DoctorVisitDetailsPage() {
           <Box sx={{ display: "inline-block", px: 2, py: 0.5, mb: 2, borderRadius: "999px", bgcolor: "primary.light", fontSize: 12, color: "primary.main", fontWeight: 700 }}>
             طلب #{toArabicDigits(visit.id)} • مؤكد
           </Box>
-          <Typography variant="h5" sx={{ fontWeight: 700, mb: 1 }}>
+          <Typography variant="h5" component="h2" sx={{ fontWeight: 700, mb: 1 }}>
             {visit.patient}
           </Typography>
           <Typography sx={{ color: "text.secondary" }}>

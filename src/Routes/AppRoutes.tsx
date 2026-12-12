@@ -28,6 +28,7 @@ import DoctorReportReviewPage from "../Pages/Doctor/DoctorReportReviewPage";
 import DoctorReportDonePage from "../Pages/Doctor/DoctorReportDonePage";
 import DoctorReportsPage from "../Pages/Doctor/DoctorReportsPage";
 import DoctorReportDetailsPage from "../Pages/Doctor/DoctorReportDetailsPage";
+import DoctorAvailabilityPage from "../Pages/Doctor/DoctorAvailabilityPage";
 import AwaitingDoctorAcceptance from "../Pages/Patient/AwaitingDoctorAcceptance";
 
 function AppRoutes() {
@@ -80,6 +81,7 @@ function AppRoutes() {
             <Route path="requests/:id/report/done" element={<DoctorReportDonePage />} />
             <Route path="reports" element={<DoctorReportsPage />} />
             <Route path="reports/:reportId" element={<DoctorReportDetailsPage />} />
+            <Route path="availability" element={<DoctorAvailabilityPage />} />
             <Route path="verification" element={<VerificationPage />} />
             <Route
               path="verification/update"

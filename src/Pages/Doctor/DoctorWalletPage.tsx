@@ -31,14 +31,13 @@ interface StatCardProps {
   icon: ReactNode;
   label: string;
   value: string;
-  note: string;
-  action?: ReactNode;
+  note: ReactNode;
 }
 
-// Same card style as the dashboard stat cards, with an optional inline action.
-function StatCard({ icon, label, value, note, action }: StatCardProps) {
+// Same card style as the dashboard stat cards.
+function StatCard({ icon, label, value, note }: StatCardProps) {
   return (
-    <Box sx={{ ...cardSx, p: { xs: CARD_PADDING, md: 3.5 }, display: "flex", flexDirection: "column" }}>
+    <Box sx={{ ...cardSx, p: { xs: CARD_PADDING, md: 3.5 } }}>
       <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: { xs: 1, md: 2.5 } }}>
         <Box sx={iconTileSx(DOCTOR_COLORS.primary)}>{icon}</Box>
         <Typography sx={{ color: "text.secondary" }}>{label}</Typography>
@@ -55,7 +54,6 @@ function StatCard({ icon, label, value, note, action }: StatCardProps) {
         {value}
       </Typography>
       <Typography sx={helperTextSx}>{note}</Typography>
-      {action && <Box sx={{ mt: 2.5 }}>{action}</Box>}
     </Box>
   );
 }
@@ -72,6 +70,15 @@ function DoctorWalletPage() {
         ]}
         title="المحفظة والأرباح"
         subtitle="رصيدك وأرباحك وتحويلاتك"
+        actions={
+          <Button
+            variant="contained"
+            onClick={() => navigate("/doctor/wallet/transfer")}
+            sx={{ height: 44, width: { xs: "100%", md: "auto" } }}
+          >
+            طلب تحويل الرصيد
+          </Button>
+        }
       />
 
       {/* Stat cards */}
@@ -81,16 +88,6 @@ function DoctorWalletPage() {
           label="الرصيد المتاح"
           value={money(WALLET_BALANCE)}
           note="متاح للتحويل"
-          action={
-            <Button
-              fullWidth
-              variant="contained"
-              onClick={() => navigate("/doctor/wallet/transfer")}
-              sx={{ height: 44 }}
-            >
-              طلب تحويل الرصيد
-            </Button>
-          }
         />
         <StatCard
           icon={<PaymentsOutlinedIcon aria-hidden />}
@@ -102,34 +99,14 @@ function DoctorWalletPage() {
           icon={<TrendingUpOutlinedIcon aria-hidden />}
           label={`صافي الأرباح بعد عمولة ${toArabic(WALLET.commissionRate)}٪`}
           value={money(WALLET.net)}
-          note="بعد خصم عمولة المنصة"
+          note={
+            <>
+              بعد خصم عمولة المنصة
+              <br />
+              {`إجمالي ${money(WALLET.visits)} − عمولة المنصة ${toArabic(WALLET.commissionRate)}٪ (${money(WALLET.commission)})`}
+            </>
+          }
         />
-      </Box>
-
-      {/* Earnings summary */}
-      <Box sx={{ ...cardSx, mb: PAGE_SECTION_GAP }}>
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1.25, mb: 2 }}>
-          <Box sx={iconTileSx(DOCTOR_COLORS.primary)}>
-            <AccountBalanceWalletOutlinedIcon aria-hidden />
-          </Box>
-          <Typography component="h2" variant="h6" sx={{ fontWeight: 700 }}>
-            ملخص الأرباح
-          </Typography>
-        </Box>
-        <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
-          <Box sx={{ display: "flex", justifyContent: "space-between" }}>
-            <Typography sx={{ color: "text.secondary" }}>إجمالي الكشفيات</Typography>
-            <Typography sx={{ fontVariantNumeric: "tabular-nums" }}>{money(WALLET.visits)}</Typography>
-          </Box>
-          <Box sx={{ display: "flex", justifyContent: "space-between" }}>
-            <Typography sx={{ color: "text.secondary" }}>عمولة المنصة {toArabic(WALLET.commissionRate)}٪</Typography>
-            <Typography sx={{ fontVariantNumeric: "tabular-nums" }}>{money(WALLET.commission)}</Typography>
-          </Box>
-          <Box sx={{ display: "flex", justifyContent: "space-between", pt: 1, borderTop: `1px solid ${DOCTOR_COLORS.border}` }}>
-            <Typography sx={{ fontWeight: 700 }}>صافي الأرباح</Typography>
-            <Typography sx={{ fontWeight: 700, color: "primary.main", fontVariantNumeric: "tabular-nums" }}>{money(WALLET.net)}</Typography>
-          </Box>
-        </Box>
       </Box>
 
       {/* Transfer history */}

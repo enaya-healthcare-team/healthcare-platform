@@ -334,7 +334,9 @@ const LINE_Y_MAX = 40;
 const LINE_TICKS = [0, 10, 20, 30, 40];
 const PAD_TOP = 34; // room for the value pill above the latest point
 const PAD_BOTTOM = 6;
-const PAD_LEFT = 14;
+// Physical right padding of the plot. The physical left gutter (Y_GUTTER) is
+// reserved for the y tick labels, so the data must start to its right.
+const PAD_RIGHT = 14;
 
 // Monthly visits trend: SVG draws only the vector shapes (area, line, markers);
 // every label is HTML so nothing is scaled by the viewBox, and month names can
@@ -345,9 +347,13 @@ export function LineChart({ title, points }: LineProps) {
   const latest = points[points.length - 1];
   const ariaLabel = `${title}: ${points.map((point) => `${point.label} ${toArabic(point.value)}`).join("، ")}`;
 
-  const plotW = Math.max(width - PAD_LEFT - Y_GUTTER, 1);
+  const plotW = Math.max(width - PAD_RIGHT - Y_GUTTER, 1);
   const plotH = Math.max(height - PAD_TOP - PAD_BOTTOM, 1);
-  const x = (i: number) => width - Y_GUTTER - (i * plotW) / (points.length - 1);
+  // One physical x shared by the SVG marks and every HTML overlay, so point i and
+  // its month label always sit at the same spot. RTL axis: i = 0 (oldest, حزيران)
+  // is drawn at the right, i = n-1 (newest, تشرين الثاني) at the left. The data
+  // starts to the right of the Y_GUTTER so it never covers the y tick labels.
+  const x = (i: number) => width - PAD_RIGHT - (i * plotW) / (points.length - 1);
   const yOf = (value: number) => PAD_TOP + (1 - value / LINE_Y_MAX) * plotH;
   const baseline = yOf(0);
   const line = points.map((point, i) => `${x(i)},${yOf(point.value)}`).join(" ");
@@ -368,17 +374,23 @@ export function LineChart({ title, points }: LineProps) {
       <Box sx={{ position: "relative", width: "100%" }}>
         <Box ref={ref} sx={{ position: "relative", width: "100%", height: { xs: `${PLOT_H_MOBILE}px`, sm: `${PLOT_H}px` } }}>
           {LINE_TICKS.map((tick) => (
-            <Box key={tick} aria-hidden sx={{ position: "absolute", left: PAD_LEFT, right: Y_GUTTER, top: yOf(tick), borderTop: `1px dashed ${CHART_GRID}` }} />
+            // Inline `style` (not `sx`) keeps these in physical coordinates: the RTL
+            // stylis plugin mirrors `sx` left/right and translateX, which would put
+            // the overlays on the wrong side of the physical SVG marks.
+            <Box
+              key={tick}
+              aria-hidden
+              style={{ left: Y_GUTTER, right: PAD_RIGHT, top: yOf(tick) }}
+              sx={{ position: "absolute", borderTop: `1px dashed ${CHART_GRID}` }}
+            />
           ))}
           {LINE_TICKS.map((tick) => (
             <Typography
               key={tick}
               aria-hidden
+              style={{ left: 0, top: yOf(tick), transform: "translateY(-50%)" }}
               sx={{
                 position: "absolute",
-                right: 0,
-                top: yOf(tick),
-                transform: "translateY(-50%)",
                 fontSize: LABEL_PX,
                 lineHeight: 1,
                 color: DOCTOR_COLORS.slate,
@@ -405,10 +417,9 @@ export function LineChart({ title, points }: LineProps) {
             </Box>
           )}
           <Box
+            style={{ left: pillLeft, top: pillTop }}
             sx={{
               position: "absolute",
-              left: pillLeft,
-              top: pillTop,
               width: pillW,
               height: pillH,
               borderRadius: "12px",
@@ -426,18 +437,17 @@ export function LineChart({ title, points }: LineProps) {
           </Box>
         </Box>
 
-        {/* Month labels: full names, can wrap onto two lines, bidi-isolated. */}
+        {/* Month labels: full names, can wrap onto two lines, bidi-isolated.
+            Each label is centred on x(i) — the exact same physical x as its point. */}
         <Box sx={{ position: "relative", width: "100%", height: 34, mt: 1 }}>
           {width > 0 &&
             points.map((point, i) => (
               <Typography
                 key={point.label}
+                style={{ left: x(i), transform: "translateX(-50%)", width: spacing }}
                 sx={{
                   position: "absolute",
-                  left: x(i),
                   top: 0,
-                  transform: "translateX(-50%)",
-                  width: spacing,
                   textAlign: "center",
                   fontSize: LABEL_PX,
                   lineHeight: 1.25,

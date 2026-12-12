@@ -46,9 +46,9 @@ export const SIDEBAR_FOCUS_RING = `2px solid ${DOCTOR_COLORS.primary}`;
 
 // Hero "aurora" surface: the page's only dark block, layered radials over a deep-green base.
 export const HERO_BG = [
-  "radial-gradient(520px 260px at 6% 0%, rgba(47,208,143,0.34), transparent 60%)",
-  "radial-gradient(460px 280px at 100% 110%, rgba(0,119,182,0.30), transparent 60%)",
-  "linear-gradient(135deg, #063F2F 0%, #075540 48%, #006C4E 100%)",
+  "radial-gradient(600px 260px at 85% 0%, rgba(47,208,143,0.28), transparent 60%)",
+  "radial-gradient(500px 240px at 10% 100%, rgba(0,119,182,0.18), transparent 60%)",
+  "linear-gradient(135deg, #0B3D30 0%, #075540 45%, #006C4E 100%)",
 ].join(", ");
 
 // Small helper text under numbers: AA-compliant, never a lighter green.

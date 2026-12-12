@@ -1,4 +1,4 @@
-import photo from "../assets/Images/doctor-sara.png";
+import photo from "../assets/Images/premium_photo-1661580574627-9211124e5c3f.avif";
 
 // TODO: replace this mock doctor profile with the real profile from the API
 export interface DoctorProfile {

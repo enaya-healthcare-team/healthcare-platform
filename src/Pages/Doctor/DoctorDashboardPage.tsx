@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { Alert, Avatar, Box, Button, Link, Snackbar, Switch, TextField, Typography } from "@mui/material";
-import { Link as RouterLink, useNavigate } from "react-router";
+import { Link as RouterLink, useLocation, useNavigate } from "react-router";
 import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
 import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
 import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
@@ -26,8 +26,8 @@ import {
   iconTileSx,
 } from "../../Components/Doctor/doctorStyles";
 import { toArabic } from "../../Utils/format";
+import { LAST_TRANSFER, WALLET, WALLET_BALANCE, money } from "../../Utils/doctorWalletMock";
 
-const money = (n: number) => `${n.toLocaleString("ar-EG")} ر.س`;
 
 // TODO: replace all the mock figures below with real values from the API
 // Monthly visits, oldest → newest: حزيران، تموز، آب، أيلول، تشرين الأول، تشرين الثاني.
@@ -38,11 +38,9 @@ const MONTHLY_VISITS = MONTHLY_VISITS_SERIES[MONTHLY_VISITS_SERIES.length - 1];
 const STATS: { label: string; value: string; note: string; icon: ReactNode }[] = [
   { label: "أرباح اليوم", value: money(675), note: "٣ زيارات مكتملة", icon: <PaymentsOutlinedIcon /> },
   { label: "صافي أرباح الشهر", value: money(10800), note: `${toArabic(MONTHLY_VISITS)} زيارة مكتملة`, icon: <TrendingUpOutlinedIcon /> },
-  { label: "رصيد المحفظة", value: money(5400), note: "متاح للتحويل", icon: <AccountBalanceWalletOutlinedIcon /> },
+  { label: "رصيد المحفظة", value: money(WALLET_BALANCE), note: "متاح للتحويل", icon: <AccountBalanceWalletOutlinedIcon /> },
 ];
 
-const WALLET = { visits: 12000, commissionRate: 10, commission: 1200, net: 10800 };
-const LAST_TRANSFER = { amount: 5400, date: "١ نوفمبر ٢٠٢٦", account: "٠٨٤١" };
 
 const SCHEDULE_DAYS = "الإثنين، الأربعاء، السبت";
 const CLINIC_BOOKINGS = [
@@ -150,6 +148,12 @@ function StatCard({ icon, label, value, note }: StatCardProps) {
 
 function DoctorDashboardPage() {
   const navigate = useNavigate();
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash === "#wallet") {
+      document.getElementById("wallet")?.scrollIntoView({ block: "center" });
+    }
+  }, [hash]);
   const [available, setAvailable] = useState(true);
   const [toast, setToast] = useState<string | null>(null);
   const [from, setFrom] = useState("09:00");
@@ -360,7 +364,7 @@ function DoctorDashboardPage() {
         </Box>
 
         {/* Wallet */}
-        <Box sx={{ ...cardSx, p: { xs: CARD_PADDING, md: 3.5 } }}>
+        <Box id="wallet" sx={{ ...cardSx, p: { xs: CARD_PADDING, md: 3.5 }, scrollMarginTop: 96 }}>
           <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>
             محفظتي
           </Typography>
@@ -381,7 +385,7 @@ function DoctorDashboardPage() {
           <Button
             fullWidth
             variant="contained"
-            onClick={() => navigate("/doctor/wallet")} // TODO: open the transfer request flow
+            onClick={() => navigate("/doctor/wallet/transfer")}
             sx={{
               height: 44,
               mb: 3,

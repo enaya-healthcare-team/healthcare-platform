@@ -29,6 +29,7 @@ import DoctorReportDonePage from "../Pages/Doctor/DoctorReportDonePage";
 import DoctorReportsPage from "../Pages/Doctor/DoctorReportsPage";
 import DoctorReportDetailsPage from "../Pages/Doctor/DoctorReportDetailsPage";
 import DoctorAvailabilityPage from "../Pages/Doctor/DoctorAvailabilityPage";
+import DoctorWalletTransferPage from "../Pages/Doctor/DoctorWalletTransferPage";
 import AwaitingDoctorAcceptance from "../Pages/Patient/AwaitingDoctorAcceptance";
 
 function AppRoutes() {
@@ -81,6 +82,9 @@ function AppRoutes() {
             <Route path="requests/:id/report/done" element={<DoctorReportDonePage />} />
             <Route path="reports" element={<DoctorReportsPage />} />
             <Route path="reports/:reportId" element={<DoctorReportDetailsPage />} />
+            {/* The wallet lives on the dashboard; the sidebar link lands there */}
+            <Route path="wallet" element={<Navigate to="/doctor/dashboard" replace />} />
+            <Route path="wallet/transfer" element={<DoctorWalletTransferPage />} />
             <Route path="availability" element={<DoctorAvailabilityPage />} />
             <Route path="verification" element={<VerificationPage />} />
             <Route

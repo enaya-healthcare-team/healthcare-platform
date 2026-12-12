@@ -73,3 +73,17 @@ export const availabilitySchema = z
   });
 
 export type AvailabilityForm = z.infer<typeof availabilitySchema>;
+
+
+// ---- Wallet transfer request (page 60) ----
+// A factory because the upper limit is the doctor's available balance.
+export const makeTransferSchema = (balance: number) =>
+  z.object({
+    amount: z
+      .number({ error: "أدخل مبلغ التحويل." })
+      .gt(0, "يجب أن يكون المبلغ أكبر من صفر.")
+      .max(balance, "المبلغ يتجاوز الرصيد المتاح."),
+    accountId: z.string().min(1, "اختر الحساب البنكي."),
+  });
+
+export type TransferForm = z.infer<ReturnType<typeof makeTransferSchema>>;

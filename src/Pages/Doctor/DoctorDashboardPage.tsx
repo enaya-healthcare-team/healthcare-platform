@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { Alert, Avatar, Box, Breadcrumbs, Button, Link, Snackbar, TextField, Typography } from "@mui/material";
+import { Alert, Avatar, Box, Breadcrumbs, Button, Link, Snackbar, Switch, TextField, Typography } from "@mui/material";
 import { Link as RouterLink, useNavigate } from "react-router";
 import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
 import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
@@ -10,10 +10,9 @@ import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalance
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { currentDoctor } from "../../Utils/doctorMock";
 import { BarChart, DonutChart, LineChart } from "../../Components/Doctor/DashboardCharts";
-import StatusBadge from "../../Components/Doctor/StatusBadge";
 import {
   DOCTOR_COLORS,
-  HERO_GRADIENT,
+  HERO_BG,
   cardSx,
   helperTextSx,
   iconTileSx,
@@ -58,7 +57,22 @@ const toMinutes = (time: string) => {
   return h * 60 + m;
 };
 
-const heroChipSx = { bgcolor: "rgba(255,255,255,0.16)", color: "#FFFFFF" };
+// Frosted pill used for the hero meta chips (white text on the dark aurora surface).
+const heroChipSx = {
+  display: "inline-flex",
+  alignItems: "center",
+  borderRadius: "999px",
+  px: 1.5,
+  py: 0.5,
+  fontSize: 13,
+  fontWeight: 700,
+  color: "#FFFFFF",
+  bgcolor: "rgba(255,255,255,0.12)",
+  border: "1px solid rgba(255,255,255,0.20)",
+  backdropFilter: "blur(8px)",
+  "@supports not (backdrop-filter: blur(1px))": { bgcolor: "rgba(255,255,255,0.18)" },
+  "@media (prefers-reduced-transparency: reduce)": { bgcolor: "rgba(255,255,255,0.14)", backdropFilter: "none" },
+} as const;
 const chartCardSx = { ...cardSx, display: "flex", flexDirection: "column" };
 const chartBodySx = { flex: 1, minWidth: 0, display: "flex", flexDirection: "column", justifyContent: "center" };
 
@@ -110,81 +124,120 @@ function DoctorDashboardPage() {
       </Typography>
       <Typography sx={{ color: "text.secondary", mb: 2 }}>نظرة واضحة على يومك المهني</Typography>
 
-      {/* Hero: profile + welcome + availability (status shown only once) */}
+      {/* Hero: profile + welcome + availability — the page's only dark "aurora" block */}
       <Box
         sx={{
-          ...cardSx,
+          position: "relative",
+          isolation: "isolate",
+          overflow: "hidden",
           mb: 2,
-          p: { xs: 2, md: 2.5 },
-          background: HERO_GRADIENT,
-          border: `1px solid ${DOCTOR_COLORS.primaryDark}`,
+          p: { xs: 2.5, md: 3.5 },
+          borderRadius: "20px",
+          border: "1px solid rgba(255,255,255,0.10)",
+          background: HERO_BG,
           color: "#FFFFFF",
           display: "flex",
           flexDirection: { xs: "column", md: "row" },
           alignItems: { xs: "flex-start", md: "center" },
           justifyContent: "space-between",
-          gap: 2,
+          gap: 3,
+          "&::before": {
+            content: '""',
+            position: "absolute",
+            inset: 0,
+            zIndex: -1,
+            backgroundImage: "radial-gradient(rgba(255,255,255,0.10) 1px, transparent 1.5px)",
+            backgroundSize: "18px 18px",
+            maskImage: "linear-gradient(to bottom, rgba(0,0,0,0.9), transparent 85%)",
+            WebkitMaskImage: "linear-gradient(to bottom, rgba(0,0,0,0.9), transparent 85%)",
+          },
         }}
       >
         <Box sx={{ display: "flex", alignItems: "center", gap: 2, minWidth: 0 }}>
-          <Avatar
-            variant="rounded"
-            src={currentDoctor.photo}
-            alt={currentDoctor.name}
-            sx={{ width: 72, height: 72, borderRadius: "12px", border: "2px solid rgba(255,255,255,0.35)", flexShrink: 0 }}
-          />
+          <Box sx={{ position: "relative", flexShrink: 0 }}>
+            <Avatar
+              src={currentDoctor.photo}
+              alt={currentDoctor.name}
+              sx={{
+                width: 92,
+                height: 92,
+                border: "3px solid #FFFFFF",
+                boxShadow: "0 10px 28px rgba(0,0,0,0.22)",
+              }}
+            />
+            <Box
+              component="span"
+              aria-hidden
+              sx={{
+                position: "absolute",
+                bottom: 2,
+                insetInlineEnd: 2,
+                width: 20,
+                height: 20,
+                borderRadius: "50%",
+                bgcolor: available ? DOCTOR_COLORS.accent : "#9AA9A3",
+                border: "3px solid #075540",
+              }}
+            />
+          </Box>
           <Box sx={{ minWidth: 0 }}>
-            <Typography variant="h5" sx={{ fontWeight: 700, mb: 1 }}>
-              مرحبًا د. {currentDoctor.firstName}، يوم مهني موفق
+            <Typography sx={{ fontSize: 14, color: "rgba(255,255,255,0.78)", mb: 0.25 }}>
+              يوم مهني موفق
             </Typography>
-            <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, mb: 1 }}>
-              <StatusBadge tone="neutral" sx={heroChipSx}>{currentDoctor.specialty}</StatusBadge>
-              <StatusBadge tone="neutral" sx={heroChipSx}>{`${toArabic(currentDoctor.yearsExperience)} سنوات خبرة`}</StatusBadge>
-              <StatusBadge tone="neutral" sx={heroChipSx}>
-                {`التقييم ${toArabic(currentDoctor.rating.toString().replace(".", "٫"))} من ٥`}
-              </StatusBadge>
-            </Box>
-            <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 0.75, fontSize: 14, fontWeight: 700 }}>
-              <Box
-                component="span"
-                aria-hidden
-                sx={{ width: 8, height: 8, borderRadius: "50%", bgcolor: available ? DOCTOR_COLORS.accent : "rgba(255,255,255,0.6)" }}
-              />
-              {available ? "متاحة للزيارات المنزلية" : "غير متاحة للزيارات المنزلية حاليًا"}
+            <Typography variant="h4" sx={{ fontWeight: 700, fontSize: { xs: 24, md: 30 }, lineHeight: 1.3, mb: 1 }}>
+              مرحبًا د. {currentDoctor.firstName}
+            </Typography>
+            <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
+              <Box component="span" sx={heroChipSx}>{currentDoctor.specialty}</Box>
+              <Box component="span" sx={heroChipSx}>{`${toArabic(currentDoctor.yearsExperience)} سنوات خبرة`}</Box>
+              <Box component="span" sx={heroChipSx}>
+                {`★ ${toArabic(currentDoctor.rating.toString().replace(".", "٫"))} من ٥`}
+              </Box>
             </Box>
           </Box>
         </Box>
 
-        <Button
-          aria-pressed={available}
-          onClick={() => {
-            const next = !available;
-            setAvailable(next); // TODO: save availability through the API
-            setToast(next ? "تم تفعيل التوافر" : "تم إيقاف التوافر");
+        <Box
+          sx={{
+            width: { xs: "100%", md: "auto" },
+            minWidth: { md: 320 },
+            py: 1.75,
+            px: 2.5,
+            borderRadius: "16px",
+            bgcolor: "rgba(255,255,255,0.10)",
+            border: "1px solid rgba(255,255,255,0.20)",
+            backdropFilter: "blur(10px)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 2,
+            "@supports not (backdrop-filter: blur(1px))": { bgcolor: "rgba(255,255,255,0.18)" },
+            "@media (prefers-reduced-transparency: reduce)": { bgcolor: "rgba(255,255,255,0.14)", backdropFilter: "none" },
           }}
-          sx={
-            available
-              ? {
-                  height: 44,
-                  px: 3,
-                  fontWeight: 700,
-                  bgcolor: "#FFFFFF",
-                  color: DOCTOR_COLORS.primaryDark,
-                  "&:hover": { bgcolor: DOCTOR_COLORS.mint },
-                }
-              : {
-                  height: 44,
-                  px: 3,
-                  fontWeight: 700,
-                  bgcolor: "rgba(255,255,255,0.08)",
-                  color: "#FFFFFF",
-                  border: "1px solid rgba(255,255,255,0.7)",
-                  "&:hover": { bgcolor: "rgba(255,255,255,0.16)", borderColor: "#FFFFFF" },
-                }
-          }
         >
-          {available ? "متاحة الآن · إيقاف التوافر" : "غير متاحة · تفعيل التوافر"}
-        </Button>
+          <Box sx={{ minWidth: 0 }}>
+            <Typography sx={{ fontWeight: 700 }}>
+              {available ? "متاحة للزيارات المنزلية" : "غير متاحة حاليًا"}
+            </Typography>
+            <Typography sx={{ fontSize: 13, color: "rgba(255,255,255,0.78)" }}>
+              {available ? "يمكنك إيقاف التوافر في أي وقت" : "فعّلي التوافر لاستقبال الطلبات"}
+            </Typography>
+          </Box>
+          <Switch
+            checked={available}
+            onChange={(_event, next) => {
+              setAvailable(next); // TODO: save availability through the API
+              setToast(next ? "تم تفعيل التوافر" : "تم إيقاف التوافر");
+            }}
+            slotProps={{ input: { "aria-label": "التوافر للزيارات المنزلية" } }}
+            sx={{
+              "& .MuiSwitch-switchBase.Mui-checked": { color: "#FFFFFF" },
+              "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track": { bgcolor: DOCTOR_COLORS.accent, opacity: 1 },
+              "& .MuiSwitch-track": { bgcolor: "rgba(255,255,255,0.35)", opacity: 1 },
+              "& .MuiSwitch-switchBase.Mui-focusVisible": { outline: "2px solid #FFFFFF", outlineOffset: 2, borderRadius: "50%" },
+            }}
+          />
+        </Box>
       </Box>
 
       {/* Stat cards */}

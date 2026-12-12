@@ -16,18 +16,15 @@ import {
   CHAT_BUTTON_SPACE,
   DOCTOR_COLORS,
   DRAWER_WIDTH,
-  HEADER_BG,
-  HEADER_HAIRLINE,
   HEADER_HEIGHT,
-  HEADER_TEXT,
-  HEADER_TEXT_MUTED,
   HEADER_Z_INDEX,
   SIDEBAR_BG,
 } from "./doctorStyles";
 
 const PROFILE_MENU_ID = "doctor-profile-menu";
 const PROFILE_BUTTON_ID = "doctor-profile-button";
-const FOCUS_RING = `2px solid ${DOCTOR_COLORS.accent}`;
+const FOCUS_RING = `2px solid ${DOCTOR_COLORS.primary}`;
+const HEADER_HOVER_BG = "rgba(0,108,78,0.06)";
 
 function DoctorLayout() {
   const navigate = useNavigate();
@@ -72,8 +69,8 @@ function DoctorLayout() {
             alignItems: "center",
             justifyContent: "space-between",
             gap: 2,
-            bgcolor: HEADER_BG,
-            borderBottom: `1px solid ${HEADER_HAIRLINE}`,
+            bgcolor: "#FFFFFF",
+            borderBottom: `1px solid ${DOCTOR_COLORS.border}`,
           }}
         >
           {/* Start edge: mobile nav trigger + brand */}
@@ -83,8 +80,8 @@ function DoctorLayout() {
               aria-label="فتح القائمة"
               sx={{
                 display: { xs: "inline-flex", lg: "none" },
-                color: HEADER_TEXT,
-                "&:hover": { bgcolor: "rgba(255,255,255,0.08)" },
+                color: "text.primary",
+                "&:hover": { bgcolor: HEADER_HOVER_BG },
                 "&:focus-visible": { outline: FOCUS_RING, outlineOffset: 2 },
               }}
             >
@@ -104,21 +101,8 @@ function DoctorLayout() {
                 "&:focus-visible": { outline: FOCUS_RING, outlineOffset: 2 },
               }}
             >
-              <Box
-                sx={{
-                  width: 40,
-                  height: 40,
-                  flexShrink: 0,
-                  borderRadius: "12px",
-                  bgcolor: DOCTOR_COLORS.mint,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <Box component="img" src={logo} alt="" sx={{ height: 26 }} />
-              </Box>
-              <Typography sx={{ fontWeight: 700, fontSize: 22, color: HEADER_TEXT }}>عناية</Typography>
+              <Box component="img" src={logo} alt="" sx={{ height: 32, flexShrink: 0 }} />
+              <Typography sx={{ fontWeight: 700, fontSize: 22, color: DOCTOR_COLORS.primary }}>عناية</Typography>
             </Box>
           </Box>
 
@@ -134,8 +118,8 @@ function DoctorLayout() {
               minHeight: 0,
               p: 0.5,
               gap: 1.5,
-              color: HEADER_TEXT,
-              "&:hover": { bgcolor: "rgba(255,255,255,0.08)" },
+              color: "text.primary",
+              "&:hover": { bgcolor: HEADER_HOVER_BG },
               "&:focus-visible": { outline: FOCUS_RING, outlineOffset: 2 },
             }}
           >
@@ -147,14 +131,14 @@ function DoctorLayout() {
               <PersonOutlinedIcon sx={{ fontSize: 22 }} />
             </Avatar>
             <Box sx={{ display: "flex", flexDirection: "column", textAlign: "start" }}>
-              <Typography sx={{ fontWeight: 700, fontSize: 14, lineHeight: 1.3, color: HEADER_TEXT }}>
+              <Typography sx={{ fontWeight: 700, fontSize: 14, lineHeight: 1.3, color: "text.primary" }}>
                 {currentDoctor.name}
               </Typography>
-              <Typography sx={{ display: { xs: "none", sm: "block" }, fontSize: 12, color: HEADER_TEXT_MUTED, lineHeight: 1.3 }}>
+              <Typography sx={{ display: { xs: "none", sm: "block" }, fontSize: 12, color: "text.secondary", lineHeight: 1.3 }}>
                 {currentDoctor.specialty}
               </Typography>
             </Box>
-            <ExpandMoreIcon sx={{ display: { xs: "none", sm: "block" }, color: HEADER_TEXT_MUTED }} />
+            <ExpandMoreIcon sx={{ display: { xs: "none", sm: "block" }, color: "text.secondary" }} />
           </Button>
         </Box>
 
@@ -170,13 +154,14 @@ function DoctorLayout() {
             list: { "aria-labelledby": PROFILE_BUTTON_ID },
             paper: {
               sx: {
-                bgcolor: HEADER_BG,
-                color: HEADER_TEXT,
+                bgcolor: "#FFFFFF",
+                color: "text.primary",
                 borderRadius: "14px",
-                border: `1px solid ${HEADER_HAIRLINE}`,
-                "& .MuiMenuItem-root": { color: HEADER_TEXT },
-                "& .MuiMenuItem-root:hover": { bgcolor: "rgba(255,255,255,0.06)" },
-                "& .MuiDivider-root": { borderColor: HEADER_HAIRLINE },
+                border: `1px solid ${DOCTOR_COLORS.border}`,
+                boxShadow: "0 12px 32px rgba(15,36,30,0.12)",
+                "& .MuiMenuItem-root": { color: "text.primary" },
+                "& .MuiMenuItem-root:hover": { bgcolor: HEADER_HOVER_BG },
+                "& .MuiDivider-root": { borderColor: DOCTOR_COLORS.border },
               },
             },
           }}

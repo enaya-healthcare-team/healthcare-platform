@@ -128,7 +128,13 @@ function DoctorLayout() {
             <Avatar
               src={currentDoctor.photo}
               alt=""
-              sx={{ width: 40, height: 40, bgcolor: "primary.main", color: "primary.contrastText" }}
+              sx={{
+                width: 40,
+                height: 40,
+                bgcolor: "primary.main",
+                color: "primary.contrastText",
+                "& img": { objectFit: "cover", objectPosition: "center 20%" },
+              }}
             >
               <PersonOutlinedIcon sx={{ fontSize: 22 }} />
             </Avatar>

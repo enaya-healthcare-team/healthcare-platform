@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Box, Button, Link, Tab, Tabs, Typography } from "@mui/material";
+import { Box, Button, InputAdornment, Link, Tab, Tabs, TextField, Typography } from "@mui/material";
+import SearchOutlinedIcon from "@mui/icons-material/SearchOutlined";
 import { Link as RouterLink, useNavigate } from "react-router";
 import {
   STATUS_LABEL,
@@ -9,7 +10,7 @@ import {
   initialRequests,
 } from "../../Utils/doctorRequestsMock";
 import type { DoctorRequest, RequestStatus } from "../../Utils/doctorRequestsMock";
-import { PAGE_SECTION_GAP, cardSx, tableSx } from "../../Components/Doctor/doctorStyles";
+import { DOCTOR_COLORS, PAGE_SECTION_GAP, cardSx, tableSx } from "../../Components/Doctor/doctorStyles";
 import DoctorPageHeader from "../../Components/Doctor/DoctorPageHeader";
 import StatusBadge from "../../Components/Doctor/StatusBadge";
 import type { StatusTone } from "../../Components/Doctor/StatusBadge";
@@ -201,9 +202,45 @@ function DoctorRequestsPage() {
 
       {/* All requests */}
       <Box sx={cardSx}>
-        <Typography variant="h6" sx={{ fontWeight: 700, mb: 1 }}>
-          جميع الطلبات
-        </Typography>
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            flexWrap: "wrap",
+            gap: 2,
+            mb: 1,
+          }}
+        >
+          <Typography variant="h6" sx={{ fontWeight: 700 }}>
+            جميع الطلبات
+          </Typography>
+
+          <TextField
+            size="small"
+            placeholder="ابحث برقم الطلب أو اسم المريض"
+            aria-label="بحث في الطلبات"
+            sx={{
+              width: { xs: "100%", sm: 320 },
+              maxWidth: 320,
+              "& .MuiOutlinedInput-root": {
+                borderRadius: "12px",
+                backgroundColor: DOCTOR_COLORS.surface,
+                "& .MuiOutlinedInput-notchedOutline": { borderColor: DOCTOR_COLORS.border },
+                "&:hover .MuiOutlinedInput-notchedOutline": { borderColor: DOCTOR_COLORS.primary },
+              },
+            }}
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <SearchOutlinedIcon sx={{ color: "text.secondary", fontSize: 20 }} />
+                  </InputAdornment>
+                ),
+              },
+            }}
+          />
+        </Box>
 
         <Tabs
           value={tab}

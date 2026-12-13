@@ -14,8 +14,9 @@ import CancelOutlinedIcon from "@mui/icons-material/CancelOutlined";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import MonitorHeartOutlinedIcon from "@mui/icons-material/MonitorHeartOutlined";
 import MedicalServicesOutlinedIcon from "@mui/icons-material/MedicalServicesOutlined";
-import VaccinesOutlinedIcon from "@mui/icons-material/VaccinesOutlined";
-import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
+import MedicationOutlinedIcon from "@mui/icons-material/MedicationOutlined";
+import BloodtypeOutlinedIcon from "@mui/icons-material/BloodtypeOutlined";
+import BiotechOutlinedIcon from "@mui/icons-material/BiotechOutlined";
 import HealthAndSafetyOutlinedIcon from "@mui/icons-material/HealthAndSafetyOutlined";
 import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
 import Diversity3OutlinedIcon from "@mui/icons-material/Diversity3Outlined";
@@ -232,20 +233,115 @@ function DoctorDashboardPage() {
             lineHeight: 0,
           }}
         >
+          {/* Start side (right in RTL, behind the greeting) — very low contrast */}
           <MonitorHeartOutlinedIcon
-            sx={{ position: "absolute", insetInlineStart: "52%", bottom: -48, fontSize: 190, transform: "rotate(-12deg)" }}
-          />
-          <HealthAndSafetyOutlinedIcon
-            sx={{ position: "absolute", insetInlineEnd: -60, bottom: -72, fontSize: 200, transform: "rotate(10deg)" }}
+            aria-hidden
+            sx={{
+              position: "absolute",
+              insetInlineStart: -16,
+              top: -20,
+              fontSize: 84,
+              color: "rgba(255,255,255,0.06)",
+              transform: "rotate(-16deg)",
+              display: { xs: "none", md: "block" },
+            }}
           />
           <MedicalServicesOutlinedIcon
-            sx={{ position: "absolute", top: 14, insetInlineEnd: "38%", fontSize: 56, transform: "rotate(-14deg)", display: { xs: "none", md: "block" } }}
+            aria-hidden
+            sx={{
+              position: "absolute",
+              insetInlineStart: -30,
+              top: "44%",
+              fontSize: 76,
+              color: "rgba(255,255,255,0.06)",
+              transform: "rotate(10deg)",
+              display: { xs: "none", md: "block" },
+            }}
           />
-          <VaccinesOutlinedIcon
-            sx={{ position: "absolute", top: 24, insetInlineStart: "44%", fontSize: 60, transform: "rotate(30deg)", display: { xs: "none", md: "block" } }}
+          {/* One very large icon cropped at the bottom-right corner */}
+          <HealthAndSafetyOutlinedIcon
+            aria-hidden
+            sx={{
+              position: "absolute",
+              insetInlineStart: -54,
+              bottom: -84,
+              fontSize: 200,
+              color: "rgba(255,255,255,0.05)",
+              transform: "rotate(12deg)",
+            }}
           />
-          <FavoriteBorderIcon
-            sx={{ position: "absolute", bottom: 18, insetInlineStart: "66%", fontSize: 64, transform: "rotate(-8deg)", display: { xs: "none", md: "block" } }}
+          {/* Middle — spread zigzag across the zone between the greeting and the availability panel */}
+          <MonitorHeartOutlinedIcon
+            aria-hidden
+            sx={{
+              position: "absolute",
+              insetInlineStart: "26%",
+              top: "10%",
+              fontSize: 44,
+              color: "rgba(255,255,255,0.11)",
+              transform: "rotate(-18deg)",
+              display: { xs: "none", md: "block" },
+            }}
+          />
+          <MedicalServicesOutlinedIcon
+            aria-hidden
+            sx={{
+              position: "absolute",
+              insetInlineStart: "36%",
+              bottom: "12%",
+              fontSize: 56,
+              color: "rgba(255,255,255,0.11)",
+              transform: "rotate(12deg)",
+              display: { xs: "none", md: "block" },
+            }}
+          />
+          <MedicationOutlinedIcon
+            aria-hidden
+            sx={{
+              position: "absolute",
+              insetInlineStart: "46%",
+              top: "38%",
+              fontSize: 40,
+              color: "rgba(255,255,255,0.11)",
+              transform: "rotate(-6deg)",
+              display: { xs: "none", md: "block" },
+            }}
+          />
+          <BloodtypeOutlinedIcon
+            aria-hidden
+            sx={{
+              position: "absolute",
+              insetInlineStart: "56%",
+              bottom: "8%",
+              fontSize: 60,
+              color: "rgba(255,255,255,0.11)",
+              transform: "rotate(22deg)",
+              display: { xs: "none", md: "block" },
+            }}
+          />
+          <BiotechOutlinedIcon
+            aria-hidden
+            sx={{
+              position: "absolute",
+              insetInlineStart: "64%",
+              top: "14%",
+              fontSize: 46,
+              color: "rgba(255,255,255,0.11)",
+              transform: "rotate(-14deg)",
+              display: { xs: "none", md: "block" },
+            }}
+          />
+          {/* End side (left) — kept clear of the availability panel's center */}
+          <MedicationOutlinedIcon
+            aria-hidden
+            sx={{
+              position: "absolute",
+              insetInlineEnd: -24,
+              top: -10,
+              fontSize: 72,
+              transform: "rotate(-10deg)",
+              display: { xs: "none", md: "block" },
+            }}
           />
           <Box
             component="svg"
@@ -257,10 +353,10 @@ function DoctorDashboardPage() {
             strokeLinejoin="round"
             sx={{
               position: "absolute",
-              top: -20,
-              insetInlineStart: "60%",
-              width: 120,
-              height: 120,
+              insetInlineEnd: -30,
+              bottom: -30,
+              width: 116,
+              height: 116,
               transform: "rotate(18deg)",
               display: { xs: "none", md: "block" },
             }}

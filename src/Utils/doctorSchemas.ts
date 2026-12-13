@@ -60,7 +60,6 @@ export const availabilitySchema = z
       .int("أدخل رقمًا صحيحًا.")
       .min(MIN_SLOT_MINUTES, `أقل مدة ${MIN_SLOT_MINUTES} دقيقة.`)
       .max(MAX_SLOT_MINUTES, `أكثر مدة ${MAX_SLOT_MINUTES} دقيقة.`),
-    timeOff: z.string().optional(), // yyyy-mm-dd, optional
   })
   .superRefine((value, ctx) => {
     if (!/^\d\d:\d\d$/.test(value.start) || !/^\d\d:\d\d$/.test(value.end)) return;

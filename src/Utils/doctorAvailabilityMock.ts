@@ -6,7 +6,6 @@ export const currentAvailability: AvailabilityForm = {
   start: "09:00",
   end: "14:00",
   slotMinutes: 30,
-  timeOff: "",
 };
 
 // TODO: replace with the doctor's real bookings for the selected day from the API

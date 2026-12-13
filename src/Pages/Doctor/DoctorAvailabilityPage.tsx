@@ -1,12 +1,16 @@
 import { useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 import { Alert, Box, Button, Chip, FormHelperText, TextField, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
 import BeachAccessOutlinedIcon from "@mui/icons-material/BeachAccessOutlined";
+import EventBusyOutlinedIcon from "@mui/icons-material/EventBusyOutlined";
 import EventNoteOutlinedIcon from "@mui/icons-material/EventNoteOutlined";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
+import WarningAmberOutlinedIcon from "@mui/icons-material/WarningAmberOutlined";
 import { useNavigate } from "react-router";
 import DoctorPageHeader from "../../Components/Doctor/DoctorPageHeader";
+import StatusBadge from "../../Components/Doctor/StatusBadge";
 import { CARD_GAP, DOCTOR_COLORS, cardSx, iconTileSx, secondaryButtonSx } from "../../Components/Doctor/doctorStyles";
 import { currentAvailability, dayBookings } from "../../Utils/doctorAvailabilityMock";
 import { WEEK_DAYS, availabilitySchema } from "../../Utils/doctorSchemas";
@@ -26,6 +30,47 @@ const dayToggleSx = {
   "&:focus-visible": { outline: `2px solid ${DOCTOR_COLORS.primary}`, outlineOffset: 2 },
 } as const;
 
+// Local date as yyyy-mm-dd, used to reject leave dates before today.
+const todayIso = () => {
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${now.getFullYear()}-${month}-${day}`;
+};
+
+// Weekday keys ordered to match the JS Date#getDay() index (0 = Sunday).
+const WEEKDAY_BY_JS_DAY = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const;
+
+// Weekday key (sat..fri) for a yyyy-mm-dd date.
+const weekdayOfIso = (iso: string) => {
+  const [year, month, day] = iso.split("-").map(Number);
+  return WEEKDAY_BY_JS_DAY[new Date(year, month - 1, day).getDay()];
+};
+
+// Weekday of the mock booking day, derived from its Arabic label.
+const BOOKING_WEEKDAY = WEEK_DAYS.find((d) => d.label === dayBookings.dayLabel)?.value;
+
+// Leave-request row label: Arabic weekday followed by the Arabic-Indic date.
+const formatLeaveDate = (iso: string) => {
+  const weekday = WEEK_DAYS.find((d) => d.value === weekdayOfIso(iso))?.label ?? "";
+  return `${weekday} ${toArabic(iso)}`;
+};
+
+// Leave date is validated on its own, separate from the schedule form.
+const leaveSchema = z.object({
+  date: z.string().superRefine((value, ctx) => {
+    if (!value) {
+      ctx.addIssue({ code: "custom", message: "اختر تاريخ الإجازة." });
+      return;
+    }
+    if (value < todayIso()) {
+      ctx.addIssue({ code: "custom", message: "اختر تاريخًا قادمًا." });
+    }
+  }),
+});
+
+type LeaveForm = z.infer<typeof leaveSchema>;
+
 function DoctorAvailabilityPage() {
   const navigate = useNavigate();
   const [saved, setSaved] = useState(false);
@@ -40,122 +85,195 @@ function DoctorAvailabilityPage() {
     mode: "onTouched",
   });
 
+  const {
+    control: leaveControl,
+    handleSubmit: handleLeaveSubmit,
+    setError: setLeaveError,
+    reset: resetLeave,
+    formState: { errors: leaveErrors, isSubmitting: isLeaving },
+  } = useForm<LeaveForm>({
+    resolver: zodResolver(leaveSchema),
+    defaultValues: { date: "" },
+    mode: "onTouched",
+  });
+
+  // Leave requests pending admin approval (kept in local state for now).
+  // TODO: load the leave requests from the API
+  const [leaveDates, setLeaveDates] = useState<string[]>([]);
+  const [leaveRequestSent, setLeaveRequestSent] = useState(false);
+
+  const leaveDate = useWatch({ control: leaveControl, name: "date" });
+  const hasBookingConflict = Boolean(leaveDate) && BOOKING_WEEKDAY === weekdayOfIso(leaveDate);
+
   const onSubmit = async () => {
     // TODO: replace this fake delay with the real save-availability API call
     await new Promise((r) => setTimeout(r, 600));
     setSaved(true);
   };
 
+  const onSubmitLeave = async ({ date }: LeaveForm) => {
+    if (leaveDates.includes(date)) {
+      setLeaveError("date", { type: "manual", message: "لديك طلب إجازة لهذا اليوم مسبقًا." });
+      return;
+    }
+    // TODO: replace this fake delay with the real send-leave-request API call
+    await new Promise((r) => setTimeout(r, 600));
+    setLeaveDates((prev) => [...prev, date]);
+    setLeaveRequestSent(true);
+    resetLeave({ date: "" });
+  };
+
   return (
     <Box>
       <DoctorPageHeader title="جدول التوافر" subtitle="نظّم مواعيد العيادة والزيارات المنزلية." />
 
-      <Box
-        component="form"
-        onSubmit={handleSubmit(onSubmit)}
-        noValidate
-        sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", lg: "minmax(0, 1.7fr) minmax(0, 1fr)" }, gap: CARD_GAP, alignItems: "start" }}
-      >
-        {/* Main column: the schedule */}
-        <Box sx={{ ...cardSx, p: { xs: 2.5, md: 4 } }}>
-          <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 2, flexWrap: "wrap", pb: 2.5, mb: 3, borderBottom: `1px solid ${DOCTOR_COLORS.border}` }}>
-            <Typography variant="h6" component="h2" sx={{ fontWeight: 700 }}>
-              جدول التوافر
-            </Typography>
-            <Chip label="متاحة للزيارات المنزلية" size="small" sx={{ bgcolor: "#D5F5E6", color: DOCTOR_COLORS.primaryDark, fontWeight: 600 }} />
-          </Box>
+      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", lg: "minmax(0, 1.7fr) minmax(0, 1fr)" }, gap: CARD_GAP, alignItems: "start" }}>
+        {/* Main column (visual right in RTL): the schedule, then the leave requests */}
+        <Box sx={{ display: "flex", flexDirection: "column", gap: CARD_GAP }}>
+          <Box
+            component="form"
+            onSubmit={handleSubmit(onSubmit)}
+            noValidate
+            sx={{ ...cardSx, p: { xs: 2.5, md: 4 } }}
+          >
+            <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 2, flexWrap: "wrap", pb: 2.5, mb: 3, borderBottom: `1px solid ${DOCTOR_COLORS.border}` }}>
+              <Typography variant="h6" component="h2" sx={{ fontWeight: 700 }}>
+                جدول التوافر
+              </Typography>
+              <Chip label="متاحة للزيارات المنزلية" size="small" sx={{ bgcolor: "#D5F5E6", color: DOCTOR_COLORS.primaryDark, fontWeight: 600 }} />
+            </Box>
 
-          <Controller
-            name="days"
-            control={control}
-            render={({ field }) => (
-              <ToggleButtonGroup
-                value={field.value}
-                onChange={(_e, next: AvailabilityForm["days"]) => field.onChange(next)}
-                aria-label="أيام الدوام"
-                sx={{ display: "grid", gridTemplateColumns: { xs: "repeat(3, 1fr)", sm: "repeat(4, 1fr)", xl: "repeat(7, 1fr)" }, gap: 1 }}
-              >
-                {WEEK_DAYS.map((d) => (
-                  <ToggleButton key={d.value} value={d.value} sx={dayToggleSx}>
-                    {d.label}
-                  </ToggleButton>
-                ))}
-              </ToggleButtonGroup>
+            <Controller
+              name="days"
+              control={control}
+              render={({ field }) => (
+                <ToggleButtonGroup
+                  value={field.value}
+                  onChange={(_e, next: AvailabilityForm["days"]) => field.onChange(next)}
+                  aria-label="أيام الدوام"
+                  sx={{ display: "grid", gridTemplateColumns: { xs: "repeat(3, 1fr)", sm: "repeat(4, 1fr)", xl: "repeat(7, 1fr)" }, gap: 1 }}
+                >
+                  {WEEK_DAYS.map((d) => (
+                    <ToggleButton key={d.value} value={d.value} sx={dayToggleSx}>
+                      {d.label}
+                    </ToggleButton>
+                  ))}
+                </ToggleButtonGroup>
+              )}
+            />
+            {errors.days && <FormHelperText error>{errors.days.message}</FormHelperText>}
+
+            <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" }, columnGap: 3, rowGap: 2.5, mt: 3.5 }}>
+              <Controller
+                name="start"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    type="time"
+                    label="بداية الدوام *"
+                    error={!!errors.start}
+                    helperText={errors.start?.message || "اختر وقتًا قبل نهاية الدوام."}
+                    slotProps={{ inputLabel: { shrink: true } }}
+                  />
+                )}
+              />
+              <Controller
+                name="end"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    type="time"
+                    label="نهاية الدوام *"
+                    error={!!errors.end}
+                    helperText={errors.end?.message || "يجب أن تكون النهاية بعد البداية."}
+                    slotProps={{ inputLabel: { shrink: true } }}
+                  />
+                )}
+              />
+              <Controller
+                name="slotMinutes"
+                control={control}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    value={field.value ?? ""}
+                    onChange={(e) => field.onChange(e.target.value === "" ? undefined : Number(e.target.value))}
+                    type="number"
+                    label="مدة الموعد بالدقائق *"
+                    error={!!errors.slotMinutes}
+                    helperText={errors.slotMinutes?.message || "١٥–١٢٠ دقيقة؛ لا تسمح بمواعيد متداخلة."}
+                    slotProps={{ htmlInput: { min: 15, max: 120, step: 5 } }}
+                    sx={{ gridColumn: { md: "1 / -1" } }}
+                  />
+                )}
+              />
+            </Box>
+
+            {saved && (
+              <Alert severity="success" sx={{ mt: 3 }} onClose={() => setSaved(false)}>
+                تم حفظ جدول التوافر.
+              </Alert>
             )}
-          />
-          {errors.days && <FormHelperText error>{errors.days.message}</FormHelperText>}
 
-          <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" }, columnGap: 3, rowGap: 2.5, mt: 3.5 }}>
-            <Controller
-              name="start"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  type="time"
-                  label="بداية الدوام *"
-                  error={!!errors.start}
-                  helperText={errors.start?.message || "اختر وقتًا قبل نهاية الدوام."}
-                  slotProps={{ inputLabel: { shrink: true } }}
-                />
-              )}
-            />
-            <Controller
-              name="end"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  type="time"
-                  label="نهاية الدوام *"
-                  error={!!errors.end}
-                  helperText={errors.end?.message || "يجب أن تكون النهاية بعد البداية."}
-                  slotProps={{ inputLabel: { shrink: true } }}
-                />
-              )}
-            />
-            <Controller
-              name="slotMinutes"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  value={field.value ?? ""}
-                  onChange={(e) => field.onChange(e.target.value === "" ? undefined : Number(e.target.value))}
-                  type="number"
-                  label="مدة الموعد بالدقائق *"
-                  error={!!errors.slotMinutes}
-                  helperText={errors.slotMinutes?.message || "١٥–١٢٠ دقيقة؛ لا تسمح بمواعيد متداخلة."}
-                  slotProps={{ htmlInput: { min: 15, max: 120, step: 5 } }}
-                  sx={{ gridColumn: { md: "1 / -1" } }}
-                />
-              )}
-            />
+            <Box sx={{ display: "flex", flexDirection: { xs: "column", sm: "row" }, gap: 1.5, mt: 4 }}>
+              <Button type="submit" variant="contained" size="large" disabled={isSubmitting} sx={{ flex: { sm: 1 } }}>
+                {isSubmitting ? "جارٍ الحفظ..." : "حفظ جدول التوافر"}
+              </Button>
+              <Button
+                type="button"
+                variant="contained"
+                size="large"
+                onClick={() => navigate("/doctor/dashboard")}
+                sx={{ ...secondaryButtonSx, height: "auto", py: 1.25, px: 4 }}
+              >
+                العودة إلى لوحة الطبيب
+              </Button>
+            </Box>
           </Box>
 
-          {saved && (
-            <Alert severity="success" sx={{ mt: 3 }} onClose={() => setSaved(false)}>
-              تم حفظ جدول التوافر.
-            </Alert>
-          )}
-
-          <Box sx={{ display: "flex", flexDirection: { xs: "column", sm: "row" }, gap: 1.5, mt: 4 }}>
-            <Button type="submit" variant="contained" size="large" disabled={isSubmitting} sx={{ flex: { sm: 1 } }}>
-              {isSubmitting ? "جارٍ الحفظ..." : "حفظ جدول التوافر"}
-            </Button>
-            <Button
-              type="button"
-              variant="contained"
-              size="large"
-              onClick={() => navigate("/doctor/dashboard")}
-              sx={{ ...secondaryButtonSx, height: "auto", py: 1.25, px: 4 }}
-            >
-              العودة إلى لوحة الطبيب
-            </Button>
+          <Box sx={cardSx}>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1.25, mb: 2 }}>
+              <Box sx={iconTileSx(DOCTOR_COLORS.primary)}>
+                <EventBusyOutlinedIcon />
+              </Box>
+              <Typography component="h2" sx={{ fontWeight: 700 }}>
+                طلبات الإجازة
+              </Typography>
+              <Chip label={toArabic(leaveDates.length)} size="small" sx={{ ms: "auto", bgcolor: DOCTOR_COLORS.mint, color: DOCTOR_COLORS.primaryDark, fontWeight: 700 }} />
+            </Box>
+            {leaveDates.length === 0 ? (
+              <Typography variant="body2" sx={{ color: DOCTOR_COLORS.slate }}>
+                لا توجد طلبات إجازة.
+              </Typography>
+            ) : (
+              <Box sx={{ display: "flex", flexDirection: "column", gap: 1.25 }}>
+                {leaveDates.map((date) => (
+                  <Box
+                    key={date}
+                    sx={{ display: "flex", flexDirection: { xs: "column", sm: "row" }, alignItems: { xs: "flex-start", sm: "center" }, gap: 1.5, p: 1.5, borderRadius: "10px", bgcolor: DOCTOR_COLORS.mint }}
+                  >
+                    <Typography sx={{ fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>{formatLeaveDate(date)}</Typography>
+                    <StatusBadge tone="warning">قيد المراجعة</StatusBadge>
+                    <Button
+                      type="button"
+                      size="small"
+                      variant="text"
+                      aria-label="إلغاء طلب الإجازة"
+                      onClick={() => setLeaveDates((prev) => prev.filter((d) => d !== date))}
+                      sx={{ ms: { xs: 0, sm: "auto" } }}
+                    >
+                      إلغاء الطلب
+                    </Button>
+                  </Box>
+                ))}
+              </Box>
+            )}
           </Box>
         </Box>
 
-        {/* Side column: context for the schedule */}
+        {/* Side column (visual left in RTL): today's bookings, then the leave request */}
         <Box sx={{ display: "flex", flexDirection: "column", gap: CARD_GAP }}>
           <Box sx={cardSx}>
             <Box sx={{ display: "flex", alignItems: "center", gap: 1.25, mb: 2 }}>
@@ -181,32 +299,52 @@ function DoctorAvailabilityPage() {
             </Box>
           </Box>
 
-          <Box sx={cardSx}>
+          <Box component="form" onSubmit={handleLeaveSubmit(onSubmitLeave)} noValidate sx={cardSx}>
             <Box sx={{ display: "flex", alignItems: "center", gap: 1.25, mb: 2 }}>
               <Box sx={iconTileSx(DOCTOR_COLORS.primary)}>
                 <BeachAccessOutlinedIcon />
               </Box>
               <Typography component="h2" sx={{ fontWeight: 700 }}>
-                إجازة أو يوم محجوب
+                طلب إجازة أو يوم محجوب
               </Typography>
             </Box>
             <Controller
-              name="timeOff"
-              control={control}
+              name="date"
+              control={leaveControl}
               render={({ field }) => (
                 <TextField
                   {...field}
                   type="date"
                   fullWidth
-                  label="التاريخ (اختياري)"
+                  label="تاريخ الإجازة *"
+                  error={!!leaveErrors.date}
+                  helperText={leaveErrors.date?.message}
                   slotProps={{ inputLabel: { shrink: true } }}
                 />
               )}
             />
-            <Box sx={{ display: "flex", gap: 1, alignItems: "flex-start", mt: 2, p: 1.5, borderRadius: "10px", bgcolor: "#FDF3E3", color: "#7A4A00" }}>
-              <InfoOutlinedIcon sx={{ fontSize: 20, mt: "2px" }} />
-              <Typography variant="body2">لا تُلغِ حجزًا مؤكدًا دون إخطار المريض.</Typography>
-            </Box>
+            {hasBookingConflict && (
+              <Box sx={{ display: "flex", gap: 1, alignItems: "flex-start", mt: 1.5, color: "#B45309" }}>
+                <WarningAmberOutlinedIcon sx={{ fontSize: 18, mt: "2px" }} />
+                <Typography variant="body2">لديك حجوزات مؤكدة في هذا اليوم؛ سيُطلب منك إخطار المرضى عند الموافقة.</Typography>
+              </Box>
+            )}
+     
+            <Button
+              type="button"
+              variant="contained"
+              fullWidth
+              disabled={isLeaving}
+              onClick={handleLeaveSubmit(onSubmitLeave)}
+              sx={{ ...secondaryButtonSx, mt: 2 }}
+            >
+              {isLeaving ? "جارٍ الإرسال..." : "إرسال طلب الإجازة"}
+            </Button>
+            {leaveRequestSent && (
+              <Alert severity="info" sx={{ mt: 2 }} onClose={() => setLeaveRequestSent(false)}>
+                تم إرسال طلب الإجازة وهو قيد مراجعة الإدارة. لا يُعد اليوم محجوبًا قبل الموافقة.
+              </Alert>
+            )}
           </Box>
         </Box>
       </Box>

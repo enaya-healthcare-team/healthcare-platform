@@ -6,7 +6,6 @@ import { Alert, Box, Button, Chip, FormHelperText, TextField, ToggleButton, Togg
 import BeachAccessOutlinedIcon from "@mui/icons-material/BeachAccessOutlined";
 import EventBusyOutlinedIcon from "@mui/icons-material/EventBusyOutlined";
 import EventNoteOutlinedIcon from "@mui/icons-material/EventNoteOutlined";
-import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import WarningAmberOutlinedIcon from "@mui/icons-material/WarningAmberOutlined";
 import { useNavigate } from "react-router";
 import DoctorPageHeader from "../../Components/Doctor/DoctorPageHeader";
@@ -30,7 +29,7 @@ const dayToggleSx = {
   "&:focus-visible": { outline: `2px solid ${DOCTOR_COLORS.primary}`, outlineOffset: 2 },
 } as const;
 
-// Local date as yyyy-mm-dd, used to reject leave dates before today.
+// Local date as yyyy-mm-dd, used to reject blocked days before today.
 const todayIso = () => {
   const now = new Date();
   const month = String(now.getMonth() + 1).padStart(2, "0");
@@ -50,14 +49,14 @@ const weekdayOfIso = (iso: string) => {
 // Weekday of the mock booking day, derived from its Arabic label.
 const BOOKING_WEEKDAY = WEEK_DAYS.find((d) => d.label === dayBookings.dayLabel)?.value;
 
-// Leave-request row label: Arabic weekday followed by the Arabic-Indic date.
-const formatLeaveDate = (iso: string) => {
+// Blocked-day row label: Arabic weekday followed by the Arabic-Indic date.
+const formatBlockedDate = (iso: string) => {
   const weekday = WEEK_DAYS.find((d) => d.value === weekdayOfIso(iso))?.label ?? "";
   return `${weekday} ${toArabic(iso)}`;
 };
 
-// Leave date is validated on its own, separate from the schedule form.
-const leaveSchema = z.object({
+// Block date is validated on its own, separate from the schedule form.
+const blockSchema = z.object({
   date: z.string().superRefine((value, ctx) => {
     if (!value) {
       ctx.addIssue({ code: "custom", message: "اختر تاريخ الإجازة." });
@@ -69,7 +68,7 @@ const leaveSchema = z.object({
   }),
 });
 
-type LeaveForm = z.infer<typeof leaveSchema>;
+type BlockForm = z.infer<typeof blockSchema>;
 
 function DoctorAvailabilityPage() {
   const navigate = useNavigate();
@@ -86,24 +85,24 @@ function DoctorAvailabilityPage() {
   });
 
   const {
-    control: leaveControl,
-    handleSubmit: handleLeaveSubmit,
-    setError: setLeaveError,
-    reset: resetLeave,
-    formState: { errors: leaveErrors, isSubmitting: isLeaving },
-  } = useForm<LeaveForm>({
-    resolver: zodResolver(leaveSchema),
+    control: blockControl,
+    handleSubmit: handleBlockSubmit,
+    setError: setBlockError,
+    reset: resetBlock,
+    formState: { errors: blockErrors, isSubmitting: isBlocking },
+  } = useForm<BlockForm>({
+    resolver: zodResolver(blockSchema),
     defaultValues: { date: "" },
     mode: "onTouched",
   });
 
-  // Leave requests pending admin approval (kept in local state for now).
-  // TODO: load the leave requests from the API
-  const [leaveDates, setLeaveDates] = useState<string[]>([]);
-  const [leaveRequestSent, setLeaveRequestSent] = useState(false);
+  // Days the doctor has blocked himself (kept in local state for now).
+  // TODO: load the blocked days from the API
+  const [blockedDays, setBlockedDays] = useState<string[]>([]);
+  const [blockedNotice, setBlockedNotice] = useState(false);
 
-  const leaveDate = useWatch({ control: leaveControl, name: "date" });
-  const hasBookingConflict = Boolean(leaveDate) && BOOKING_WEEKDAY === weekdayOfIso(leaveDate);
+  const blockDate = useWatch({ control: blockControl, name: "date" });
+  const hasBookingConflict = Boolean(blockDate) && BOOKING_WEEKDAY === weekdayOfIso(blockDate);
 
   const onSubmit = async () => {
     // TODO: replace this fake delay with the real save-availability API call
@@ -111,16 +110,16 @@ function DoctorAvailabilityPage() {
     setSaved(true);
   };
 
-  const onSubmitLeave = async ({ date }: LeaveForm) => {
-    if (leaveDates.includes(date)) {
-      setLeaveError("date", { type: "manual", message: "لديك طلب إجازة لهذا اليوم مسبقًا." });
+  const onSubmitBlock = async ({ date }: BlockForm) => {
+    if (blockedDays.includes(date)) {
+      setBlockError("date", { type: "manual", message: "هذا اليوم محجوب مسبقًا." });
       return;
     }
-    // TODO: replace this fake delay with the real send-leave-request API call
+    // TODO: replace this fake delay with the real block-day API call
     await new Promise((r) => setTimeout(r, 600));
-    setLeaveDates((prev) => [...prev, date]);
-    setLeaveRequestSent(true);
-    resetLeave({ date: "" });
+    setBlockedDays((prev) => [...prev, date]);
+    setBlockedNotice(true);
+    resetBlock({ date: "" });
   };
 
   return (
@@ -128,7 +127,7 @@ function DoctorAvailabilityPage() {
       <DoctorPageHeader title="جدول التوافر" subtitle="نظّم مواعيد العيادة والزيارات المنزلية." />
 
       <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", lg: "minmax(0, 1.7fr) minmax(0, 1fr)" }, gap: CARD_GAP, alignItems: "start" }}>
-        {/* Main column (visual right in RTL): the schedule, then the leave requests */}
+        {/* Main column (visual right in RTL): the schedule, then the blocked days */}
         <Box sx={{ display: "flex", flexDirection: "column", gap: CARD_GAP }}>
           <Box
             component="form"
@@ -239,32 +238,32 @@ function DoctorAvailabilityPage() {
                 <EventBusyOutlinedIcon />
               </Box>
               <Typography component="h2" sx={{ fontWeight: 700 }}>
-                طلبات الإجازة
+                الأيام المحجوبة
               </Typography>
-              <Chip label={toArabic(leaveDates.length)} size="small" sx={{ ms: "auto", bgcolor: DOCTOR_COLORS.mint, color: DOCTOR_COLORS.primaryDark, fontWeight: 700 }} />
+              <Chip label={toArabic(blockedDays.length)} size="small" sx={{ ms: "auto", bgcolor: DOCTOR_COLORS.mint, color: DOCTOR_COLORS.primaryDark, fontWeight: 700 }} />
             </Box>
-            {leaveDates.length === 0 ? (
+            {blockedDays.length === 0 ? (
               <Typography variant="body2" sx={{ color: DOCTOR_COLORS.slate }}>
-                لا توجد طلبات إجازة.
+                لا توجد أيام محجوبة.
               </Typography>
             ) : (
               <Box sx={{ display: "flex", flexDirection: "column", gap: 1.25 }}>
-                {leaveDates.map((date) => (
+                {blockedDays.map((date) => (
                   <Box
                     key={date}
                     sx={{ display: "flex", flexDirection: { xs: "column", sm: "row" }, alignItems: { xs: "flex-start", sm: "center" }, gap: 1.5, p: 1.5, borderRadius: "10px", bgcolor: DOCTOR_COLORS.mint }}
                   >
-                    <Typography sx={{ fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>{formatLeaveDate(date)}</Typography>
-                    <StatusBadge tone="warning">قيد المراجعة</StatusBadge>
+                    <Typography sx={{ fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>{formatBlockedDate(date)}</Typography>
+                    <StatusBadge tone="neutral">محجوب</StatusBadge>
                     <Button
                       type="button"
                       size="small"
                       variant="text"
-                      aria-label="إلغاء طلب الإجازة"
-                      onClick={() => setLeaveDates((prev) => prev.filter((d) => d !== date))}
+                      aria-label="إلغاء حجب اليوم"
+                      onClick={() => setBlockedDays((prev) => prev.filter((d) => d !== date))}
                       sx={{ ms: { xs: 0, sm: "auto" } }}
                     >
-                      إلغاء الطلب
+                      إلغاء الحجب
                     </Button>
                   </Box>
                 ))}
@@ -273,7 +272,7 @@ function DoctorAvailabilityPage() {
           </Box>
         </Box>
 
-        {/* Side column (visual left in RTL): today's bookings, then the leave request */}
+        {/* Side column (visual left in RTL): today's bookings, then the block-day card */}
         <Box sx={{ display: "flex", flexDirection: "column", gap: CARD_GAP }}>
           <Box sx={cardSx}>
             <Box sx={{ display: "flex", alignItems: "center", gap: 1.25, mb: 2 }}>
@@ -299,26 +298,26 @@ function DoctorAvailabilityPage() {
             </Box>
           </Box>
 
-          <Box component="form" onSubmit={handleLeaveSubmit(onSubmitLeave)} noValidate sx={cardSx}>
+          <Box component="form" onSubmit={handleBlockSubmit(onSubmitBlock)} noValidate sx={cardSx}>
             <Box sx={{ display: "flex", alignItems: "center", gap: 1.25, mb: 2 }}>
               <Box sx={iconTileSx(DOCTOR_COLORS.primary)}>
                 <BeachAccessOutlinedIcon />
               </Box>
               <Typography component="h2" sx={{ fontWeight: 700 }}>
-                طلب إجازة أو يوم محجوب
+                إجازة أو يوم محجوب
               </Typography>
             </Box>
             <Controller
               name="date"
-              control={leaveControl}
+              control={blockControl}
               render={({ field }) => (
                 <TextField
                   {...field}
                   type="date"
                   fullWidth
                   label="تاريخ الإجازة *"
-                  error={!!leaveErrors.date}
-                  helperText={leaveErrors.date?.message}
+                  error={!!blockErrors.date}
+                  helperText={blockErrors.date?.message}
                   slotProps={{ inputLabel: { shrink: true } }}
                 />
               )}
@@ -326,23 +325,27 @@ function DoctorAvailabilityPage() {
             {hasBookingConflict && (
               <Box sx={{ display: "flex", gap: 1, alignItems: "flex-start", mt: 1.5, color: "#B45309" }}>
                 <WarningAmberOutlinedIcon sx={{ fontSize: 18, mt: "2px" }} />
-                <Typography variant="body2">لديك حجوزات مؤكدة في هذا اليوم؛ سيُطلب منك إخطار المرضى عند الموافقة.</Typography>
+                <Typography variant="body2">لديك حجوزات مؤكدة في هذا اليوم. لا تُلغِها دون إخطار المريض.</Typography>
               </Box>
             )}
-     
+            <Box sx={{ display: "flex", gap: 1, alignItems: "flex-start", mt: 1.5, color: DOCTOR_COLORS.slate }}>
+              <WarningAmberOutlinedIcon sx={{ fontSize: 18, mt: "2px" }} />
+              <Typography variant="body2">لا تُلغِ حجزًا مؤكدًا دون إخطار المريض.</Typography>
+            </Box>
+
             <Button
               type="button"
               variant="contained"
               fullWidth
-              disabled={isLeaving}
-              onClick={handleLeaveSubmit(onSubmitLeave)}
+              disabled={isBlocking}
+              onClick={handleBlockSubmit(onSubmitBlock)}
               sx={{ ...secondaryButtonSx, mt: 2 }}
             >
-              {isLeaving ? "جارٍ الإرسال..." : "إرسال طلب الإجازة"}
+              {isBlocking ? "جارٍ الحجب..." : "حجب هذا اليوم"}
             </Button>
-            {leaveRequestSent && (
-              <Alert severity="info" sx={{ mt: 2 }} onClose={() => setLeaveRequestSent(false)}>
-                تم إرسال طلب الإجازة وهو قيد مراجعة الإدارة. لا يُعد اليوم محجوبًا قبل الموافقة.
+            {blockedNotice && (
+              <Alert severity="success" sx={{ mt: 2 }} onClose={() => setBlockedNotice(false)}>
+                تم حجب هذا اليوم. لن تصلك حجوزات جديدة فيه.
               </Alert>
             )}
           </Box>

@@ -30,7 +30,7 @@ export const registerSchema = z.object({
   phone: z
     .string()
     .trim()
-    .regex(/^\+9665\d{8}$/, "أدخل رقمًا صحيحًا مع رمز الدولة مثل +966 5XXXXXXXX."),
+.regex(/^\+(963|966) ?\d{9}$/, "أدخل رقمًا صحيحًا مثل +963 9XXXXXXXX."),
   terms: z.boolean().refine((v) => v, "يجب الموافقة على الشروط وسياسة الخصوصية."),
 });
 

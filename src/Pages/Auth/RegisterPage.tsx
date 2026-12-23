@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { isAxiosError } from "axios";
+import { registerUser } from "../../Api/authApi";
 import {
   Box,
   Button,
@@ -41,13 +43,16 @@ function RegisterPage() {
     mode: "onTouched",
   });
 
-  const onSubmit = async (data: RegisterForm) => {
-    // TODO: replace this fake delay with the real register API call
-    await new Promise((r) => setTimeout(r, 800));
-    console.log("register", { role, ...data });
-    // Next step: verify the account with an OTP code (pass the role along)
+const onSubmit = async (data: RegisterForm) => {
+  try {
+    await registerUser(data, role);
     navigate("/verify-otp", { state: { role, email: data.email } });
-  };
+  } catch (error) {
+    if (isAxiosError(error)) {
+      console.log(error.response?.data);
+    }
+  }
+};
 
   return (
     <AuthLayout variant="register" role={role}>

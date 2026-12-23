@@ -3,7 +3,7 @@ import type { FormEvent } from "react";
 import { Link as RouterLink, useLocation, useNavigate } from "react-router";
 import { Alert, Box, Button, Paper, Typography } from "@mui/material";
 import OtpInput from "../../Components/Auth/OtpInput";
-
+import { resendCode, verifyEmail } from "../../Api/authApi";
 const EXPIRY_MS = 10 * 60 * 1000;
 const GREEN = "#006c4e";
 const emptyCode = () => Array<string>(6).fill("");
@@ -36,26 +36,40 @@ function VerifyOtpPage() {
     secondsLeft % 60,
   ).padStart(2, "0")}`;
 
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    if (expired) return;
-    if (code.join("").length < 6) {
-      setError("أدخل الأرقام الستة كاملة.");
-      return;
-    }
-    // TODO: call the verify-code API
-    navigate("/login");
-  };
+ const handleSubmit = async (e: FormEvent) => {
+  e.preventDefault();
+  if (expired) return;
 
-  const handleResend = () => {
-    // TODO: call the resend-code API
+  const otp = code.join("");
+  if (otp.length < 6) {
+    setError("أدخل الأرقام الستة كاملة.");
+    return;
+  }
+
+  try {
+    await verifyEmail(email, otp);
+    navigate("/login");
+  } catch {
+    setError("تعذر التحقق من الرمز، حاول مرة أخرى.");
+  }
+};
+
+  const handleResend = async () => {
+  setResent(false);
+  setError("");
+
+  try {
+    await resendCode(email);
+
     const current = Date.now();
     setNow(current);
     setDeadline(current + EXPIRY_MS);
     setCode(emptyCode());
-    setError("");
     setResent(true);
-  };
+  } catch {
+    setError("تعذر إرسال رمز جديد، حاول لاحقاً.");
+  }
+};
 
   return (
     <Box dir="rtl" sx={{ minHeight: "100vh", bgcolor: "#f4f8f7" }}>

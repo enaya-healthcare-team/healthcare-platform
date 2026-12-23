@@ -8,4 +8,15 @@ export default defineConfig({
     apply: 'serve',
   },
   plugins: [react()],
+    server: {
+    proxy: {
+      "/api": {
+        target: "https://doctor-platform-awod.onrender.com",
+        changeOrigin: true,
+        configure: (proxy) => {
+          proxy.on("proxyReq", (req) => req.removeHeader("origin"));
+        },
+      },
+    },
+  },
 })

@@ -121,6 +121,7 @@ function LoginPage() {
             <TextField
               {...field}
               fullWidth
+              autoComplete="email"
               label="البريد الإلكتروني *"
               placeholder="name@example.com"
               error={!!errors.email}
@@ -141,12 +142,10 @@ function LoginPage() {
             <PasswordField
               {...field}
               fullWidth
+              autoComplete="current-password"
               label="كلمة المرور *"
               error={!!errors.password}
-              helperText={
-                errors.password?.message ||
-                "8 أحرف على الأقل، تتضمن حرفًا ورقمًا."
-              }
+              helperText={errors.password?.message}
               sx={{ mb: 1 }}
             />
           )}

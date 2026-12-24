@@ -14,10 +14,13 @@ const password = z
   .regex(/[A-Za-z\u0600-\u06FF]/, "يجب أن تتضمن حرفًا.")
   .regex(/\d/, "يجب أن تتضمن رقمًا.");
 
+// Login accepts any non-empty password (complexity rules live on register/reset)
+const loginPassword = z.string().min(1, "كلمة المرور مطلوبة.");
+
 // Login
 export const loginSchema = z.object({
   email,
-  password,
+  password: loginPassword,
   remember: z.boolean(),
 });
 

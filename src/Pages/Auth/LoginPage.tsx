@@ -17,10 +17,8 @@ import {
   useLocation,
   useNavigate,
 } from "react-router";
-import { isAxiosError } from "axios";
 import { getApiErrorMessage, loginUser } from "../../Api/authApi";
 import AuthLayout from "../../Components/Auth/AuthLayout";
-import RoleTabs from "../../Components/Auth/RoleTabs";
 import type { Role } from "../../Components/Auth/RoleTabs";
 import PasswordField from "../../Components/Auth/PasswordField";
 import { useAuth } from "../../Hooks/useAuth";
@@ -32,7 +30,6 @@ function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, isAuthenticated, login } = useAuth();
-  const [role, setRole] = useState<Role>("patient");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   // Set after email verification or a password reset.
@@ -65,7 +62,7 @@ function LoginPage() {
         return;
       }
 
-      // The role comes from the server, not from the tabs
+      // The role comes from the server
       const userRole: Role = result.role === "DOCTOR" ? "doctor" : "patient";
       const authUser = {
         id: String(result.userId),
@@ -84,18 +81,17 @@ function LoginPage() {
       login(authUser);
       navigate(`/${userRole}/dashboard`);
     } catch (error) {
-      const wrongCredentials = "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
-      // The backend message for 401 may be English, so use our own text.
       setErrorMessage(
-        isAxiosError(error) && error.response?.status === 401
-          ? wrongCredentials
-          : getApiErrorMessage(error, wrongCredentials),
+        getApiErrorMessage(
+          error,
+          "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+        ),
       );
     }
   };
 
   return (
-    <AuthLayout variant="login" role={role}>
+    <AuthLayout variant="login">
       <Typography variant="h5" gutterBottom sx={{ fontWeight: 700 }}>
         تسجيل الدخول
       </Typography>
@@ -115,9 +111,6 @@ function LoginPage() {
           {errorMessage}
         </Alert>
       )}
-
-      {/* Patient / Doctor selector */}
-      <RoleTabs value={role} onChange={setRole} />
 
       <Box component="form" onSubmit={handleSubmit(onSubmit)} noValidate>
         {/* Email field */}

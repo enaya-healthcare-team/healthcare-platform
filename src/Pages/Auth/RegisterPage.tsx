@@ -18,6 +18,7 @@ import AuthLayout from "../../Components/Auth/AuthLayout";
 import RoleTabs from "../../Components/Auth/RoleTabs";
 import type { Role } from "../../Components/Auth/RoleTabs";
 import PasswordField from "../../Components/Auth/PasswordField";
+import PhoneField from "../../Components/Auth/PhoneField";
 import { getApiErrorMessage, registerUser } from "../../Api/authApi";
 import { useAuth } from "../../Hooks/useAuth";
 import { registerSchema } from "../../Utils/schemas";
@@ -71,7 +72,7 @@ function RegisterPage() {
       <Typography variant="h5" sx={{ fontWeight: 700, mb: 0.5 }}>
         إنشاء حساب جديد
       </Typography>
-      <Typography sx={{ mb: 2, color: "text.secondary" }}>
+      <Typography sx={{ mb: 1.5, color: "text.secondary" }}>
         اختر نوع الحساب وأكمل معلوماتك.
       </Typography>
 
@@ -98,11 +99,8 @@ function RegisterPage() {
               label="الاسم الكامل *"
               placeholder="أدخل اسمك الكامل"
               error={!!errors.fullName}
-              helperText={
-                errors.fullName?.message ||
-                "أدخل الاسم الكامل كما يظهر في وثيقة الهوية."
-              }
-              sx={{ mb: 1.5 }}
+              helperText={errors.fullName?.message}
+              sx={{ mb: 1 }}
             />
           )}
         />
@@ -120,11 +118,8 @@ function RegisterPage() {
               label="البريد الإلكتروني *"
               placeholder="name@example.com"
               error={!!errors.email}
-              helperText={
-                errors.email?.message ||
-                "أدخل بريدًا صحيحًا مثل name@example.com."
-              }
-              sx={{ mb: 1.5 }}
+              helperText={errors.email?.message}
+              sx={{ mb: 1 }}
             />
           )}
         />
@@ -145,32 +140,27 @@ function RegisterPage() {
                 errors.password?.message ||
                 "8 أحرف على الأقل، تتضمن حرفًا ورقمًا. لا تشاركها."
               }
-              sx={{ mb: 1.5 }}
+              sx={{ mb: 1 }}
             />
           )}
         />
 
-        {/* Phone number */}
+        {/* Phone number (country code + local number) */}
         <Controller
           name="phone"
           control={control}
           render={({ field }) => (
-            <TextField
-              {...field}
+            <PhoneField
+              name={field.name}
+              value={field.value}
+              onChange={field.onChange}
+              onBlur={field.onBlur}
               fullWidth
               size="small"
-              autoComplete="tel"
               label="رقم الهاتف *"
-              placeholder="+966 5XXXXXXXX"
               error={!!errors.phone}
-              helperText={
-                errors.phone?.message ||
-                "أدخل رقمًا صحيحًا مع رمز الدولة مثل +966 5XXXXXXXX."
-              }
-              slotProps={{
-                htmlInput: { dir: "ltr", style: { textAlign: "right" } },
-              }}
-              sx={{ mb: 0.5 }}
+              helperText={errors.phone?.message}
+              sx={{ mb: 1 }}
             />
           )}
         />
@@ -180,7 +170,7 @@ function RegisterPage() {
           name="terms"
           control={control}
           render={({ field }) => (
-            <FormControl error={!!errors.terms} sx={{ mb: 1.5 }}>
+            <FormControl error={!!errors.terms} sx={{ mb: 1 }}>
               <FormControlLabel
                 control={
                   <Checkbox
@@ -210,7 +200,7 @@ function RegisterPage() {
         </Button>
 
         {/* Link to the login page */}
-        <Typography sx={{ mt: 2, textAlign: "center" }}>
+        <Typography sx={{ mt: 1.5, textAlign: "center" }}>
           لديك حساب بالفعل؟{" "}
           <Link
             component={RouterLink}

@@ -21,36 +21,34 @@ interface PanelContent {
 // Shown on login, where the role is not known until the server answers.
 const LOGIN_CONTENT: PanelContent = {
   title: "أهلاً بعودتك.",
-  subtitle: "مكان واحد للمرضى والأطباء لإدارة المواعيد والمتابعة الصحية بأمان.",
-  features: ["أطباء معتمدون", "إدارة سهلة للمواعيد", "سجلات صحية محمية"],
-  privacyTitle: "خصوصيتك ليست خيارًا.",
-  privacySubtitle: "بياناتك محفوظة وتحت حماية تامة.",
+  subtitle: "مواعيدك ومتابعتك الصحية بمكان واحد.",
+  features: ["مواعيدك القادمة بنظرة", "سجل زياراتك", "متابعة طلباتك"],
+  privacyTitle: "خصوصيتك أولوية.",
+  privacySubtitle: "بياناتك الصحية تخصّك.",
 };
 
 const REGISTER_CONTENT: Record<Role, PanelContent> = {
   patient: {
-    title: "رعاية أفضل.",
-    subtitle:
-      "ابدأ رحلتك الصحية: أطباء معتمدون، حجز بسيط، ومعلومات صحية تحت سيطرتك.",
+    title: "طبيبك المناسب، بالعيادة أو بالبيت.",
+    subtitle: "اختر الاختصاص والطبيب، واحجز الزيارة يلي بتناسبك.",
     features: [
-      "أطباء معتمدون",
-      "حجز بسيط وسريع",
-      "معلوماتك الصحية تحت سيطرتك",
+      "أطباء حسب الاختصاص",
+      "زيارة منزلية أو بالعيادة",
+      "راجع تفاصيل الحجز قبل التأكيد",
     ],
-    privacyTitle: "خصوصيتك ليست خيارًا.",
-    privacySubtitle: "حجز نشط ومؤكد معك. أنت في أيدٍ أمينة.",
+    privacyTitle: "معلوماتك الصحية خاصة.",
+    privacySubtitle: "منستخدمها لتنظيم رعايتك.",
   },
   doctor: {
-    title: "وسّع نطاق رعايتك.",
-    subtitle:
-      "انضم إلى نخبة الأطباء المعتمدين، ونظّم مواعيدك ومتابعات مرضاك في مكان واحد.",
+    title: "نظّم عيادتك وزياراتك بمكان واحد.",
+    subtitle: "استقبل الطلبات، وحدّد أوقاتك، واكتب تقاريرك بسهولة.",
     features: [
-      "إدارة ذكية للمواعيد والمرضى",
-      "ملف طبي موثوق ومعتمد",
-      "متابعة دقيقة وسجلات محمية",
+      "إنت بتحدد أوقات دوامك",
+      "طلبات مرضى واضحة",
+      "تقارير ومحفظة إلكترونية",
     ],
-    privacyTitle: "بيانات مرضاك بأمان تام.",
-    privacySubtitle: "نظام مشفّر وموثوق لإدارة استشاراتك بكل خصوصية.",
+    privacyTitle: "سرية المريض أولاً.",
+    privacySubtitle: "بيانات مرضاك لمتابعة علاجهم.",
   },
 };
 
@@ -74,9 +72,8 @@ function AuthLayout({
       {/* Green frosted brand panel */}
       <Box
         sx={{
-          flex: 1,
+          flex: { xs: 1, md: "0 0 45%" },
           position: "relative",
-          overflow: "hidden",
           background:
             "linear-gradient(135deg, #032E22 0%, #075540 45%, #168A6A 100%)",
           color: "#fff",
@@ -119,10 +116,9 @@ function AuthLayout({
               xs: "none",
               md: "1px solid rgba(255, 255, 255, 0.16)",
             },
-            p: { xs: 4, md: 8 },
+            p: { xs: 2, md: 3 },
             display: "flex",
             flexDirection: "column",
-            justifyContent: "space-between",
           }}
         >
           {/* Logo and brand name */}
@@ -137,7 +133,11 @@ function AuthLayout({
           <Box
             key={`${variant}-${role}`}
             sx={{
-              my: 4,
+              flex: 1,
+              my: 2,
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "center",
               animation: "fadeSlideIn 0.3s ease",
               "@keyframes fadeSlideIn": {
                 from: { opacity: 0, transform: "translateY(6px)" },
@@ -145,7 +145,7 @@ function AuthLayout({
               },
             }}
           >
-            <Typography variant="h3" sx={{ fontWeight: 700, mb: 2 }}>
+            <Typography variant="h3" sx={{ fontWeight: 700, mb: 1.5 }}>
               {content.title}
             </Typography>
             <Typography sx={{ opacity: 0.9, maxWidth: 420 }}>
@@ -155,10 +155,10 @@ function AuthLayout({
             {/* Trust points (hidden on mobile) */}
             <Box
               sx={{
-                mt: 4,
+                mt: 2,
                 display: { xs: "none", md: "flex" },
                 flexDirection: "column",
-                gap: 1.5,
+                gap: 2,
               }}
             >
               {content.features.map((f) => (
@@ -167,7 +167,7 @@ function AuthLayout({
                   sx={{ display: "flex", alignItems: "center", gap: 1 }}
                 >
                   <CheckCircleIcon sx={{ color: "#7FE0B8" }} />
-                  <Typography>{f}</Typography>
+                  <Typography sx={{ fontSize: 18 }}>{f}</Typography>
                 </Box>
               ))}
             </Box>
@@ -200,24 +200,16 @@ function AuthLayout({
       {/* Form panel */}
       <Box
         sx={{
-          flex: 1,
+          flex: { xs: 1, md: "0 0 55%" },
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          p: { xs: 2, md: 6 },
+          bgcolor: "background.paper",
+          py: 2,
+          px: 3,
         }}
       >
-        <Paper
-          variant="outlined"
-          sx={{
-            width: "100%",
-            maxWidth: 480,
-            p: { xs: 3, md: 5 },
-            borderRadius: 3,
-          }}
-        >
-          {children}
-        </Paper>
+        <Box sx={{ width: "100%", maxWidth: 460 }}>{children}</Box>
       </Box>
     </Box>
   );

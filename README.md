@@ -1,3 +1,30 @@
+# healthcare-platform
+
+Arabic (RTL) healthcare platform built with React 19, TypeScript and Vite.
+
+## Environment variables
+
+Copy `.env.example` to `.env` and set the API base URL:
+
+| Variable | Description |
+| --- | --- |
+| `VITE_API_URL` | Backend API origin, e.g. `https://api.example.com` (no trailing slash). |
+
+- **Development:** leave `VITE_API_URL` empty. Requests to `/api` are forwarded to
+  the backend by the Vite dev proxy in `vite.config.ts`.
+- **Production:** `VITE_API_URL` **must** be set to the deployed API origin,
+  because the dev proxy only runs in development.
+
+## SPA routing
+
+`public/_redirects` keeps the single-page-app fallback (`/* /index.html 200`) so
+client-side routes resolve on hosts such as Netlify/Cloudflare Pages.
+
+## Deployment
+
+1. Set `VITE_API_URL` to the production API origin in the hosting environment.
+2. Run `npm run build` and deploy the `dist/` folder.
+
 # React + TypeScript + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.

@@ -1,9 +1,13 @@
+import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { isAxiosError } from "axios";
 import { z } from "zod";
-import { Box, Button, Paper, Typography } from "@mui/material";
-import { useNavigate } from "react-router";
+import { Alert, Box, Button, Link, Paper, Typography } from "@mui/material";
+import { Link as RouterLink, useNavigate, useSearchParams } from "react-router";
 import PasswordField from "../../Components/Auth/PasswordField";
+import { resetPassword } from "../../Api/authApi";
+import { useAuth } from "../../Hooks/useAuth";
 
 const GREEN = "#006c4e";
 
@@ -25,6 +29,10 @@ type ResetForm = z.infer<typeof resetSchema>;
 
 function ResetPasswordPage() {
   const navigate = useNavigate();
+  const { isAuthenticated, logout } = useAuth();
+  const [searchParams] = useSearchParams();
+  const token = searchParams.get("token");
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const {
     control,
@@ -36,10 +44,28 @@ function ResetPasswordPage() {
     mode: "onTouched",
   });
 
-  const onSubmit = async () => {
-    // TODO: send the new password and the token from the email link to the API
-    await new Promise((r) => setTimeout(r, 800));
-    navigate("/login");
+  const onSubmit = async (data: ResetForm) => {
+    if (!token) return;
+
+    setErrorMessage(null);
+
+    try {
+      await resetPassword(token, data.password, data.confirmPassword);
+      // The old session is invalid after a password change.
+      if (isAuthenticated) await logout();
+      navigate("/login", {
+        state: {
+          message: "تم تغيير كلمة المرور بنجاح. يمكنك تسجيل الدخول الآن.",
+        },
+      });
+    } catch (error) {
+      setErrorMessage(
+        isAxiosError(error)
+          ? error.response?.data?.message ||
+              "قد يكون الرابط غير صالح أو منتهي الصلاحية."
+          : "قد يكون الرابط غير صالح أو منتهي الصلاحية.",
+      );
+    }
   };
 
   return (
@@ -76,6 +102,22 @@ function ResetPasswordPage() {
           variant="outlined"
           sx={{ p: 3, borderRadius: 3 }}
         >
+          {!token && (
+            <Alert severity="error" sx={{ mb: 2 }}>
+              الرابط غير صالح أو ناقص. يمكنك طلب رابط جديد من{" "}
+              <Link component={RouterLink} to="/forgot-password">
+                استعادة كلمة المرور
+              </Link>
+              .
+            </Alert>
+          )}
+
+          {errorMessage && (
+            <Alert severity="error" sx={{ mb: 2 }}>
+              {errorMessage}
+            </Alert>
+          )}
+
           <Controller
             name="password"
             control={control}
@@ -119,7 +161,7 @@ function ResetPasswordPage() {
             variant="contained"
             fullWidth
             size="large"
-            disabled={isSubmitting}
+            disabled={isSubmitting || !token}
             sx={{ bgcolor: GREEN }}
           >
             {isSubmitting ? "جارٍ الحفظ..." : "حفظ والعودة لتسجيل الدخول"}

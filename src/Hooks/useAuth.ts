@@ -1,5 +1,5 @@
 import { useContext } from "react";
-import { AuthContext } from "../Context/AuthProvider";
+import { AuthContext } from "../Context/AuthContext";
 
 // TODO: temporary mock hook - replace with the real auth session from the API
 export function useAuth() {

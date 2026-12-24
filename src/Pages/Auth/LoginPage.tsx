@@ -1,8 +1,8 @@
-
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
+  Alert,
   Box,
   Button,
   Checkbox,
@@ -11,7 +11,14 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import { Link as RouterLink, useNavigate } from "react-router";
+import {
+  Link as RouterLink,
+  Navigate,
+  useLocation,
+  useNavigate,
+} from "react-router";
+import { isAxiosError } from "axios";
+import { getApiErrorMessage, loginUser } from "../../Api/authApi";
 import AuthLayout from "../../Components/Auth/AuthLayout";
 import RoleTabs from "../../Components/Auth/RoleTabs";
 import type { Role } from "../../Components/Auth/RoleTabs";
@@ -19,11 +26,18 @@ import PasswordField from "../../Components/Auth/PasswordField";
 import { useAuth } from "../../Hooks/useAuth";
 import { loginSchema } from "../../Utils/schemas";
 import type { LoginForm } from "../../Utils/schemas";
+import { saveSession } from "../../Utils/session";
 
 function LoginPage() {
   const navigate = useNavigate();
-  const { login } = useAuth();
+  const location = useLocation();
+  const { user, isAuthenticated, login } = useAuth();
   const [role, setRole] = useState<Role>("patient");
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  // Set after email verification or a password reset.
+  const successMessage =
+    (location.state as { message?: string } | null)?.message ?? null;
 
   // Form state and validation (react-hook-form + zod)
   const {
@@ -36,14 +50,48 @@ function LoginPage() {
     mode: "onTouched",
   });
 
+  // Signed-in users skip the login form.
+  if (isAuthenticated && user) {
+    return <Navigate to={`/${user.role}/dashboard`} replace />;
+  }
+
   const onSubmit = async (data: LoginForm) => {
-    // TODO: replace this fake delay with the real login API call
-    await new Promise((r) => setTimeout(r, 800));
+    setErrorMessage(null);
+    try {
+      const result = await loginUser(data);
 
-    // TODO: use the real user returned by the login API
-    login({ id: "mock-user", name: data.email, role });
+      if (result.role === "ADMIN") {
+        setErrorMessage("لا توجد واجهة للأدمن حالياً.");
+        return;
+      }
 
-    navigate(role === "patient" ? "/patient/dashboard" : "/doctor/dashboard");
+      // The role comes from the server, not from the tabs
+      const userRole: Role = result.role === "DOCTOR" ? "doctor" : "patient";
+      const authUser = {
+        id: String(result.userId),
+        name: result.fullName,
+        role: userRole,
+      };
+
+      saveSession(
+        {
+          token: result.accessToken,
+          expiresAt: result.expiresAt,
+          user: authUser,
+        },
+        data.remember,
+      );
+      login(authUser);
+      navigate(`/${userRole}/dashboard`);
+    } catch (error) {
+      const wrongCredentials = "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
+      // The backend message for 401 may be English, so use our own text.
+      setErrorMessage(
+        isAxiosError(error) && error.response?.status === 401
+          ? wrongCredentials
+          : getApiErrorMessage(error, wrongCredentials),
+      );
+    }
   };
 
   return (
@@ -55,6 +103,18 @@ function LoginPage() {
       <Typography sx={{ mb: 3, color: "text.secondary" }}>
         أدخل بياناتك للمتابعة إلى حسابك.
       </Typography>
+
+      {successMessage && (
+        <Alert severity="success" sx={{ mb: 2 }}>
+          {successMessage}
+        </Alert>
+      )}
+
+      {errorMessage && (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          {errorMessage}
+        </Alert>
+      )}
 
       {/* Patient / Doctor selector */}
       <RoleTabs value={role} onChange={setRole} />

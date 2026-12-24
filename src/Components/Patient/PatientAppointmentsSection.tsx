@@ -196,7 +196,7 @@ function PatientAppointmentsSection() {
             {/* اليمين: تفاصيل الحجز */}
             <Box
               component={RouterLink}
-              to="/patient/bookings"
+              to="/patient/bookings-payments"
               sx={{
                 bgcolor: "#006C4E",
                 color: "#FFFFFF",

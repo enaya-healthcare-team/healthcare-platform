@@ -32,6 +32,8 @@ import DoctorAvailabilityPage from "../Pages/Doctor/DoctorAvailabilityPage";
 import DoctorWalletPage from "../Pages/Doctor/DoctorWalletPage";
 import DoctorWalletTransferPage from "../Pages/Doctor/DoctorWalletTransferPage";
 import AwaitingDoctorAcceptance from "../Pages/Patient/AwaitingDoctorAcceptance";
+import ComingSoonPage from "../Pages/Patient/ComingSoonPage";
+import NotFoundPage from "../Pages/NotFoundPage";
 
 function AppRoutes() {
   return (
@@ -69,6 +71,14 @@ function AppRoutes() {
             path="/patient/awaiting-doctor"
             element={<AwaitingDoctorAcceptance />}
           />
+          <Route
+            path="/patient/messages"
+            element={<ComingSoonPage title="الرسائل" />}
+          />
+          <Route
+            path="/patient/emergency"
+            element={<ComingSoonPage title="الطوارئ" />}
+          />
         </Route>
 
         {/* Doctor portal: doctors only */}
@@ -78,13 +88,28 @@ function AppRoutes() {
             <Route path="dashboard" element={<DoctorDashboardPage />} />
             <Route path="requests" element={<DoctorRequestsPage />} />
             <Route path="requests/:id" element={<DoctorVisitDetailsPage />} />
-            <Route path="requests/:id/report" element={<DoctorReportWritePage />} />
-            <Route path="requests/:id/report/review" element={<DoctorReportReviewPage />} />
-            <Route path="requests/:id/report/done" element={<DoctorReportDonePage />} />
+            <Route
+              path="requests/:id/report"
+              element={<DoctorReportWritePage />}
+            />
+            <Route
+              path="requests/:id/report/review"
+              element={<DoctorReportReviewPage />}
+            />
+            <Route
+              path="requests/:id/report/done"
+              element={<DoctorReportDonePage />}
+            />
             <Route path="reports" element={<DoctorReportsPage />} />
-            <Route path="reports/:reportId" element={<DoctorReportDetailsPage />} />
+            <Route
+              path="reports/:reportId"
+              element={<DoctorReportDetailsPage />}
+            />
             <Route path="wallet" element={<DoctorWalletPage />} />
-            <Route path="wallet/transfer" element={<DoctorWalletTransferPage />} />
+            <Route
+              path="wallet/transfer"
+              element={<DoctorWalletTransferPage />}
+            />
             <Route path="availability" element={<DoctorAvailabilityPage />} />
             <Route path="verification" element={<VerificationPage />} />
             <Route
@@ -93,6 +118,9 @@ function AppRoutes() {
             />
           </Route>
         </Route>
+
+        {/* Fallback */}
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </AuthProvider>
   );

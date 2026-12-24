@@ -2,8 +2,16 @@ import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Alert, Box, Button, Paper, TextField, Typography } from "@mui/material";
+import {
+  Alert,
+  Box,
+  Button,
+  Paper,
+  TextField,
+  Typography,
+} from "@mui/material";
 import { Link as RouterLink } from "react-router";
+import { forgotPassword } from "../../Api/authApi";
 
 const GREEN = "#006c4e";
 
@@ -15,6 +23,7 @@ type ForgotForm = z.infer<typeof forgotSchema>;
 
 function ForgotPasswordPage() {
   const [sent, setSent] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const {
     control,
@@ -27,10 +36,15 @@ function ForgotPasswordPage() {
   });
 
   const onSubmit = async (data: ForgotForm) => {
-    // TODO: replace this fake delay with the real forgot-password API call
-    await new Promise((r) => setTimeout(r, 800));
-    console.log("forgot password", data);
-    setSent(true);
+    setSent(false);
+    setErrorMessage(null);
+
+    try {
+      await forgotPassword(data.email);
+      setSent(true);
+    } catch {
+      setErrorMessage("تعذر إرسال الطلب، حاول مرة أخرى لاحقاً.");
+    }
   };
 
   return (
@@ -71,6 +85,12 @@ function ForgotPasswordPage() {
           {sent && (
             <Alert severity="success" sx={{ mb: 2 }}>
               إذا كان البريد مرتبطًا بحساب، سيصلك رابط الاستعادة.
+            </Alert>
+          )}
+
+          {errorMessage && (
+            <Alert severity="error" sx={{ mb: 2 }}>
+              {errorMessage}
             </Alert>
           )}
 

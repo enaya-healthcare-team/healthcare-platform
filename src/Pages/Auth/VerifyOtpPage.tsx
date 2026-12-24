@@ -1,6 +1,11 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
-import { Link as RouterLink, useLocation, useNavigate } from "react-router";
+import {
+  Link as RouterLink,
+  Navigate,
+  useLocation,
+  useNavigate,
+} from "react-router";
 import { Alert, Box, Button, Paper, Typography } from "@mui/material";
 import OtpInput from "../../Components/Auth/OtpInput";
 import { resendCode, verifyEmail } from "../../Api/authApi";
@@ -36,40 +41,49 @@ function VerifyOtpPage() {
     secondsLeft % 60,
   ).padStart(2, "0")}`;
 
- const handleSubmit = async (e: FormEvent) => {
-  e.preventDefault();
-  if (expired) return;
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (expired) return;
 
-  const otp = code.join("");
-  if (otp.length < 6) {
-    setError("أدخل الأرقام الستة كاملة.");
-    return;
-  }
+    const otp = code.join("");
+    if (otp.length < 6) {
+      setError("أدخل الأرقام الستة كاملة.");
+      return;
+    }
 
-  try {
-    await verifyEmail(email, otp);
-    navigate("/login");
-  } catch {
-    setError("تعذر التحقق من الرمز، حاول مرة أخرى.");
-  }
-};
+    try {
+      await verifyEmail(email, otp);
+      navigate("/login", {
+        state: {
+          message: "تم تأكيد بريدك الإلكتروني بنجاح. يمكنك تسجيل الدخول الآن.",
+        },
+      });
+    } catch {
+      setError("تعذر التحقق من الرمز، حاول مرة أخرى.");
+    }
+  };
 
   const handleResend = async () => {
-  setResent(false);
-  setError("");
+    setResent(false);
+    setError("");
 
-  try {
-    await resendCode(email);
+    try {
+      await resendCode(email);
 
-    const current = Date.now();
-    setNow(current);
-    setDeadline(current + EXPIRY_MS);
-    setCode(emptyCode());
-    setResent(true);
-  } catch {
-    setError("تعذر إرسال رمز جديد، حاول لاحقاً.");
+      const current = Date.now();
+      setNow(current);
+      setDeadline(current + EXPIRY_MS);
+      setCode(emptyCode());
+      setResent(true);
+    } catch {
+      setError("تعذر إرسال رمز جديد، حاول لاحقاً.");
+    }
+  };
+
+  // Without an email to verify there is nothing to do here.
+  if (!email) {
+    return <Navigate to="/register" replace />;
   }
-};
 
   return (
     <Box dir="rtl" sx={{ minHeight: "100vh", bgcolor: "#f4f8f7" }}>
@@ -130,7 +144,11 @@ function VerifyOtpPage() {
           </Typography>
 
           <Typography
-            sx={{ my: 2, fontWeight: 700, color: expired ? "error.main" : GREEN }}
+            sx={{
+              my: 2,
+              fontWeight: 700,
+              color: expired ? "error.main" : GREEN,
+            }}
           >
             {expired ? (
               "انتهت صلاحية الرمز، أعد إرساله."

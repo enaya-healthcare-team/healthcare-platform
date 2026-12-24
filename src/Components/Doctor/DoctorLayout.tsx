@@ -1,7 +1,22 @@
 import { useState } from "react";
-import { Avatar, Box, Button, Divider, Drawer, IconButton, Menu, MenuItem, Typography } from "@mui/material";
+import {
+  Avatar,
+  Box,
+  Button,
+  Divider,
+  Drawer,
+  IconButton,
+  Menu,
+  MenuItem,
+  Typography,
+} from "@mui/material";
 import { ThemeProvider } from "@mui/material/styles";
-import { Link as RouterLink, Outlet, useLocation, useNavigate } from "react-router";
+import {
+  Link as RouterLink,
+  Outlet,
+  useLocation,
+  useNavigate,
+} from "react-router";
 import PersonOutlinedIcon from "@mui/icons-material/PersonOutlined";
 import MenuIcon from "@mui/icons-material/Menu";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
@@ -31,21 +46,27 @@ const HEADER_HOVER_BG = "rgba(0,108,78,0.06)";
 function DoctorLayout() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const { logout } = useAuth();
+  const { logout, user } = useAuth();
 
-  const [profileAnchorEl, setProfileAnchorEl] = useState<HTMLElement | null>(null);
+  const [profileAnchorEl, setProfileAnchorEl] = useState<HTMLElement | null>(
+    null,
+  );
   // The mobile drawer auto-closes when the route changes: `open` is derived from the path it was opened on.
-  const [mobileNav, setMobileNav] = useState<{ open: boolean; openedOn: string }>({ open: false, openedOn: pathname });
+  const [mobileNav, setMobileNav] = useState<{
+    open: boolean;
+    openedOn: string;
+  }>({ open: false, openedOn: pathname });
   const mobileNavOpen = mobileNav.open && mobileNav.openedOn === pathname;
 
   const openMobileNav = () => setMobileNav({ open: true, openedOn: pathname });
-  const closeMobileNav = () => setMobileNav((prev) => ({ ...prev, open: false }));
+  const closeMobileNav = () =>
+    setMobileNav((prev) => ({ ...prev, open: false }));
 
   const profileMenuOpen = profileAnchorEl !== null;
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     setProfileAnchorEl(null);
-    logout();
+    await logout();
     navigate("/login", { replace: true });
   };
 
@@ -57,7 +78,14 @@ function DoctorLayout() {
 
   return (
     <ThemeProvider theme={doctorTheme}>
-      <Box sx={{ minHeight: "100vh", display: "flex", flexDirection: "column", bgcolor: "background.default" }}>
+      <Box
+        sx={{
+          minHeight: "100vh",
+          display: "flex",
+          flexDirection: "column",
+          bgcolor: "background.default",
+        }}
+      >
         {/* Top bar — sticky above the sidebar/content */}
         <Box
           component="header"
@@ -76,7 +104,9 @@ function DoctorLayout() {
           }}
         >
           {/* Start edge: mobile nav trigger + brand */}
-          <Box sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}>
+          <Box
+            sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}
+          >
             <IconButton
               onClick={openMobileNav}
               aria-label="فتح القائمة"
@@ -103,8 +133,21 @@ function DoctorLayout() {
                 "&:focus-visible": { outline: FOCUS_RING, outlineOffset: 2 },
               }}
             >
-              <Box component="img" src={logo} alt="" sx={{ height: 32, flexShrink: 0 }} />
-              <Typography sx={{ fontWeight: 700, fontSize: 22, color: DOCTOR_COLORS.primary }}>عناية</Typography>
+              <Box
+                component="img"
+                src={logo}
+                alt=""
+                sx={{ height: 32, flexShrink: 0 }}
+              />
+              <Typography
+                sx={{
+                  fontWeight: 700,
+                  fontSize: 22,
+                  color: DOCTOR_COLORS.primary,
+                }}
+              >
+                عناية
+              </Typography>
             </Box>
           </Box>
 
@@ -138,15 +181,40 @@ function DoctorLayout() {
             >
               <PersonOutlinedIcon sx={{ fontSize: 22 }} />
             </Avatar>
-            <Box sx={{ display: "flex", flexDirection: "column", textAlign: "start" }}>
-              <Typography sx={{ fontWeight: 700, fontSize: 14, lineHeight: 1.3, color: "text.primary" }}>
-                {currentDoctor.name}
+            <Box
+              sx={{
+                display: "flex",
+                flexDirection: "column",
+                textAlign: "start",
+              }}
+            >
+              <Typography
+                sx={{
+                  fontWeight: 700,
+                  fontSize: 14,
+                  lineHeight: 1.3,
+                  color: "text.primary",
+                }}
+              >
+                {user?.name}
               </Typography>
-              <Typography sx={{ display: { xs: "none", sm: "block" }, fontSize: 12, color: "text.secondary", lineHeight: 1.3 }}>
+              <Typography
+                sx={{
+                  display: { xs: "none", sm: "block" },
+                  fontSize: 12,
+                  color: "text.secondary",
+                  lineHeight: 1.3,
+                }}
+              >
                 {currentDoctor.specialty}
               </Typography>
             </Box>
-            <ExpandMoreIcon sx={{ display: { xs: "none", sm: "block" }, color: "text.secondary" }} />
+            <ExpandMoreIcon
+              sx={{
+                display: { xs: "none", sm: "block" },
+                color: "text.secondary",
+              }}
+            />
           </Button>
         </Box>
 
@@ -175,7 +243,10 @@ function DoctorLayout() {
           }}
         >
           <MenuItem onClick={handleOpenProfile}>
-            <AccountCircleOutlinedIcon fontSize="small" sx={{ marginInlineEnd: 1 }} />
+            <AccountCircleOutlinedIcon
+              fontSize="small"
+              sx={{ marginInlineEnd: 1 }}
+            />
             الملف الشخصي
           </MenuItem>
           <Divider />
@@ -206,8 +277,12 @@ function DoctorLayout() {
             <Box sx={{ flex: 1 }}>
               <Outlet />
             </Box>
-            <Typography variant="caption" sx={{ color: "text.secondary", mt: 4 }}>
-              © 2026 عناية · تصميم توضيحي: الأسماء والبيانات أمثلة · الخصوصية وشروط الاستخدام
+            <Typography
+              variant="caption"
+              sx={{ color: "text.secondary", mt: 4 }}
+            >
+              © 2026 عناية · تصميم توضيحي: الأسماء والبيانات أمثلة · الخصوصية
+              وشروط الاستخدام
             </Typography>
           </Box>
         </Box>
@@ -223,7 +298,12 @@ function DoctorLayout() {
           ModalProps={{ keepMounted: true }}
           sx={{
             display: { xs: "block", lg: "none" },
-            "& .MuiDrawer-paper": { width: DRAWER_WIDTH, boxSizing: "border-box", bgcolor: SIDEBAR_BG, border: 0 },
+            "& .MuiDrawer-paper": {
+              width: DRAWER_WIDTH,
+              boxSizing: "border-box",
+              bgcolor: SIDEBAR_BG,
+              border: 0,
+            },
           }}
         >
           <DoctorSidebar variant="drawer" onNavigate={closeMobileNav} />

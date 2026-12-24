@@ -14,7 +14,7 @@ function ProtectedRoute({ allowedRoles }: ProtectedRouteProps) {
   }
 
   if (!allowedRoles.includes(user.role)) {
-    return <Navigate to="/session-expired" replace />;
+    return <Navigate to={`/${user.role}/dashboard`} replace />;
   }
 
   return <Outlet />;

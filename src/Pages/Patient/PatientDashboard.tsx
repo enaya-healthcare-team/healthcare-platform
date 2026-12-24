@@ -9,9 +9,11 @@ import EventAvailableOutlinedIcon from "@mui/icons-material/EventAvailableOutlin
 import FolderSharedOutlinedIcon from "@mui/icons-material/FolderSharedOutlined";
 import PatientAppointmentsSection from "../../Components/Patient/PatientAppointmentsSection";
 import PatientActivitySection from "../../Components/Patient/PatientActivitySection";
+import { useAuth } from "../../Hooks/useAuth";
 
 function PatientDashboard() {
   const navigate = useNavigate();
+  const { user } = useAuth();
 
   return (
     <PatientLayout>
@@ -87,7 +89,7 @@ function PatientDashboard() {
               mb: 1.5,
             }}
           >
-            مرحباً، أحمد
+            مرحباً، {user?.name}
           </Typography>
 
           <Typography
@@ -112,7 +114,6 @@ function PatientDashboard() {
           }}
         >
           <Button
-            
             variant="contained"
             sx={{
               bgcolor: "#006C4E",
@@ -132,7 +133,7 @@ function PatientDashboard() {
           </Button>
 
           <Button
-          onClick={() => navigate("/patient/doctors")}
+            onClick={() => navigate("/patient/doctors")}
             variant="contained"
             sx={{
               bgcolor: "#006C4E",

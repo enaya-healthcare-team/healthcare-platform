@@ -18,57 +18,39 @@ interface PanelContent {
   privacySubtitle: string;
 }
 
-const ROLE_CONTENT: Record<Role, Record<"login" | "register", PanelContent>> = {
+// Shown on login, where the role is not known until the server answers.
+const LOGIN_CONTENT: PanelContent = {
+  title: "أهلاً بعودتك.",
+  subtitle: "مكان واحد للمرضى والأطباء لإدارة المواعيد والمتابعة الصحية بأمان.",
+  features: ["أطباء معتمدون", "إدارة سهلة للمواعيد", "سجلات صحية محمية"],
+  privacyTitle: "خصوصيتك ليست خيارًا.",
+  privacySubtitle: "بياناتك محفوظة وتحت حماية تامة.",
+};
+
+const REGISTER_CONTENT: Record<Role, PanelContent> = {
   patient: {
-    login: {
-      title: "نحن هنا لأجلك.",
-      subtitle: "أطباء معتمدون، حجز بسيط، ومعلومات صحية تبقى تحت سيطرتك.",
-      features: [
-        "أطباء معتمدون",
-        "حجز بسيط وسريع",
-        "معلوماتك الصحية تحت سيطرتك",
-      ],
-      privacyTitle: "خصوصيتك ليست خيارًا.",
-      privacySubtitle: "حجز نشط ومؤكد معك. أنت في أيدٍ أمينة.",
-    },
-    register: {
-      title: "رعاية أفضل.",
-      subtitle:
-        "ابدأ رحلتك الصحية: أطباء معتمدون، حجز بسيط، ومعلومات صحية تحت سيطرتك.",
-      features: [
-        "أطباء معتمدون",
-        "حجز بسيط وسريع",
-        "معلوماتك الصحية تحت سيطرتك",
-      ],
-      privacyTitle: "خصوصيتك ليست خيارًا.",
-      privacySubtitle: "حجز نشط ومؤكد معك. أنت في أيدٍ أمينة.",
-    },
+    title: "رعاية أفضل.",
+    subtitle:
+      "ابدأ رحلتك الصحية: أطباء معتمدون، حجز بسيط، ومعلومات صحية تحت سيطرتك.",
+    features: [
+      "أطباء معتمدون",
+      "حجز بسيط وسريع",
+      "معلوماتك الصحية تحت سيطرتك",
+    ],
+    privacyTitle: "خصوصيتك ليست خيارًا.",
+    privacySubtitle: "حجز نشط ومؤكد معك. أنت في أيدٍ أمينة.",
   },
   doctor: {
-    login: {
-      title: "أهلاً بعودتك.",
-      subtitle:
-        "تابع مواعيدك ومرضاك بسهولة، وأدر عيادتك الرقمية بكل احترافية وأمان.",
-      features: [
-        "إدارة ذكية للمواعيد والمرضى",
-        "ملف طبي موثوق ومعتمد",
-        "متابعة دقيقة وسجلات محمية",
-      ],
-      privacyTitle: "بيانات مرضاك بأمان تام.",
-      privacySubtitle: "نظام مشفّر وموثوق لإدارة استشاراتك بكل خصوصية.",
-    },
-    register: {
-      title: "وسّع نطاق رعايتك.",
-      subtitle:
-        "انضم إلى نخبة الأطباء المعتمدين، ونظّم مواعيدك ومتابعات مرضاك في مكان واحد.",
-      features: [
-        "إدارة ذكية للمواعيد والمرضى",
-        "ملف طبي موثوق ومعتمد",
-        "متابعة دقيقة وسجلات محمية",
-      ],
-      privacyTitle: "بيانات مرضاك بأمان تام.",
-      privacySubtitle: "نظام مشفّر وموثوق لإدارة استشاراتك بكل خصوصية.",
-    },
+    title: "وسّع نطاق رعايتك.",
+    subtitle:
+      "انضم إلى نخبة الأطباء المعتمدين، ونظّم مواعيدك ومتابعات مرضاك في مكان واحد.",
+    features: [
+      "إدارة ذكية للمواعيد والمرضى",
+      "ملف طبي موثوق ومعتمد",
+      "متابعة دقيقة وسجلات محمية",
+    ],
+    privacyTitle: "بيانات مرضاك بأمان تام.",
+    privacySubtitle: "نظام مشفّر وموثوق لإدارة استشاراتك بكل خصوصية.",
   },
 };
 
@@ -77,7 +59,8 @@ function AuthLayout({
   variant = "login",
   role = "patient",
 }: AuthLayoutProps) {
-  const content = ROLE_CONTENT[role][variant];
+  const content =
+    variant === "register" ? REGISTER_CONTENT[role] : LOGIN_CONTENT;
 
   return (
     <Box

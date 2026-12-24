@@ -156,16 +156,17 @@ function PhoneField({
           // Keep the code and the number left-to-right inside the RTL layout
           dir: "ltr",
           startAdornment: (
-            <InputAdornment position="start" sx={{ mr: 1, ml: 0 }}>
+            // The RTL plugin flips left/right, so ml here becomes margin-right
+            <InputAdornment position="start" sx={{ ml: 1, mr: 0 }}>
               <Box
                 sx={{
                   display: "flex",
                   alignItems: "center",
                   py: 0.5,
                   px: 1,
-                  borderRadius: 1,
                   cursor: "pointer",
-                  borderRight: "1px solid",
+                  // Flipped by the RTL plugin: becomes border-right
+                  borderLeft: "1px solid",
                   borderColor: "divider",
                   "&:has(.Mui-focusVisible)": {
                     outline: "2px solid",
@@ -184,7 +185,7 @@ function PhoneField({
                       COUNTRIES.find((c) => c.dial === dial) ?? COUNTRIES[0];
                     return (
                       <Box
-                        sx={{ display: "flex", alignItems: "center", gap: 0.75 }}
+                        sx={{ display: "flex", alignItems: "center", gap: 0.5 }}
                       >
                         <CountryFlag src={selected.flag} />
                         <span>{selected.dial}</span>
@@ -196,6 +197,12 @@ function PhoneField({
                     cursor: "pointer",
                     display: "flex",
                     alignItems: "center",
+                    backgroundColor: "transparent",
+                    "& .MuiSelect-select.MuiSelect-select": {
+                      padding: 0,
+                      minWidth: 0,
+                      backgroundColor: "transparent",
+                    },
                     "& .MuiSelect-icon": {
                       position: "static",
                       order: -1,
@@ -203,9 +210,9 @@ function PhoneField({
                       width: 18,
                       height: 18,
                       color: "text.disabled",
-                      mr: 0.25,
+                      // Flipped by the RTL plugin: becomes margin-right
+                      ml: 0.5,
                     },
-                    "& .MuiSelect-select": { padding: 0, cursor: "pointer" },
                   }}
                 >
                   {COUNTRIES.map((c) => (

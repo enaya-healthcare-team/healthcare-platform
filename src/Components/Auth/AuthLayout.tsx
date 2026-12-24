@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
-import { Box, Typography, Paper } from "@mui/material";
+import { Box, Link, Paper, Typography } from "@mui/material";
+import { Link as RouterLink } from "react-router";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
-import logo from "../../assets/Images/Logo mark.svg";
+import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
+import authPhoto from "../../assets/Images/photo-1638202993928-7267aad84c31.avif";
 import type { Role } from "./RoleTabs";
 
 interface AuthLayoutProps {
@@ -69,49 +71,35 @@ function AuthLayout({
         bgcolor: "background.default",
       }}
     >
-      {/* Green frosted brand panel */}
+      {/* Brand panel: photo with a green gradient overlay on desktop */}
       <Box
         sx={{
           flex: { xs: 1, md: "0 0 45%" },
           position: "relative",
-          background:
-            "linear-gradient(135deg, #032E22 0%, #075540 45%, #168A6A 100%)",
           color: "#fff",
           minHeight: { xs: 220, md: "auto" },
           display: "flex",
-          "&::before": {
-            content: '""',
-            position: "absolute",
-            top: "12%",
-            right: "10%",
-            width: 260,
-            height: 260,
-            borderRadius: "50%",
-            bgcolor: "rgba(167, 243, 208, 0.35)",
-            pointerEvents: "none",
-          },
-          "&::after": {
-            content: '""',
-            position: "absolute",
-            bottom: "10%",
-            left: "12%",
-            width: 300,
-            height: 300,
-            borderRadius: "50%",
-            bgcolor: "rgba(52, 211, 153, 0.28)",
-            pointerEvents: "none",
+          // Mobile (and fallback): solid gradient only — no photo download.
+          background:
+            "linear-gradient(160deg, #032E22 0%, #075540 55%, #075540 100%)",
+          // Desktop: cover photo + dark green overlay (darker behind the text).
+          "@media (min-width: 900px)": {
+            backgroundImage: [
+              "linear-gradient(180deg, rgba(3, 46, 34, 0.72) 0%, rgba(3, 46, 34, 0.9) 48%, rgba(7, 85, 64, 0.82) 100%)",
+              `url(${authPhoto})`,
+            ].join(", "),
+            backgroundSize: "cover",
+            backgroundPosition: "center, 50% 28%",
+            backgroundRepeat: "no-repeat",
           },
         }}
       >
-        {/* Frosted glass overlay */}
+        {/* Brand panel content */}
         <Box
           sx={{
             flex: 1,
             position: "relative",
             zIndex: 1,
-            bgcolor: "rgba(7, 85, 64, 0.35)",
-            backdropFilter: "blur(24px)",
-            WebkitBackdropFilter: "blur(24px)",
             borderInlineEnd: {
               xs: "none",
               md: "1px solid rgba(255, 255, 255, 0.16)",
@@ -121,12 +109,38 @@ function AuthLayout({
             flexDirection: "column",
           }}
         >
-          {/* Logo and brand name */}
-          <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-            <img src={logo} alt="شعار عناية" width={64} height={64} />
-            <Typography variant="h4" sx={{ fontWeight: 800 }}>
-              عناية
-            </Typography>
+          {/* Back to home link (top-right, visible on all breakpoints) */}
+          <Box sx={{ display: "flex" }}>
+            <Link
+              component={RouterLink}
+              to="/"
+              aria-label="العودة إلى الصفحة الرئيسية"
+              underline="none"
+              sx={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 0.5,
+                color: "#fff",
+                fontWeight: 600,
+                px: 1,
+                py: 0.5,
+                borderRadius: 1,
+                opacity: 0.9,
+                transition:
+                  "background-color 0.2s ease, opacity 0.2s ease",
+                "&:hover": {
+                  opacity: 1,
+                  bgcolor: "rgba(255, 255, 255, 0.12)",
+                },
+                "&:focus-visible": {
+                  outline: "2px solid #fff",
+                  outlineOffset: 2,
+                },
+              }}
+            >
+              <ArrowForwardIcon fontSize="small" />
+              الرئيسية
+            </Link>
           </Box>
 
           {/* Headline, subtitle and trust points */}
@@ -145,7 +159,10 @@ function AuthLayout({
               },
             }}
           >
-            <Typography variant="h3" sx={{ fontWeight: 700, mb: 1.5 }}>
+            <Typography
+              variant="h3"
+              sx={{ fontWeight: 700, mb: 1.5, textWrap: "balance" }}
+            >
               {content.title}
             </Typography>
             <Typography sx={{ opacity: 0.9, maxWidth: 420 }}>

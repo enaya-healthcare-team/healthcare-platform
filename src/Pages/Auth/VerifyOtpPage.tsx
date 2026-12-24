@@ -8,8 +8,9 @@ import {
 } from "react-router";
 import { Alert, Box, Button, Paper, Typography } from "@mui/material";
 import OtpInput from "../../Components/Auth/OtpInput";
-import { resendCode, verifyEmail } from "../../Api/authApi";
+import { getApiErrorMessage, resendCode, verifyEmail } from "../../Api/authApi";
 const EXPIRY_MS = 10 * 60 * 1000;
+const RESEND_COOLDOWN_MS = 60 * 1000;
 const GREEN = "#006c4e";
 const emptyCode = () => Array<string>(6).fill("");
 
@@ -26,9 +27,13 @@ function VerifyOtpPage() {
 
   const [code, setCode] = useState(emptyCode);
   const [deadline, setDeadline] = useState(() => Date.now() + EXPIRY_MS);
+  const [resendDeadline, setResendDeadline] = useState(
+    () => Date.now() + RESEND_COOLDOWN_MS,
+  );
   const [now, setNow] = useState(() => Date.now());
   const [error, setError] = useState("");
   const [resent, setResent] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 1000);
@@ -37,13 +42,14 @@ function VerifyOtpPage() {
 
   const secondsLeft = Math.max(0, Math.ceil((deadline - now) / 1000));
   const expired = secondsLeft === 0;
+  const resendLeft = Math.max(0, Math.ceil((resendDeadline - now) / 1000));
   const time = `${String(Math.floor(secondsLeft / 60)).padStart(2, "0")}:${String(
     secondsLeft % 60,
   ).padStart(2, "0")}`;
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (expired) return;
+    if (expired || isSubmitting) return;
 
     const otp = code.join("");
     if (otp.length < 6) {
@@ -51,6 +57,7 @@ function VerifyOtpPage() {
       return;
     }
 
+    setIsSubmitting(true);
     try {
       await verifyEmail(email, otp);
       navigate("/login", {
@@ -58,12 +65,17 @@ function VerifyOtpPage() {
           message: "تم تأكيد بريدك الإلكتروني بنجاح. يمكنك تسجيل الدخول الآن.",
         },
       });
-    } catch {
-      setError("تعذر التحقق من الرمز، حاول مرة أخرى.");
+    } catch (err) {
+      setError(
+        getApiErrorMessage(err, "تعذر التحقق من الرمز، حاول مرة أخرى."),
+      );
+      setIsSubmitting(false);
     }
   };
 
   const handleResend = async () => {
+    if (resendLeft > 0) return;
+
     setResent(false);
     setError("");
 
@@ -73,10 +85,13 @@ function VerifyOtpPage() {
       const current = Date.now();
       setNow(current);
       setDeadline(current + EXPIRY_MS);
+      setResendDeadline(current + RESEND_COOLDOWN_MS);
       setCode(emptyCode());
       setResent(true);
-    } catch {
-      setError("تعذر إرسال رمز جديد، حاول لاحقاً.");
+    } catch (err) {
+      setError(
+        getApiErrorMessage(err, "تعذر إرسال رمز جديد، حاول لاحقاً."),
+      );
     }
   };
 
@@ -169,13 +184,20 @@ function VerifyOtpPage() {
             type="submit"
             variant="contained"
             fullWidth
-            disabled={expired}
+            disabled={expired || isSubmitting}
             sx={{ bgcolor: GREEN, mb: 1 }}
           >
-            تأكيد الرمز
+            {isSubmitting ? "جارٍ التحقق..." : "تأكيد الرمز"}
           </Button>
-          <Button fullWidth onClick={handleResend} sx={{ color: GREEN, mb: 1 }}>
-            إعادة إرسال الرمز
+          <Button
+            fullWidth
+            onClick={handleResend}
+            disabled={resendLeft > 0}
+            sx={{ color: GREEN, mb: 1 }}
+          >
+            {resendLeft > 0
+              ? `إعادة إرسال الرمز (${resendLeft})`
+              : "إعادة إرسال الرمز"}
           </Button>
           <Button
             component={RouterLink}

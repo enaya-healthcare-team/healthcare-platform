@@ -8,7 +8,8 @@ import {
   Typography,
 } from "@mui/material";
 
-import { Link as RouterLink, useLocation } from "react-router";
+import { Link as RouterLink, useLocation, useNavigate } from "react-router";
+import { useAuth } from "../../Hooks/useAuth";
 
 import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
 import SmartToyOutlinedIcon from "@mui/icons-material/SmartToyOutlined";
@@ -64,9 +65,16 @@ type PatientSidebarProps = {
 
 function PatientSidebar({ activePath }: PatientSidebarProps) {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const { logout } = useAuth();
 
   const currentPath =
     pathname === "/patient" && activePath ? activePath : pathname;
+
+  const handleLogout = async () => {
+    await logout();
+    navigate("/login");
+  };
 
   return (
     <Box
@@ -164,8 +172,9 @@ function PatientSidebar({ activePath }: PatientSidebarProps) {
 
         <Divider sx={{ my: 2 }} />
 
-        {/* تسجيل الخروج - سنربطه بمنطق Auth لاحقاً */}
+        {/* تسجيل الخروج */}
         <ListItemButton
+          onClick={handleLogout}
           sx={{
             borderRadius: "8px",
             gap: 1.5,

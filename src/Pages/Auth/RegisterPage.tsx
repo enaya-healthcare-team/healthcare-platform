@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
+  Alert,
   Box,
   Button,
   Checkbox,
@@ -12,17 +13,21 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import { Link as RouterLink, useNavigate } from "react-router";
+import { Link as RouterLink, Navigate, useNavigate } from "react-router";
 import AuthLayout from "../../Components/Auth/AuthLayout";
 import RoleTabs from "../../Components/Auth/RoleTabs";
 import type { Role } from "../../Components/Auth/RoleTabs";
 import PasswordField from "../../Components/Auth/PasswordField";
+import { getApiErrorMessage, registerUser } from "../../Api/authApi";
+import { useAuth } from "../../Hooks/useAuth";
 import { registerSchema } from "../../Utils/schemas";
 import type { RegisterForm } from "../../Utils/schemas";
 
 function RegisterPage() {
   const navigate = useNavigate();
+  const { user, isAuthenticated } = useAuth();
   const [role, setRole] = useState<Role>("patient");
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   // Form state and validation (react-hook-form + zod)
   const {
@@ -41,12 +46,24 @@ function RegisterPage() {
     mode: "onTouched",
   });
 
+  // Signed-in users do not need the register form.
+  if (isAuthenticated && user) {
+    return <Navigate to={`/${user.role}/dashboard`} replace />;
+  }
+
   const onSubmit = async (data: RegisterForm) => {
-    // TODO: replace this fake delay with the real register API call
-    await new Promise((r) => setTimeout(r, 800));
-    console.log("register", { role, ...data });
-    // Next step: verify the account with an OTP code (pass the role along)
-    navigate("/verify-otp", { state: { role, email: data.email } });
+    setErrorMessage(null);
+    try {
+      await registerUser(data, role);
+      navigate("/verify-otp", { state: { role, email: data.email } });
+    } catch (error) {
+      setErrorMessage(
+        getApiErrorMessage(
+          error,
+          "تعذر إنشاء الحساب. تحقق من بياناتك وحاول مرة أخرى.",
+        ),
+      );
+    }
   };
 
   return (
@@ -57,6 +74,12 @@ function RegisterPage() {
       <Typography sx={{ mb: 2, color: "text.secondary" }}>
         اختر نوع الحساب وأكمل معلوماتك.
       </Typography>
+
+      {errorMessage && (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          {errorMessage}
+        </Alert>
+      )}
 
       {/* Patient / Doctor selector */}
       <RoleTabs value={role} onChange={setRole} />
@@ -98,7 +121,8 @@ function RegisterPage() {
               placeholder="name@example.com"
               error={!!errors.email}
               helperText={
-                errors.email?.message || "أدخل بريدًا صحيحًا مثل name@example.com."
+                errors.email?.message ||
+                "أدخل بريدًا صحيحًا مثل name@example.com."
               }
               sx={{ mb: 1.5 }}
             />

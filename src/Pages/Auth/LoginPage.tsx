@@ -92,7 +92,7 @@ function LoginPage() {
 
   return (
     <AuthLayout variant="login">
-      <Typography variant="h5" gutterBottom sx={{ fontWeight: 700 }}>
+      <Typography variant="h4" gutterBottom sx={{ fontWeight: 700 }}>
         تسجيل الدخول
       </Typography>
 
@@ -125,11 +125,11 @@ function LoginPage() {
               label="البريد الإلكتروني *"
               placeholder="name@example.com"
               error={!!errors.email}
-              helperText={
-                errors.email?.message ||
-                "أدخل بريدًا صحيحًا مثل name@example.com."
-              }
-              sx={{ mb: 2.5 }}
+              helperText={errors.email?.message}
+              sx={{
+                mb: 2.5,
+                "& .MuiInputBase-root": { height: 56, fontSize: 16 },
+              }}
             />
           )}
         />
@@ -146,7 +146,10 @@ function LoginPage() {
               label="كلمة المرور *"
               error={!!errors.password}
               helperText={errors.password?.message}
-              sx={{ mb: 1 }}
+              sx={{
+                mb: 2.5,
+                "& .MuiInputBase-root": { height: 56, fontSize: 16 },
+              }}
             />
           )}
         />
@@ -188,6 +191,7 @@ function LoginPage() {
           fullWidth
           size="large"
           disabled={isSubmitting}
+          sx={{ height: 52 }}
         >
           {isSubmitting ? "جارٍ الدخول..." : "تسجيل الدخول"}
         </Button>

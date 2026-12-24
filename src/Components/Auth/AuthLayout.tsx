@@ -72,9 +72,8 @@ function AuthLayout({
       {/* Green frosted brand panel */}
       <Box
         sx={{
-          flex: 1,
+          flex: { xs: 1, md: "0 0 45%" },
           position: "relative",
-          overflow: "hidden",
           background:
             "linear-gradient(135deg, #032E22 0%, #075540 45%, #168A6A 100%)",
           color: "#fff",
@@ -117,10 +116,9 @@ function AuthLayout({
               xs: "none",
               md: "1px solid rgba(255, 255, 255, 0.16)",
             },
-            p: { xs: 4, md: 8 },
+            p: { xs: 2, md: 3 },
             display: "flex",
             flexDirection: "column",
-            justifyContent: "space-between",
           }}
         >
           {/* Logo and brand name */}
@@ -135,7 +133,11 @@ function AuthLayout({
           <Box
             key={`${variant}-${role}`}
             sx={{
-              my: 4,
+              flex: 1,
+              my: 2,
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "center",
               animation: "fadeSlideIn 0.3s ease",
               "@keyframes fadeSlideIn": {
                 from: { opacity: 0, transform: "translateY(6px)" },
@@ -143,7 +145,7 @@ function AuthLayout({
               },
             }}
           >
-            <Typography variant="h3" sx={{ fontWeight: 700, mb: 2 }}>
+            <Typography variant="h3" sx={{ fontWeight: 700, mb: 1.5 }}>
               {content.title}
             </Typography>
             <Typography sx={{ opacity: 0.9, maxWidth: 420 }}>
@@ -153,10 +155,10 @@ function AuthLayout({
             {/* Trust points (hidden on mobile) */}
             <Box
               sx={{
-                mt: 4,
+                mt: 2,
                 display: { xs: "none", md: "flex" },
                 flexDirection: "column",
-                gap: 1.5,
+                gap: 2,
               }}
             >
               {content.features.map((f) => (
@@ -165,7 +167,7 @@ function AuthLayout({
                   sx={{ display: "flex", alignItems: "center", gap: 1 }}
                 >
                   <CheckCircleIcon sx={{ color: "#7FE0B8" }} />
-                  <Typography>{f}</Typography>
+                  <Typography sx={{ fontSize: 18 }}>{f}</Typography>
                 </Box>
               ))}
             </Box>
@@ -198,24 +200,16 @@ function AuthLayout({
       {/* Form panel */}
       <Box
         sx={{
-          flex: 1,
+          flex: { xs: 1, md: "0 0 55%" },
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          p: { xs: 2, md: 6 },
+          bgcolor: "background.paper",
+          py: 2,
+          px: 3,
         }}
       >
-        <Paper
-          variant="outlined"
-          sx={{
-            width: "100%",
-            maxWidth: 480,
-            p: { xs: 3, md: 5 },
-            borderRadius: 3,
-          }}
-        >
-          {children}
-        </Paper>
+        <Box sx={{ width: "100%", maxWidth: 460 }}>{children}</Box>
       </Box>
     </Box>
   );

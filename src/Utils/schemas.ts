@@ -29,11 +29,22 @@ export const registerSchema = z.object({
   fullName: z.string().trim().min(3, "أدخل اسمك الكامل كما يظهر في الهوية."),
   email,
   password,
-  // Saudi mobile number with country code, e.g. +9665XXXXXXXX
+  // Syrian (+963) or Saudi (+966) mobile number: +963 + 9 digits starting with 9,
+  // or +966 + 9 digits starting with 5 (e.g. +9639XXXXXXXX / +9665XXXXXXXX)
   phone: z
     .string()
     .trim()
-.regex(/^\+(963|966) ?\d{9}$/, "أدخل رقمًا صحيحًا مثل +963 9XXXXXXXX."),
+    .superRefine((value, ctx) => {
+      if (/^\+9639\d{8}$/.test(value) || /^\+9665\d{8}$/.test(value)) {
+        return;
+      }
+      ctx.addIssue({
+        code: "custom",
+        message: value.startsWith("+966")
+          ? "أدخل 9 أرقام تبدأ بـ 5، مثل +966 50 123 4567."
+          : "أدخل 9 أرقام تبدأ بـ 9، مثل +963 944 567 890.",
+      });
+    }),
   terms: z.boolean().refine((v) => v, "يجب الموافقة على الشروط وسياسة الخصوصية."),
 });
 

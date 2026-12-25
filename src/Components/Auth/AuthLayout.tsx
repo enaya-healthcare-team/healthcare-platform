@@ -130,15 +130,15 @@ function AuthLayout({
         bgcolor: "background.default",
       }}
     >
-      {/* Brand panel: photo with a green gradient overlay on desktop */}
+      {/* Brand panel (desktop only): photo with a green gradient overlay */}
       <Box
         sx={{
-          flex: { xs: 1, md: "0 0 45%" },
+          flex: { md: "0 0 45%" },
           position: "relative",
           color: "#fff",
-          minHeight: { xs: 220, md: "auto" },
-          display: "flex",
-          // Mobile (and fallback): solid gradient only — no photo download.
+          // Below md the panel is not rendered at all.
+          display: { xs: "none", md: "flex" },
+          // Base gradient (kept as fallback behind the desktop photo).
           background:
             "linear-gradient(160deg, #032E22 0%, #075540 55%, #075540 100%)",
           // Desktop: cover photo + dark green overlay (darker behind the text).
@@ -185,8 +185,7 @@ function AuthLayout({
                 py: 0.5,
                 borderRadius: 1,
                 opacity: 0.9,
-                transition:
-                  "background-color 0.2s ease, opacity 0.2s ease",
+                transition: "background-color 0.2s ease, opacity 0.2s ease",
                 "&:hover": {
                   opacity: 1,
                   bgcolor: "rgba(255, 255, 255, 0.12)",
@@ -220,11 +219,24 @@ function AuthLayout({
           >
             <Typography
               variant="h3"
-              sx={{ fontWeight: 700, mb: 1.5, textWrap: "balance" }}
+              sx={{
+                fontWeight: 700,
+                mb: 1.5,
+                textWrap: "balance",
+                // h5-sized on mobile; smaller on md to avoid bad wrapping.
+                fontSize: { xs: "1.5rem", md: "2rem", lg: "3rem" },
+              }}
             >
               {content.title}
             </Typography>
-            <Typography sx={{ opacity: 0.9, maxWidth: 420 }}>
+            {/* Subtitle only on desktop (mobile keeps the strip minimal). */}
+            <Typography
+              sx={{
+                opacity: 0.9,
+                maxWidth: 420,
+                display: { xs: "none", md: "block" },
+              }}
+            >
               {content.subtitle}
             </Typography>
 
@@ -278,13 +290,45 @@ function AuthLayout({
         sx={{
           flex: { xs: 1, md: "0 0 55%" },
           display: "flex",
+          // Mobile: column, content starts at the top. Desktop: centered row.
+          flexDirection: { xs: "column", md: "row" },
           alignItems: "center",
-          justifyContent: "center",
+          justifyContent: { xs: "flex-start", md: "center" },
           bgcolor: "background.paper",
           py: 2,
-          px: 3,
+          px: { xs: 2, md: 3 },
         }}
       >
+        {/* Home link (below md only), pushed to the visual top-left */}
+        <Box
+          sx={{
+            display: { xs: "flex", md: "none" },
+            width: "100%",
+            // RTL: main-end is the left side, so the link sits top-left.
+            justifyContent: "flex-end",
+            mb: 1,
+          }}
+        >
+          <Link
+            component={RouterLink}
+            to="/"
+            aria-label="العودة إلى الصفحة الرئيسية"
+            underline="none"
+            sx={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 0.5,
+              color: "primary.main",
+              fontWeight: 600,
+              py: 0.5,
+              "&:hover": { textDecoration: "underline" },
+            }}
+          >
+            <ArrowForwardIcon fontSize="small" />
+            الرئيسية
+          </Link>
+        </Box>
+
         <Box sx={{ width: "100%", maxWidth: 460 }}>{children}</Box>
       </Box>
     </Box>

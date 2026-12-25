@@ -40,6 +40,25 @@ const muiTheme = createTheme({
   shape: {
     borderRadius: 10,
   },
+
+  components: {
+    MuiInputBase: {
+      styleOverrides: {
+        // 16px on mobile stops iOS Safari from zooming in on focus.
+        // Desktop (md and up) keeps the default sizing.
+        root: {
+          "@media (max-width: 899.95px)": {
+            fontSize: "16px",
+          },
+        },
+        sizeSmall: {
+          "@media (max-width: 899.95px)": {
+            fontSize: "16px",
+          },
+        },
+      },
+    },
+  },
 });
 
 export default muiTheme;

@@ -1,19 +1,11 @@
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import {
-  Alert,
-  Box,
-  Button,
-  Paper,
-  TextField,
-  Typography,
-} from "@mui/material";
+import { Alert, Box, Button, TextField, Typography } from "@mui/material";
 import { Link as RouterLink } from "react-router";
 import { forgotPassword } from "../../Api/authApi";
+import AuthLayout from "../../Components/Auth/AuthLayout";
 import { forgotSchema, type ForgotForm } from "../../Utils/schemas";
-
-const GREEN = "#006c4e";
 
 function ForgotPasswordPage() {
   const [sent, setSent] = useState(false);
@@ -42,92 +34,67 @@ function ForgotPasswordPage() {
   };
 
   return (
-    <Box dir="rtl" sx={{ minHeight: "100vh", bgcolor: "#f4f8f7" }}>
-      <Box
-        component="header"
-        sx={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          px: 4,
-          py: 2,
-          bgcolor: "#fff",
-        }}
-      >
-        <Typography variant="h6" sx={{ color: GREEN, fontWeight: 700 }}>
-          عناية
-        </Typography>
-        <Typography variant="body2">العربية | المساعدة</Typography>
-      </Box>
+    <AuthLayout variant="forgot">
+      <Typography variant="h4" component="h1" sx={{ fontWeight: 700, mb: 1 }}>
+        استعادة كلمة المرور
+      </Typography>
+      <Typography color="text.secondary" sx={{ mb: 3 }}>
+        سنرسل رابطًا آمنًا إذا كان البريد مرتبطًا بحساب.
+      </Typography>
 
-      <Box sx={{ maxWidth: 480, mx: "auto", px: 2, py: 5 }}>
-        <Typography variant="h4" component="h1" sx={{ fontWeight: 700, mb: 1 }}>
-          استعادة كلمة المرور
-        </Typography>
-        <Typography color="text.secondary" sx={{ mb: 3 }}>
-          سنرسل رابطًا آمنًا إذا كان البريد مرتبطًا بحساب.
-        </Typography>
+      <Box component="form" onSubmit={handleSubmit(onSubmit)} noValidate>
+        {/* Same message whether or not the account exists (privacy) */}
+        {sent && (
+          <Alert severity="success" sx={{ mb: 2 }}>
+            إذا كان البريد مرتبطًا بحساب، سيصلك رابط الاستعادة.
+          </Alert>
+        )}
 
-        <Paper
-          component="form"
-          onSubmit={handleSubmit(onSubmit)}
-          noValidate
-          variant="outlined"
-          sx={{ p: 3, borderRadius: 3 }}
+        {errorMessage && (
+          <Alert severity="error" sx={{ mb: 2 }}>
+            {errorMessage}
+          </Alert>
+        )}
+
+        <Controller
+          name="email"
+          control={control}
+          render={({ field }) => (
+            <TextField
+              {...field}
+              fullWidth
+              autoComplete="email"
+              label="البريد الإلكتروني *"
+              placeholder="name@example.com"
+              error={!!errors.email}
+              helperText={
+                errors.email?.message || "أدخل البريد المستخدم في حسابك."
+              }
+              sx={{ mb: 2.5 }}
+            />
+          )}
+        />
+
+        <Button
+          type="submit"
+          variant="contained"
+          fullWidth
+          size="large"
+          disabled={isSubmitting}
+          sx={{ mb: 1 }}
         >
-          {/* Same message whether or not the account exists (privacy) */}
-          {sent && (
-            <Alert severity="success" sx={{ mb: 2 }}>
-              إذا كان البريد مرتبطًا بحساب، سيصلك رابط الاستعادة.
-            </Alert>
-          )}
-
-          {errorMessage && (
-            <Alert severity="error" sx={{ mb: 2 }}>
-              {errorMessage}
-            </Alert>
-          )}
-
-          <Controller
-            name="email"
-            control={control}
-            render={({ field }) => (
-              <TextField
-                {...field}
-                fullWidth
-                autoComplete="email"
-                label="البريد الإلكتروني *"
-                placeholder="name@example.com"
-                error={!!errors.email}
-                helperText={
-                  errors.email?.message || "أدخل البريد المستخدم في حسابك."
-                }
-                sx={{ mb: 2.5 }}
-              />
-            )}
-          />
-
-          <Button
-            type="submit"
-            variant="contained"
-            fullWidth
-            size="large"
-            disabled={isSubmitting}
-            sx={{ bgcolor: GREEN, mb: 1 }}
-          >
-            {isSubmitting ? "جارٍ الإرسال..." : "إرسال رابط الاستعادة"}
-          </Button>
-          <Button
-            component={RouterLink}
-            to="/login"
-            fullWidth
-            sx={{ color: GREEN }}
-          >
-            العودة إلى تسجيل الدخول
-          </Button>
-        </Paper>
+          {isSubmitting ? "جارٍ الإرسال..." : "إرسال رابط الاستعادة"}
+        </Button>
+        <Button
+          component={RouterLink}
+          to="/login"
+          fullWidth
+          sx={{ color: "primary.main" }}
+        >
+          العودة إلى تسجيل الدخول
+        </Button>
       </Box>
-    </Box>
+    </AuthLayout>
   );
 }
 

@@ -6,12 +6,12 @@ import {
   useLocation,
   useNavigate,
 } from "react-router";
-import { Alert, Box, Button, Paper, Typography } from "@mui/material";
+import { Alert, Box, Button, Typography } from "@mui/material";
+import AuthLayout from "../../Components/Auth/AuthLayout";
 import OtpInput from "../../Components/Auth/OtpInput";
 import { getApiErrorMessage, resendCode, verifyEmail } from "../../Api/authApi";
 const EXPIRY_MS = 10 * 60 * 1000;
 const RESEND_COOLDOWN_MS = 60 * 1000;
-const GREEN = "#006c4e";
 const emptyCode = () => Array<string>(6).fill("");
 
 // ahmad@example.com => a***@example.com
@@ -101,115 +101,96 @@ function VerifyOtpPage() {
   }
 
   return (
-    <Box dir="rtl" sx={{ minHeight: "100vh", bgcolor: "#f4f8f7" }}>
+    <AuthLayout variant="otp">
+      <Typography variant="h4" component="h1" sx={{ fontWeight: 700, mb: 1 }}>
+        تحقّق من حسابك
+      </Typography>
+      <Typography color="text.secondary" sx={{ mb: 3 }}>
+        أدخل الرمز المرسل إلى بريدك الإلكتروني.
+      </Typography>
+
       <Box
-        component="header"
-        sx={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          px: 4,
-          py: 2,
-          bgcolor: "#fff",
-        }}
+        component="form"
+        onSubmit={handleSubmit}
+        noValidate
+        sx={{ textAlign: "center" }}
       >
-        <Typography variant="h6" sx={{ color: GREEN, fontWeight: 700 }}>
-          عناية
-        </Typography>
-        <Typography variant="body2">العربية | المساعدة</Typography>
-      </Box>
-
-      <Box sx={{ maxWidth: 480, mx: "auto", px: 2, py: 5 }}>
-        <Typography variant="h4" component="h1" sx={{ fontWeight: 700, mb: 1 }}>
-          تحقّق من حسابك
-        </Typography>
-        <Typography color="text.secondary" sx={{ mb: 3 }}>
-          أدخل الرمز المرسل إلى بريدك الإلكتروني.
+        <Typography sx={{ mb: 2 }}>
+          أُرسل الرمز إلى{" "}
+          <bdi>{email ? maskEmail(email) : "بريدك الإلكتروني"}</bdi>
         </Typography>
 
-        <Paper
-          component="form"
-          onSubmit={handleSubmit}
-          variant="outlined"
-          sx={{ p: 3, borderRadius: 3, textAlign: "center" }}
+        <Typography variant="body2" sx={{ mb: 1 }}>
+          رمز التحقق *
+        </Typography>
+        <OtpInput
+          value={code}
+          error={!!error}
+          onChange={(next) => {
+            setCode(next);
+            setError("");
+          }}
+        />
+
+        <Typography
+          variant="body2"
+          color={error ? "error" : "text.secondary"}
+          sx={{ mt: 1 }}
         >
-          <Typography sx={{ mb: 2 }}>
-            أُرسل الرمز إلى{" "}
-            <bdi>{email ? maskEmail(email) : "بريدك الإلكتروني"}</bdi>
-          </Typography>
+          {error || "أدخل ٦ أرقام. تنتهي صلاحية الرمز خلال ١٠ دقائق."}
+        </Typography>
 
-          <Typography variant="body2" sx={{ mb: 1 }}>
-            رمز التحقق *
-          </Typography>
-          <OtpInput
-            value={code}
-            error={!!error}
-            onChange={(next) => {
-              setCode(next);
-              setError("");
-            }}
-          />
-
-          <Typography
-            variant="body2"
-            color={error ? "error" : "text.secondary"}
-            sx={{ mt: 1 }}
-          >
-            {error || "أدخل ٦ أرقام. تنتهي صلاحية الرمز خلال ١٠ دقائق."}
-          </Typography>
-
-          <Typography
-            sx={{
-              my: 2,
-              fontWeight: 700,
-              color: expired ? "error.main" : GREEN,
-            }}
-          >
-            {expired ? (
-              "انتهت صلاحية الرمز، أعد إرساله."
-            ) : (
-              <>
-                الوقت المتبقي: <bdi>{time}</bdi>
-              </>
-            )}
-          </Typography>
-
-          {resent && !expired && (
-            <Alert severity="success" sx={{ mb: 2 }}>
-              تم إرسال رمز جديد.
-            </Alert>
+        <Typography
+          sx={{
+            my: 2,
+            fontWeight: 700,
+            color: expired ? "error.main" : "primary.main",
+          }}
+        >
+          {expired ? (
+            "انتهت صلاحية الرمز، أعد إرساله."
+          ) : (
+            <>
+              الوقت المتبقي: <bdi>{time}</bdi>
+            </>
           )}
+        </Typography>
 
-          <Button
-            type="submit"
-            variant="contained"
-            fullWidth
-            disabled={expired || isSubmitting}
-            sx={{ bgcolor: GREEN, mb: 1 }}
-          >
-            {isSubmitting ? "جارٍ التحقق..." : "تأكيد الرمز"}
-          </Button>
-          <Button
-            fullWidth
-            onClick={handleResend}
-            disabled={resendLeft > 0}
-            sx={{ color: GREEN, mb: 1 }}
-          >
-            {resendLeft > 0
-              ? `إعادة إرسال الرمز (${resendLeft})`
-              : "إعادة إرسال الرمز"}
-          </Button>
-          <Button
-            component={RouterLink}
-            to="/register"
-            fullWidth
-            sx={{ color: GREEN }}
-          >
-            تغيير البريد الإلكتروني
-          </Button>
-        </Paper>
+        {resent && !expired && (
+          <Alert severity="success" sx={{ mb: 2 }}>
+            تم إرسال رمز جديد.
+          </Alert>
+        )}
+
+        <Button
+          type="submit"
+          variant="contained"
+          fullWidth
+          disabled={expired || isSubmitting}
+          sx={{ mb: 1 }}
+        >
+          {isSubmitting ? "جارٍ التحقق..." : "تأكيد الرمز"}
+        </Button>
+        <Button
+          fullWidth
+          onClick={handleResend}
+          disabled={resendLeft > 0}
+          sx={{ color: "primary.main", mb: 1 }}
+        >
+          {resendLeft > 0
+            ? `إعادة إرسال الرمز (${resendLeft})`
+            : "إعادة إرسال الرمز"}
+        </Button>
+        <Button
+          component={RouterLink}
+          to="/register"
+          fullWidth
+          sx={{ color: "primary.main" }}
+        >
+          تغيير البريد الإلكتروني
+        </Button>
       </Box>
-    </Box>
+    </AuthLayout>
   );
 }
 

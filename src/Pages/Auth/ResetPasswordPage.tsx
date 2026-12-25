@@ -2,14 +2,13 @@ import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { isAxiosError } from "axios";
-import { Alert, Box, Button, Link, Paper, Typography } from "@mui/material";
+import { Alert, Box, Button, Link, Typography } from "@mui/material";
 import { Link as RouterLink, useNavigate, useSearchParams } from "react-router";
+import AuthLayout from "../../Components/Auth/AuthLayout";
 import PasswordField from "../../Components/Auth/PasswordField";
 import { resetPassword } from "../../Api/authApi";
 import { useAuth } from "../../Hooks/useAuth";
 import { resetSchema, type ResetForm } from "../../Utils/schemas";
-
-const GREEN = "#006c4e";
 
 function ResetPasswordPage() {
   const navigate = useNavigate();
@@ -53,106 +52,80 @@ function ResetPasswordPage() {
   };
 
   return (
-    <Box dir="rtl" sx={{ minHeight: "100vh", bgcolor: "#f4f8f7" }}>
-      <Box
-        component="header"
-        sx={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          px: 4,
-          py: 2,
-          bgcolor: "#fff",
-        }}
-      >
-        <Typography variant="h6" sx={{ color: GREEN, fontWeight: 700 }}>
-          عناية
-        </Typography>
-        <Typography variant="body2">العربية | المساعدة</Typography>
-      </Box>
+    <AuthLayout variant="reset">
+      <Typography variant="h4" component="h1" sx={{ fontWeight: 700, mb: 1 }}>
+        تعيين كلمة مرور جديدة
+      </Typography>
+      <Typography color="text.secondary" sx={{ mb: 3 }}>
+        اختر كلمة مرور مختلفة عن السابقة.
+      </Typography>
 
-      <Box sx={{ maxWidth: 480, mx: "auto", px: 2, py: 5 }}>
-        <Typography variant="h4" component="h1" sx={{ fontWeight: 700, mb: 1 }}>
-          تعيين كلمة مرور جديدة
-        </Typography>
-        <Typography color="text.secondary" sx={{ mb: 3 }}>
-          اختر كلمة مرور مختلفة عن السابقة.
-        </Typography>
+      <Box component="form" onSubmit={handleSubmit(onSubmit)} noValidate>
+        {!token && (
+          <Alert severity="error" sx={{ mb: 2 }}>
+            الرابط غير صالح أو ناقص. يمكنك طلب رابط جديد من{" "}
+            <Link component={RouterLink} to="/forgot-password">
+              استعادة كلمة المرور
+            </Link>
+            .
+          </Alert>
+        )}
 
-        <Paper
-          component="form"
-          onSubmit={handleSubmit(onSubmit)}
-          noValidate
-          variant="outlined"
-          sx={{ p: 3, borderRadius: 3 }}
+        {errorMessage && (
+          <Alert severity="error" sx={{ mb: 2 }}>
+            {errorMessage}
+          </Alert>
+        )}
+
+        <Controller
+          name="password"
+          control={control}
+          render={({ field }) => (
+            <PasswordField
+              {...field}
+              fullWidth
+              autoComplete="new-password"
+              label="كلمة المرور الجديدة *"
+              error={!!errors.password}
+              helperText={
+                errors.password?.message ||
+                "8 أحرف على الأقل، حرف ورقم. استخدم كلمة فريدة."
+              }
+              sx={{ mb: 2.5 }}
+            />
+          )}
+        />
+
+        <Controller
+          name="confirmPassword"
+          control={control}
+          render={({ field }) => (
+            <PasswordField
+              {...field}
+              fullWidth
+              autoComplete="new-password"
+              label="تأكيد كلمة المرور *"
+              error={!!errors.confirmPassword}
+              helperText={
+                errors.confirmPassword?.message ||
+                "يجب أن تتطابق مع كلمة المرور الجديدة."
+              }
+              sx={{ mb: 2.5 }}
+            />
+          )}
+        />
+
+        <Button
+          type="submit"
+          variant="contained"
+          fullWidth
+          size="large"
+          disabled={isSubmitting || !token}
         >
-          {!token && (
-            <Alert severity="error" sx={{ mb: 2 }}>
-              الرابط غير صالح أو ناقص. يمكنك طلب رابط جديد من{" "}
-              <Link component={RouterLink} to="/forgot-password">
-                استعادة كلمة المرور
-              </Link>
-              .
-            </Alert>
-          )}
-
-          {errorMessage && (
-            <Alert severity="error" sx={{ mb: 2 }}>
-              {errorMessage}
-            </Alert>
-          )}
-
-          <Controller
-            name="password"
-            control={control}
-            render={({ field }) => (
-              <PasswordField
-                {...field}
-                fullWidth
-                autoComplete="new-password"
-                label="كلمة المرور الجديدة *"
-                error={!!errors.password}
-                helperText={
-                  errors.password?.message ||
-                  "8 أحرف على الأقل، حرف ورقم. استخدم كلمة فريدة."
-                }
-                sx={{ mb: 2.5 }}
-              />
-            )}
-          />
-
-          <Controller
-            name="confirmPassword"
-            control={control}
-            render={({ field }) => (
-              <PasswordField
-                {...field}
-                fullWidth
-                autoComplete="new-password"
-                label="تأكيد كلمة المرور *"
-                error={!!errors.confirmPassword}
-                helperText={
-                  errors.confirmPassword?.message ||
-                  "يجب أن تتطابق مع كلمة المرور الجديدة."
-                }
-                sx={{ mb: 2.5 }}
-              />
-            )}
-          />
-
-          <Button
-            type="submit"
-            variant="contained"
-            fullWidth
-            size="large"
-            disabled={isSubmitting || !token}
-            sx={{ bgcolor: GREEN }}
-          >
-            {isSubmitting ? "جارٍ الحفظ..." : "حفظ والعودة لتسجيل الدخول"}
-          </Button>
-        </Paper>
+          {isSubmitting ? "جارٍ الحفظ..." : "حفظ والعودة لتسجيل الدخول"}
+        </Button>
       </Box>
-    </Box>
+    </AuthLayout>
   );
 }
 

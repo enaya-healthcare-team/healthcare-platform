@@ -6,6 +6,7 @@ import { Alert, Box, Button, Link, Typography } from "@mui/material";
 import { Link as RouterLink, useNavigate, useSearchParams } from "react-router";
 import AuthLayout from "../../Components/Auth/AuthLayout";
 import PasswordField from "../../Components/Auth/PasswordField";
+import SlowRequestNotice from "../../Components/Auth/SlowRequestNotice";
 import { resetPassword } from "../../Api/authApi";
 import { useAuth } from "../../Hooks/useAuth";
 import { resetSchema, type ResetForm } from "../../Utils/schemas";
@@ -124,6 +125,8 @@ function ResetPasswordPage() {
         >
           {isSubmitting ? "جارٍ الحفظ..." : "حفظ والعودة لتسجيل الدخول"}
         </Button>
+
+        <SlowRequestNotice pending={isSubmitting} />
       </Box>
     </AuthLayout>
   );

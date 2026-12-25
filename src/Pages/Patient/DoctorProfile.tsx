@@ -3,9 +3,9 @@ import { Link as RouterLink, useParams } from "react-router";
 
 import PatientLayout from "../../Layouts/PatientLayout";
 
-import doctorSara from "../../assets/Images/doctor-sara.png";
-import doctorOmar from "../../assets/Images/doctor-omar.png";
-import doctorLayla from "../../assets/Images/doctor-layla.png";
+import doctorSara from "../../assets/Images/doctor-sara.webp";
+import doctorOmar from "../../assets/Images/doctor-omar.webp";
+import doctorLayla from "../../assets/Images/doctor-layla.webp";
 
 const doctors = {
   sara: {

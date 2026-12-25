@@ -1,5 +1,5 @@
 import { Box, Typography } from "@mui/material";
-import doctorImage from "../../assets/Images/hero-doctor.jpg";
+import doctorImage from "../../assets/Images/hero-doctor.webp";
 
 function HeroSection() {
   return (

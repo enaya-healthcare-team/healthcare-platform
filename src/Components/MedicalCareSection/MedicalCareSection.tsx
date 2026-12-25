@@ -1,5 +1,5 @@
 import { Box } from "@mui/material";
-import medicalCareImage from "../../assets/Images/medical-care.png";
+import medicalCareImage from "../../assets/Images/medical-care.webp";
 
 function MedicalCareSection() {
   return (

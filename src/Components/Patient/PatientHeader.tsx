@@ -1,7 +1,7 @@
 import { Avatar, Box, Button, Typography } from "@mui/material";
 
 import MedicalServicesOutlinedIcon from "@mui/icons-material/MedicalServicesOutlined";
-import patientAvatar from "../../assets/Images/patient-avatar.png";
+import patientAvatar from "../../assets/Images/patient-avatar.webp";
 import logoMark from "../../assets/Images/Logo mark.svg";
 import { useAuth } from "../../Hooks/useAuth";
 

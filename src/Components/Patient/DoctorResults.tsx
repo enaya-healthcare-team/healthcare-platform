@@ -1,9 +1,9 @@
 import { Box, Button, Snackbar, Typography } from "@mui/material";
 import { Link as RouterLink } from "react-router";
 import { useState } from "react";
-import doctorSara from "../../assets/Images/doctor-sara.png";
-import doctorOmar from "../../assets/Images/doctor-omar.png";
-import doctorLayla from "../../assets/Images/doctor-layla.png";
+import doctorSara from "../../assets/Images/doctor-sara.webp";
+import doctorOmar from "../../assets/Images/doctor-omar.webp";
+import doctorLayla from "../../assets/Images/doctor-layla.webp";
 
 const doctors = [
   {

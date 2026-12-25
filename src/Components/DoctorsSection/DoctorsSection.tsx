@@ -1,9 +1,9 @@
 import { Box, Typography } from "@mui/material";
 import DoctorCard from "./DoctorCard";
 
-import saraImage from "../../assets/Images/doctor-sara.png";
-import omarImage from "../../assets/Images/doctor-omar.png";
-import laylaImage from "../../assets/Images/doctor-layla.png";
+import saraImage from "../../assets/Images/doctor-sara.webp";
+import omarImage from "../../assets/Images/doctor-omar.webp";
+import laylaImage from "../../assets/Images/doctor-layla.webp";
 
 const doctors = [
   {

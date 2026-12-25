@@ -2,30 +2,14 @@ import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { isAxiosError } from "axios";
-import { z } from "zod";
 import { Alert, Box, Button, Link, Paper, Typography } from "@mui/material";
 import { Link as RouterLink, useNavigate, useSearchParams } from "react-router";
 import PasswordField from "../../Components/Auth/PasswordField";
 import { resetPassword } from "../../Api/authApi";
 import { useAuth } from "../../Hooks/useAuth";
+import { resetSchema, type ResetForm } from "../../Utils/schemas";
 
 const GREEN = "#006c4e";
-
-const resetSchema = z
-  .object({
-    password: z
-      .string()
-      .min(8, "استخدم 8 أحرف على الأقل.")
-      .regex(/\p{L}/u, "أضف حرفًا واحدًا على الأقل.")
-      .regex(/\d/, "أضف رقمًا واحدًا على الأقل."),
-    confirmPassword: z.string().min(1, "أعد كتابة كلمة المرور."),
-  })
-  .refine((data) => data.password === data.confirmPassword, {
-    path: ["confirmPassword"],
-    message: "كلمتا المرور غير متطابقتين.",
-  });
-
-type ResetForm = z.infer<typeof resetSchema>;
 
 function ResetPasswordPage() {
   const navigate = useNavigate();

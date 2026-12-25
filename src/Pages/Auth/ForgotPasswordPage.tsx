@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import {
   Alert,
   Box,
@@ -12,14 +11,9 @@ import {
 } from "@mui/material";
 import { Link as RouterLink } from "react-router";
 import { forgotPassword } from "../../Api/authApi";
+import { forgotSchema, type ForgotForm } from "../../Utils/schemas";
 
 const GREEN = "#006c4e";
-
-const forgotSchema = z.object({
-  email: z.string().email("أدخل بريدًا صحيحًا مثل name@example.com."),
-});
-
-type ForgotForm = z.infer<typeof forgotSchema>;
 
 function ForgotPasswordPage() {
   const [sent, setSent] = useState(false);

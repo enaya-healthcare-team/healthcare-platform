@@ -6,9 +6,17 @@ import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import authPhoto from "../../assets/Images/photo-1638202993928-7267aad84c31.avif";
 import type { Role } from "./RoleTabs";
 
+type AuthVariant =
+  | "login"
+  | "register"
+  | "otp"
+  | "forgot"
+  | "reset"
+  | "expired";
+
 interface AuthLayoutProps {
   children: ReactNode;
-  variant?: "login" | "register";
+  variant?: AuthVariant;
   role?: Role;
 }
 
@@ -54,13 +62,64 @@ const REGISTER_CONTENT: Record<Role, PanelContent> = {
   },
 };
 
+// Shown on the secondary auth screens (OTP, password recovery, session expiry).
+const SECONDARY_CONTENT: Record<
+  Exclude<AuthVariant, "login" | "register">,
+  PanelContent
+> = {
+  otp: {
+    title: "تحقّق من بريدك.",
+    subtitle: "أدخل الرمز المرسل إليك لتفعيل حسابك.",
+    features: [
+      "رمز مؤقت لمرة واحدة",
+      "صلاحية الرمز 10 دقائق",
+      "تحقق سريع وآمن",
+    ],
+    privacyTitle: "حسابك محمي.",
+    privacySubtitle: "لا تشارك رمز التحقق مع أي شخص.",
+  },
+  forgot: {
+    title: "استعد كلمة مرورك.",
+    subtitle: "نرسل رابطًا آمنًا إذا كان البريد مرتبطًا بحساب.",
+    features: [
+      "رابط آمن لمرة واحدة",
+      "لا نكشف إن كان البريد مسجّلاً",
+      "تغيير سريع لكلمة المرور",
+    ],
+    privacyTitle: "خصوصيتك أولوية.",
+    privacySubtitle: "لا نكشف أي بيانات عن الحسابات.",
+  },
+  reset: {
+    title: "كلمة مرور جديدة.",
+    subtitle: "اختر كلمة مرور قوية وفريدة لحسابك.",
+    features: ["8 أحرف على الأقل", "حرف ورقم معًا", "تُنهي جلساتك القديمة"],
+    privacyTitle: "أمان الحساب.",
+    privacySubtitle: "كلمة المرور خاصة بك وحدك.",
+  },
+  expired: {
+    title: "انتهت الجلسة.",
+    subtitle: "سجّل الدخول مجددًا لحماية بياناتك.",
+    features: [
+      "تنتهي الجلسات لأمانك",
+      "استئناف سريع لحسابك",
+      "بياناتك تبقى محفوظة",
+    ],
+    privacyTitle: "بياناتك بأمان.",
+    privacySubtitle: "نطلب إعادة الدخول لحمايتك.",
+  },
+};
+
 function AuthLayout({
   children,
   variant = "login",
   role = "patient",
 }: AuthLayoutProps) {
   const content =
-    variant === "register" ? REGISTER_CONTENT[role] : LOGIN_CONTENT;
+    variant === "register"
+      ? REGISTER_CONTENT[role]
+      : variant === "login"
+        ? LOGIN_CONTENT
+        : SECONDARY_CONTENT[variant];
 
   return (
     <Box

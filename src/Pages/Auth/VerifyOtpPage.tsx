@@ -9,6 +9,7 @@ import {
 import { Alert, Box, Button, Typography } from "@mui/material";
 import AuthLayout from "../../Components/Auth/AuthLayout";
 import OtpInput from "../../Components/Auth/OtpInput";
+import SlowRequestNotice from "../../Components/Auth/SlowRequestNotice";
 import { getApiErrorMessage, resendCode, verifyEmail } from "../../Api/authApi";
 const EXPIRY_MS = 10 * 60 * 1000;
 const RESEND_COOLDOWN_MS = 60 * 1000;
@@ -34,6 +35,7 @@ function VerifyOtpPage() {
   const [error, setError] = useState("");
   const [resent, setResent] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isResending, setIsResending] = useState(false);
 
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 1000);
@@ -74,10 +76,11 @@ function VerifyOtpPage() {
   };
 
   const handleResend = async () => {
-    if (resendLeft > 0) return;
+    if (resendLeft > 0 || isResending) return;
 
     setResent(false);
     setError("");
+    setIsResending(true);
 
     try {
       await resendCode(email);
@@ -92,6 +95,8 @@ function VerifyOtpPage() {
       setError(
         getApiErrorMessage(err, "تعذر إرسال رمز جديد، حاول لاحقاً."),
       );
+    } finally {
+      setIsResending(false);
     }
   };
 
@@ -171,16 +176,24 @@ function VerifyOtpPage() {
         >
           {isSubmitting ? "جارٍ التحقق..." : "تأكيد الرمز"}
         </Button>
+
+        <SlowRequestNotice pending={isSubmitting} />
+
         <Button
           fullWidth
           onClick={handleResend}
-          disabled={resendLeft > 0}
+          disabled={resendLeft > 0 || isResending}
           sx={{ color: "primary.main", mb: 1 }}
         >
-          {resendLeft > 0
-            ? `إعادة إرسال الرمز (${resendLeft})`
-            : "إعادة إرسال الرمز"}
+          {isResending
+            ? "جارٍ الإرسال..."
+            : resendLeft > 0
+              ? `إعادة إرسال الرمز (${resendLeft})`
+              : "إعادة إرسال الرمز"}
         </Button>
+
+        <SlowRequestNotice pending={isResending} />
+
         <Button
           component={RouterLink}
           to="/register"

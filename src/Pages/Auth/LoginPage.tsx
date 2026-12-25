@@ -21,6 +21,7 @@ import { getApiErrorMessage, loginUser } from "../../Api/authApi";
 import AuthLayout from "../../Components/Auth/AuthLayout";
 import type { Role } from "../../Components/Auth/RoleTabs";
 import PasswordField from "../../Components/Auth/PasswordField";
+import SlowRequestNotice from "../../Components/Auth/SlowRequestNotice";
 import { useAuth } from "../../Hooks/useAuth";
 import { loginSchema } from "../../Utils/schemas";
 import type { LoginForm } from "../../Utils/schemas";
@@ -195,6 +196,8 @@ function LoginPage() {
         >
           {isSubmitting ? "جارٍ الدخول..." : "تسجيل الدخول"}
         </Button>
+
+        <SlowRequestNotice pending={isSubmitting} />
 
         {/* Link to the register page */}
         <Typography sx={{ mt: 3, textAlign: "center" }}>

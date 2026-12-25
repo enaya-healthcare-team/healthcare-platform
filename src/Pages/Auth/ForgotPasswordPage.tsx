@@ -5,6 +5,7 @@ import { Alert, Box, Button, TextField, Typography } from "@mui/material";
 import { Link as RouterLink } from "react-router";
 import { forgotPassword } from "../../Api/authApi";
 import AuthLayout from "../../Components/Auth/AuthLayout";
+import SlowRequestNotice from "../../Components/Auth/SlowRequestNotice";
 import { forgotSchema, type ForgotForm } from "../../Utils/schemas";
 
 function ForgotPasswordPage() {
@@ -85,6 +86,9 @@ function ForgotPasswordPage() {
         >
           {isSubmitting ? "جارٍ الإرسال..." : "إرسال رابط الاستعادة"}
         </Button>
+
+        <SlowRequestNotice pending={isSubmitting} />
+
         <Button
           component={RouterLink}
           to="/login"

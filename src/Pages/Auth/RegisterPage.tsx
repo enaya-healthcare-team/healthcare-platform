@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Alert,
@@ -13,12 +13,15 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
+import CheckCircleIcon from "@mui/icons-material/CheckCircle";
+import RadioButtonUncheckedIcon from "@mui/icons-material/RadioButtonUnchecked";
 import { Link as RouterLink, Navigate, useNavigate } from "react-router";
 import AuthLayout from "../../Components/Auth/AuthLayout";
 import RoleTabs from "../../Components/Auth/RoleTabs";
 import type { Role } from "../../Components/Auth/RoleTabs";
 import PasswordField from "../../Components/Auth/PasswordField";
 import PhoneField from "../../Components/Auth/PhoneField";
+import SlowRequestNotice from "../../Components/Auth/SlowRequestNotice";
 import { getApiErrorMessage, registerUser } from "../../Api/authApi";
 import { useAuth } from "../../Hooks/useAuth";
 import { registerSchema } from "../../Utils/schemas";
@@ -46,6 +49,14 @@ function RegisterPage() {
     },
     mode: "onTouched",
   });
+
+  // Live password requirements (kept in sync with the rules in schemas.ts)
+  const passwordValue = useWatch({ control, name: "password" }) ?? "";
+  const passwordChecks = [
+    { label: "8 أحرف على الأقل", met: passwordValue.length >= 8 },
+    { label: "حرف على الأقل", met: /[A-Za-z\u0600-\u06FF]/.test(passwordValue) },
+    { label: "رقم على الأقل", met: /\d/.test(passwordValue) },
+  ];
 
   // Signed-in users do not need the register form.
   if (isAuthenticated && user) {
@@ -136,14 +147,43 @@ function RegisterPage() {
               autoComplete="new-password"
               label="كلمة المرور *"
               error={!!errors.password}
-              helperText={
-                errors.password?.message ||
-                "8 أحرف على الأقل، تتضمن حرفًا ورقمًا. لا تشاركها."
-              }
-              sx={{ mb: 1 }}
+              helperText={errors.password?.message}
+              sx={{ mb: 0.5 }}
             />
           )}
         />
+
+        {/* Live password-requirements checklist */}
+        <Box
+          sx={{
+            display: "flex",
+            flexWrap: "wrap",
+            columnGap: 1.5,
+            rowGap: 0.5,
+            mb: 1,
+          }}
+        >
+          {passwordChecks.map((check) => (
+            <Box
+              key={check.label}
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                gap: 0.5,
+                color: check.met ? "primary.main" : "text.secondary",
+              }}
+            >
+              {check.met ? (
+                <CheckCircleIcon sx={{ fontSize: 14 }} />
+              ) : (
+                <RadioButtonUncheckedIcon sx={{ fontSize: 14 }} />
+              )}
+              <Typography variant="caption" sx={{ lineHeight: 1 }}>
+                {check.label}
+              </Typography>
+            </Box>
+          ))}
+        </Box>
 
         {/* Phone number (country code + local number) */}
         <Controller
@@ -198,6 +238,8 @@ function RegisterPage() {
         >
           {isSubmitting ? "جارٍ الإنشاء..." : "إنشاء الحساب"}
         </Button>
+
+        <SlowRequestNotice pending={isSubmitting} />
 
         {/* Link to the login page */}
         <Typography sx={{ mt: 1.5, textAlign: "center" }}>

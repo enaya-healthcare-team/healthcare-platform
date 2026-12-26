@@ -21,7 +21,7 @@ function SlowRequestTimer({ delayMs }: { delayMs: number }) {
       color="text.secondary"
       sx={{ mt: 1, textAlign: "center" }}
     >
-      جارٍ تشغيل الخادم…
+      قد يستغرق الأمر بضع لحظات…
     </Typography>
   );
 }

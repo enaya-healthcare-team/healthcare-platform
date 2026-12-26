@@ -1,6 +1,6 @@
 import { ToggleButton, ToggleButtonGroup } from "@mui/material";
 
-export type Role = "patient" | "doctor";
+export type Role = "patient" | "doctor" | "admin";
 
 interface RoleTabsProps {
   value: Role;

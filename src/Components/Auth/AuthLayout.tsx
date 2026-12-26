@@ -37,7 +37,8 @@ const LOGIN_CONTENT: PanelContent = {
   privacySubtitle: "بياناتك الصحية تخصّك.",
 };
 
-const REGISTER_CONTENT: Record<Role, PanelContent> = {
+// Admins are provisioned internally and never use the public register flow.
+const REGISTER_CONTENT: Record<Exclude<Role, "admin">, PanelContent> = {
   patient: {
     title: "طبيبك المناسب، بالعيادة أو بالبيت.",
     subtitle: "اختر الاختصاص والطبيب، واحجز الزيارة يلي بتناسبك.",
@@ -114,9 +115,11 @@ function AuthLayout({
   variant = "login",
   role = "patient",
 }: AuthLayoutProps) {
+  const registerRole: Exclude<Role, "admin"> =
+    role === "admin" ? "patient" : role;
   const content =
     variant === "register"
-      ? REGISTER_CONTENT[role]
+      ? REGISTER_CONTENT[registerRole]
       : variant === "login"
         ? LOGIN_CONTENT
         : SECONDARY_CONTENT[variant];

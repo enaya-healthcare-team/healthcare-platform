@@ -21,7 +21,7 @@ function isValidSession(value: unknown): value is Session {
     !!user &&
     typeof user.id === "string" &&
     typeof user.name === "string" &&
-    (user.role === "patient" || user.role === "doctor")
+    (user.role === "patient" || user.role === "doctor" || user.role === "admin")
   );
 }
 

@@ -4,6 +4,7 @@ import { Box, CircularProgress } from "@mui/material";
 import AuthProvider from "../Context/AuthProvider";
 import ProtectedRoute from "./ProtectedRoute";
 import DoctorLayout from "../Components/Doctor/DoctorLayout";
+import AdminLayout from "../Components/Admin/AdminLayout";
 
 // Route pages are code-split and loaded on demand.
 const LandingPage = lazy(() => import("../Pages/Public/LandingPage"));
@@ -13,9 +14,7 @@ const VerifyOtpPage = lazy(() => import("../Pages/Auth/VerifyOtpPage"));
 const ForgotPasswordPage = lazy(
   () => import("../Pages/Auth/ForgotPasswordPage"),
 );
-const ResetPasswordPage = lazy(
-  () => import("../Pages/Auth/ResetPasswordPage"),
-);
+const ResetPasswordPage = lazy(() => import("../Pages/Auth/ResetPasswordPage"));
 const SessionExpiredPage = lazy(
   () => import("../Pages/Auth/SessionExpiredPage"),
 );
@@ -73,6 +72,7 @@ const VerificationPage = lazy(() => import("../Pages/Doctor/VerificationPage"));
 const DocumentUpdatePage = lazy(
   () => import("../Pages/Doctor/DocumentUpdatePage"),
 );
+const AdminStatsPage = lazy(() => import("../Pages/Admin/AdminStatsPage"));
 const NotFoundPage = lazy(() => import("../Pages/NotFoundPage"));
 
 // Centered spinner shown while a route chunk loads.
@@ -118,8 +118,14 @@ function AppRoutes() {
             <Route path="/patient/visit-address" element={<VisitAddress />} />
             <Route path="/patient/booking-review" element={<BookingReview />} />
             <Route path="/patient/payment" element={<ElectronicPayment />} />
-            <Route path="/patient/payment-success" element={<PaymentSuccess />} />
-            <Route path="/patient/payment-failure" element={<PaymentFailure />} />
+            <Route
+              path="/patient/payment-success"
+              element={<PaymentSuccess />}
+            />
+            <Route
+              path="/patient/payment-failure"
+              element={<PaymentFailure />}
+            />
             <Route
               path="/patient/bookings-payments"
               element={<BookingsPayments />}
@@ -172,6 +178,64 @@ function AppRoutes() {
               <Route
                 path="verification/update"
                 element={<DocumentUpdatePage />}
+              />
+            </Route>
+          </Route>
+
+          {/* Admin portal: admins only */}
+          <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
+            <Route path="/admin" element={<AdminLayout />}>
+              <Route index element={<Navigate to="dashboard" replace />} />
+              <Route path="dashboard" element={<AdminStatsPage />} />
+              <Route
+                path="doctors"
+                element={
+                  <ComingSoonPage
+                    title="الأطباء والحسابات"
+                    embedded
+                    backTo="/admin/dashboard"
+                  />
+                }
+              />
+              <Route
+                path="orders"
+                element={
+                  <ComingSoonPage
+                    title="مراقبة الطلبات"
+                    embedded
+                    backTo="/admin/dashboard"
+                  />
+                }
+              />
+              <Route
+                path="complaints"
+                element={
+                  <ComingSoonPage
+                    title="الشكاوى والتقييمات"
+                    embedded
+                    backTo="/admin/dashboard"
+                  />
+                }
+              />
+              <Route
+                path="pricing"
+                element={
+                  <ComingSoonPage
+                    title="الأسعار والمدفوعات"
+                    embedded
+                    backTo="/admin/dashboard"
+                  />
+                }
+              />
+              <Route
+                path="help"
+                element={
+                  <ComingSoonPage
+                    title="مركز المساعدة"
+                    embedded
+                    backTo="/admin/dashboard"
+                  />
+                }
               />
             </Route>
           </Route>

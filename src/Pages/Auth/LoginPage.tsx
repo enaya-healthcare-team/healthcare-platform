@@ -58,13 +58,13 @@ function LoginPage() {
     try {
       const result = await loginUser(data);
 
-      if (result.role === "ADMIN") {
-        setErrorMessage("لا توجد واجهة للأدمن حالياً.");
-        return;
-      }
-
       // The role comes from the server
-      const userRole: Role = result.role === "DOCTOR" ? "doctor" : "patient";
+      const userRole: Role =
+        result.role === "ADMIN"
+          ? "admin"
+          : result.role === "DOCTOR"
+            ? "doctor"
+            : "patient";
       const authUser = {
         id: String(result.userId),
         name: result.fullName,

@@ -1,6 +1,5 @@
 import { useState } from "react";
 import {
-  Avatar,
   Box,
   Button,
   Divider,
@@ -17,12 +16,12 @@ import {
   useLocation,
   useNavigate,
 } from "react-router";
-import PersonOutlinedIcon from "@mui/icons-material/PersonOutlined";
 import MenuIcon from "@mui/icons-material/Menu";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import AccountCircleOutlinedIcon from "@mui/icons-material/AccountCircleOutlined";
 import LogoutOutlinedIcon from "@mui/icons-material/LogoutOutlined";
 import DoctorSidebar from "./DoctorSidebar";
+import UserAvatar from "../UserAvatar";
 import { doctorTheme } from "./doctorTheme";
 import logo from "../../assets/Images/Logo mark.svg";
 import { currentDoctor } from "../../Utils/doctorMock";
@@ -168,19 +167,13 @@ function DoctorLayout() {
               "&:focus-visible": { outline: FOCUS_RING, outlineOffset: 2 },
             }}
           >
-            <Avatar
-              src={currentDoctor.photo}
-              alt=""
+            <UserAvatar
+              name={user?.name}
               sx={{
                 width: 40,
                 height: 40,
-                bgcolor: "primary.main",
-                color: "primary.contrastText",
-                "& img": { objectFit: "cover", objectPosition: "center 20%" },
               }}
-            >
-              <PersonOutlinedIcon sx={{ fontSize: 22 }} />
-            </Avatar>
+            />
             <Box
               sx={{
                 display: "flex",

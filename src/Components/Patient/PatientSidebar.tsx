@@ -1,5 +1,7 @@
+import { useState } from "react";
 import {
   Box,
+  CircularProgress,
   Divider,
   List,
   ListItemButton,
@@ -61,17 +63,27 @@ const menuItems = [
 
 type PatientSidebarProps = {
   activePath?: string;
+  variant?: "docked" | "drawer";
+  onNavigate?: () => void;
 };
 
-function PatientSidebar({ activePath }: PatientSidebarProps) {
+function PatientSidebar({
+  activePath,
+  variant = "docked",
+  onNavigate,
+}: PatientSidebarProps) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { logout } = useAuth();
+
+  const [loggingOut, setLoggingOut] = useState(false);
 
   const currentPath =
     pathname === "/patient" && activePath ? activePath : pathname;
 
   const handleLogout = async () => {
+    if (loggingOut) return;
+    setLoggingOut(true);
     await logout();
     navigate("/login");
   };
@@ -80,14 +92,24 @@ function PatientSidebar({ activePath }: PatientSidebarProps) {
     <Box
       component="aside"
       dir="rtl"
-      sx={{
-        width: "250px",
-        minHeight: "100vh",
-        bgcolor: "#FFFFFF",
-        borderLeft: "1px solid #D5E2DE",
-        p: 2,
-        flexShrink: 0,
-      }}
+      sx={
+        variant === "drawer"
+          ? {
+              width: "100%",
+              height: "100%",
+              bgcolor: "#FFFFFF",
+              p: 2,
+              overflowY: "auto",
+            }
+          : {
+              width: "250px",
+              minHeight: "100vh",
+              bgcolor: "#FFFFFF",
+              borderLeft: "1px solid #D5E2DE",
+              p: 2,
+              flexShrink: 0,
+            }
+      }
     >
       {/* عنوان القائمة */}
       <Box
@@ -125,6 +147,7 @@ function PatientSidebar({ activePath }: PatientSidebarProps) {
               component={RouterLink}
               to={item.path}
               selected={isActive}
+              onClick={() => onNavigate?.()}
               sx={{
                 borderRadius: "8px",
                 mb: 0.5,
@@ -175,6 +198,7 @@ function PatientSidebar({ activePath }: PatientSidebarProps) {
         {/* تسجيل الخروج */}
         <ListItemButton
           onClick={handleLogout}
+          disabled={loggingOut}
           sx={{
             borderRadius: "8px",
             gap: 1.5,
@@ -186,11 +210,15 @@ function PatientSidebar({ activePath }: PatientSidebarProps) {
               color: "#3D5A52",
             }}
           >
-            <LogoutOutlinedIcon />
+            {loggingOut ? (
+              <CircularProgress size={18} sx={{ color: "#3D5A52" }} />
+            ) : (
+              <LogoutOutlinedIcon />
+            )}
           </ListItemIcon>
 
           <ListItemText
-            primary="تسجيل الخروج"
+            primary={loggingOut ? "جارٍ تسجيل الخروج..." : "تسجيل الخروج"}
             slotProps={{
               primary: {
                 sx: {

@@ -1,18 +1,11 @@
 import { useState } from "react";
-import {
-  Avatar,
-  Box,
-  Button,
-  Drawer,
-  IconButton,
-  Typography,
-} from "@mui/material";
+import { Box, Button, Drawer, IconButton, Typography } from "@mui/material";
 
 import MenuIcon from "@mui/icons-material/Menu";
 import MedicalServicesOutlinedIcon from "@mui/icons-material/MedicalServicesOutlined";
-import patientAvatar from "../../assets/Images/patient-avatar.webp";
 import logoMark from "../../assets/Images/Logo mark.svg";
 import { useAuth } from "../../Hooks/useAuth";
+import UserAvatar from "../UserAvatar";
 import PatientSidebar from "./PatientSidebar";
 
 function PatientHeader() {
@@ -101,13 +94,11 @@ function PatientHeader() {
               minWidth: 0,
             }}
           >
-            <Avatar
-              src={patientAvatar}
-              alt="الصورة الشخصية للمريض"
+            <UserAvatar
+              name={user?.name}
               sx={{
                 width: 40,
                 height: 40,
-                objectFit: "cover",
               }}
             />
 
